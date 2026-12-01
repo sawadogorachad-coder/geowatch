@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-30T22:33:54.690Z",
+  "generatedAt": "2026-12-01T16:04:26.860Z",
   "windowHours": 24,
   "sourceHealth": {
     "total": 170,
-    "ok": 104,
-    "failed": 66,
-    "articles": 1935,
+    "ok": 102,
+    "failed": 68,
+    "articles": 1906,
     "okSources": [
       {
         "id": "rss_lefaso",
@@ -20,6 +20,11 @@
       {
         "id": "rss_sidwaya",
         "name": "Sidwaya",
+        "count": 10
+      },
+      {
+        "id": "rss_wakatsera",
+        "name": "Wakat Séra",
         "count": 10
       },
       {
@@ -63,18 +68,8 @@
         "count": 30
       },
       {
-        "id": "rss_studio_tam",
-        "name": "Studio Tamani (Mali)",
-        "count": 10
-      },
-      {
         "id": "rss_journ_mali",
         "name": "Journal du Mali",
-        "count": 10
-      },
-      {
-        "id": "rss_kalangou",
-        "name": "Studio Kalangou (Niger)",
         "count": 10
       },
       {
@@ -171,11 +166,6 @@
         "id": "rss_standard_ke",
         "name": "The Standard (Kenya)",
         "count": 30
-      },
-      {
-        "id": "rss_dabanga",
-        "name": "Dabanga Sudan",
-        "count": 12
       },
       {
         "id": "rss_tsa",
@@ -375,7 +365,7 @@
       {
         "id": "rss_bbc",
         "name": "BBC World",
-        "count": 30
+        "count": 24
       },
       {
         "id": "rss_bbc_africa",
@@ -395,7 +385,7 @@
       {
         "id": "rss_dw",
         "name": "Deutsche Welle (EN)",
-        "count": 12
+        "count": 11
       },
       {
         "id": "rss_tass",
@@ -535,11 +525,6 @@
         "error": "HTTP 404"
       },
       {
-        "id": "rss_wakatsera",
-        "name": "Wakat Séra",
-        "error": "fetch failed"
-      },
-      {
         "id": "rss_omega",
         "name": "Radio Omega Burkina",
         "error": "fetch failed"
@@ -560,6 +545,11 @@
         "error": "HTTP 404"
       },
       {
+        "id": "rss_studio_tam",
+        "name": "Studio Tamani (Mali)",
+        "error": "fetch failed"
+      },
+      {
         "id": "rss_essor_mali",
         "name": "L'Essor (Mali)",
         "error": "fetch failed"
@@ -572,6 +562,11 @@
       {
         "id": "rss_anip_niger",
         "name": "ANIP — Agence Nigérienne de Presse",
+        "error": "fetch failed"
+      },
+      {
+        "id": "rss_kalangou",
+        "name": "Studio Kalangou (Niger)",
         "error": "fetch failed"
       },
       {
@@ -673,6 +668,11 @@
         "id": "rss_sudan_trib",
         "name": "Sudan Tribune",
         "error": "HTTP 403"
+      },
+      {
+        "id": "rss_dabanga",
+        "name": "Dabanga Sudan",
+        "error": "This operation was aborted"
       },
       {
         "id": "rss_news24",
@@ -852,7 +852,7 @@
       {
         "id": "rss_imf",
         "name": "FMI — World Economic Outlook",
-        "error": "HTTP 429"
+        "error": "HTTP 404"
       },
       {
         "id": "rss_worldbank",
@@ -863,155 +863,64 @@
   },
   "stats": {
     "articles": 800,
-    "bfAes": 56,
-    "alerts": 7,
-    "criticalAlerts": 4,
-    "sourcesDistinct": 75
+    "bfAes": 47,
+    "alerts": 14,
+    "criticalAlerts": 10,
+    "sourcesDistinct": 71
   },
   "topDevelopments": [
     {
-      "title": "Mali, Burkina Faso, Niger : que valent (vraiment) les armées sahéliennes ?",
-      "link": "https://www.jeuneafrique.com/1866198/politique/mali-burkina-faso-niger-que-valent-vraiment-les-armees-saheliennes/",
-      "pubDate": "2026-11-30T17:58:09.000Z",
-      "description": "Les militaires au pouvoir au sein de l’Alliance des États du Sahel (AES) ont fait de la refonte de leurs armées une priorité absolue. Décryptage d’une montée en puissance aux résultats disparates face à la menace terroriste.",
-      "_source": "Jeune Afrique",
-      "_sourceId": "rss_jeuneafr",
-      "_sourceCat": "africa",
-      "_sourceBloc": "occident_fr",
-      "_sourceVerified": false,
-      "_tags": [
-        "economic",
-        "diplomatic",
-        "military"
-      ],
-      "_majors": [],
-      "_bf": true,
-      "_aes": true,
-      "_agentGenerated": true,
-      "_evidence": {
-        "label": "Corrobore",
-        "color": "#22c55e",
-        "rating": "B2"
-      },
-      "_rating": "B2",
-      "_score": 135,
-      "_zone": 1,
-      "_theme": "S",
-      "_zoneShort": "1. Sahel & AO franco.",
-      "_relevance": "A",
-      "_desk": "A1"
-    },
-    {
-      "title": "Grand meeting des sports traditionnels : Pari réussi pour la 2e édition",
-      "link": "https://netafrique.net/grand-meeting-des-sports-traditionnels-pari-reussi-pour-la-2e-edition/",
-      "pubDate": "2026-11-30T21:22:47.000Z",
-      "description": "Comme l'an dernier, c’est la ville de Dédougou qui a accueilli la 2 e édition du grand meeting des sports traditionnels. Les compétitions se sont déroulées du 26 au 28 novembre 2026. Les athlètes venus de plusieurs contrées du pays, ainsi que du Niger et du Mali, ont rivalisé d'ardeur, à la place des martyrs de Dédougou. La clôture est intervenue ce samedi 28 novembre. En lutte traditionnelle, le Niger confirme sa suprématie devant le Burkina Faso et le Mali. Pour l’apothéose, la place des martyrs a refusé du monde, et il en a été ainsi durant les 72 heures qu’ont duré les compétitions, surtout en lutte où les combats allait souvent jusqu’à 20 heures. Le Fonds d'Appui au Sport et à la Presse Privée (FASSP) Wassa Bondo, a initié ce meeting, pour le retour à nos sports endogènes, a réussi le pari. Ils étaient 300 athlètes, dont 150 en lutte traditionnelle et les 150 autres pour le sport équestre et le tir à l'arc. À l'issue des compétitions, 45 trophées ont été décernés aux meilleurs athlètes, assortis de récompenses financières. Quatre (04) motocyclettes ont permis de distinguer les premiers prix. Au-delà de leur valeur matérielle, ces distinctions traduisent un choix : celui de reconnaître le mérite, d’encourager la pratique, de stimuler l’excellence mais surtout la transmission de nos disciplines sportives traditionnelles >> explique Ida Ouedraogo/Paré, Directrice Générale (DG) de Wassa Bondo. La DG rassure le monde du sport et surtout des sports traditionnels que le Fonds d’Appui au Sport et à la Presse Privée demeure résolument engagé à accompagner les initiatives visant à promouvoir nos disciplines sportives traditionnelles, et ce, conformément aux orientations de la Révolution Progressiste Populaire et à leur offrir une plus grande visibilité, tant au niveau national que sous-régional >>. Mickaïlou Sidibé, ministre de la construction de la patrie, est le parrain de cette 2 e édition. Il a suivi les finales aux côtés de son homologue des sports, Annick Pikbougoum. Ce grand meeting a été voulu par les premières autorités du pays pour permettre à nos sports traditionnels de pouvoir connaître un essor. De pouvoir valoriser le sport traditionnel au même titre que les autres sports >> indique le parrain. Pour lui, les combats de la finale donnent raison aux premières autorités, de mettre la lumière sur ces sports traditionnels. Vous êtes témoin de l'engouement que cela suscite auprès des plus jeunes. Et c'est, ce que nous a particulièrement marqué. Les jeunes sont là, les jeunes sont présents. Les jeunes se sont intéressés à ces sports. Cela nous rassure quant à la préparation de la relève. Au niveau de ces sports traditionnels >> se réjouit Mickaïlou Sidibé. Voici le palmarès dans les trois (03) disciplines et différentes catégories. Tir à l'arc -En individuel mixte toutes catégories 1 er Hien Kopounè du Djoro 2 e Siozima Some du Djoro 3 e Salimata Nebié du Nando -En individuel adultes hommes Laurent Ouedraogo de l'Oubri -En individuel jeunes filles Fatimata Bancé du Kadiogo -En individuel jeunes garçons Bêbê Kambiré du Djoro -En individuel jeunes filles Jessika Hien du Djôrô -En individuel adultes dames Salimata Nebié du Nando Sport équestre -Épreuve course hippique 1 er Ali Sawadogo moto 2 e Mohamed sidi Tar 3 e Abdoulaye Sangaré -Epreuve voltige à cheval Paul Bilgho Lutte traditionnelle -Équipe par pays 1 er Niger 2 e Burkina Faso 3 e Mali -Pool adulte hommes catégorie 76 kg Koni Diallo du Nayala -Pool adulte hommes catégorie 66 kg Valentin Toé de la Comoé -Pool adulte hommes +76 kg Kévin Mossé du Boulkiemdé -Open hommes 1er Kévin Mossé du Boulkiemdé 2e Karim Bazongo du Sanguié 3e Gaston Boléané du Kadiogo -Open dames 1 ère Riyanata Diallo du Nayala 2 e Amina Nikiema du Bazega 3 e Diane Ki du Nayala Jean Narcisse KOUDOU L’article Grand meeting des sports traditionnels : Pari réussi pour la 2e édition est apparu en premier sur NetAfrique.net .",
-      "_source": "Net Afrique (BF)",
-      "_sourceId": "rss_netafrique",
-      "_sourceCat": "bf_local",
-      "_sourceBloc": "bf_local",
-      "_sourceVerified": false,
-      "_tags": [
-        "economic",
-        "military"
-      ],
-      "_majors": [],
-      "_bf": true,
-      "_aes": true,
-      "_agentGenerated": true,
-      "_evidence": {
-        "label": "Corrobore",
-        "color": "#22c55e",
-        "rating": "A2"
-      },
-      "_rating": "A2",
-      "_score": 127,
-      "_zone": 1,
-      "_theme": null,
-      "_zoneShort": "1. Sahel & AO franco.",
-      "_relevance": ".",
-      "_desk": "A1"
-    },
-    {
-      "title": "Jeune Afrique et le procès du souverainisme africain…",
-      "link": "https://tamtaminfo.com/jeune-afrique-et-le-proces-du-souverainisme-africain/",
-      "pubDate": "2026-11-30T18:48:41.000Z",
-      "description": "L’enquête de Jeune Afrique contre Nathalie Yamb ressemble davantage à une opération de disqualification politique qu’à une véritable démonstration journalistique. Derrière les sociétés offshore, les relations avec la Russie et les prétendus circuits de rémunération au Niger, le journal construit un récit destiné à discréditer une femme devenue l’une des voix les plus critiques de la politique française en Afrique. Jeune Afrique évoque une société créée en février 2014 dans le Delaware, aux États-Unis, et une autre en 2022 dans le canton de Zoug, en Suisse. Mais depuis quand créer une société à l’étranger constitue-t-il une infraction ? Où sont les preuves de blanchiment, de fraude fiscale ou de détournement ? Une accumulation de soupçons ne constitue pas une preuve. Le journal présente également les relations de Nathalie Yamb avec la Russie, notamment depuis le sommet Russie-Afrique de Sotchi en octobre 2019, comme des éléments à charge. Pourtant, pourquoi les partenariats avec Paris seraient-ils de la coopération et ceux avec Moscou de l’ingérence ? L’Afrique est souveraine et libre de choisir ses partenaires. Concernant les prétendus paiements en espèces au Niger, où Nathalie Yamb a été nommée conseillère spéciale du président Abdourahamane Tiani en août 2025, où sont les contrats, les ordres de paiement, les relevés comptables et les preuves matérielles ? Des témoignages anonymes ne peuvent tenir lieu de verdict. Jeune Afrique doit produire des preuves plutôt que d’entretenir des insinuations. Il fut un temps où Jeune Afrique, sous Béchir Ben Yahmed, était un magazine de référence, respecté et lu par de nombreux Africains. Aujourd’hui, son indépendance éditoriale suscite de sérieuses interrogations. Le 19 janvier 2023, La Lettre révélait l’entrée au capital de Jeune Afrique Media Group de nouveaux investisseurs représentés par Ahmed Cissé et Serge Thiémélé, deux hommes d’affaires proches du pouvoir d’Alassane Ouattara. Au moins 2 millions d’euros, soit environ 1,31 milliard de FCFA, avaient été injectés par l’intermédiaire de Bayani Capital, basée à Maurice. L’identité des investisseurs restait opaque. Voilà un journal qui exige la transparence des autres tout en laissant planer le doute sur son propre actionnariat. À mes yeux, Jeune Afrique s’éloigne dangereusement de son héritage pour devenir une caisse de résonance des intérêts néocoloniaux. Cette offensive médiatique intervient dans un contexte de recul historique de la France au Sahel. Ses militaires ont quitté le Mali en août 2022, le Burkina Faso en février 2023 et le Niger en décembre 2023. Trois ruptures majeures avec un système d’influence vieux de plusieurs décennies. Sur le plan économique, la France, malgré son poids, connaît également un recul relatif en Europe, marqué par des difficultés budgétaires et une dette publique élevée. Pourquoi Nathalie Yamb dérange-t-elle autant ? Parce qu’elle conteste un ordre géopolitique longtemps imposé aux Africains. On peut discuter ses positions, mais chercher à la discréditer par des rapprochements suspects et des accusations non démontrées relève davantage du procès médiatique que de l’investigation rigoureuse. L’Afrique n’a pas besoin d’une presse qui choisit ses adversaires politiques. Elle a besoin d’une presse indépendante, capable de soumettre Paris, Moscou, Abidjan et Niamey aux mêmes exigences de vérité. Nathalie Yamb n’a pas à obtenir l’approbation de Jeune Afrique pour défendre ses convictions. Le Niger n’a pas à demander la permission d’un média étranger pour exercer sa souveraineté. La souveraineté africaine ne se négocie pas dans les colonnes d’un journal. Par Ousmane Jazy L’article Jeune Afrique et le procès du souverainisme africain… est apparu en premier sur Tamtaminfo .",
-      "_source": "Tamtaminfo (Niger)",
-      "_sourceId": "rss_tamtam",
-      "_sourceCat": "sahel",
-      "_sourceBloc": "sahel",
+      "title": "Thiaroye : le Président Diomaye FAYE appelle à faire de la mémoire du massacre un patrimoine africain",
+      "link": "https://lesoleil.sn/actualites/thiaroye-le-president-diomaye-faye-appelle-a-faire-de-la-memoire-du-massacre-un-patrimoine-africain/",
+      "pubDate": "2026-12-01T12:19:43.000Z",
+      "description": "À l’occasion du 82e anniversaire du massacre de Thiaroye, le président de la République, Bassirou Diomaye Faye, a rappelé que cette tragédie dépasse les frontières sénégalaises. Il a plaidé pour une mémoire partagée entre les peuples africains et appelé à faire de Thiaroye un lieu symbolique d’une Afrique de l’Ouest réconciliée et unie. Le massacre de Thiaroye ne relève pas de la seule mémoire du Sénégal. Il engage celle de l’Afrique tout entière. C’est le message porté par le président de la République, Bassirou Diomaye Faye, lors de la commémoration du 82e anniversaire de ce drame, célébrée le 1er décembre au cimetière national de Thiaroye. Devant les familles des tirailleurs, les représentants des pays concernés et les autorités présentes, le chef de l’État a insisté sur la dimension continentale de cette tragédie survenue le 1er décembre 1944. Les soldats africains tués par l’armée coloniale revenaient d’Europe, où ils avaient combattu pour la liberté d’un pays qui n’était pas le leur. Ils réclamaient leur solde, leurs primes et le respect de la parole donnée. Pour Bassirou Diomaye Faye, leur mémoire appartient à tous les peuples africains. Ces hommes étaient originaires de plusieurs territoires du continent, notamment du Sénégal, du Bénin, du Burkina Faso, du Cameroun, du Congo, de la Côte d’Ivoire, du Gabon, de la Guinée, de Madagascar, du Mali, de la Mauritanie, du Niger, du Tchad et du Togo. Le président a ainsi rappelé que le Sénégal ne saurait revendiquer une quelconque prééminence sur cette mémoire. « Il n’est pas le propriétaire de cette mémoire, il en est le gardien avec le devoir de la transmettre à tous les peuples frères dont les fils reposent ici », a-t-il déclaré. Cette dimension africaine prend, selon le chef de l’État, une résonance particulière dans le contexte de la présidence en exercice du Sénégal à la tête de la Communauté économique des États de l’Afrique de l’Ouest (CEDEAO). Il a établi un lien entre le destin des tirailleurs et l’idéal d’intégration régionale. Bien avant la création des institutions communautaires, a-t-il souligné, ces soldats venus de différents territoires partageaient déjà « le même camp, le même combat, le même sort ». À ses yeux, leur histoire rappelle que l’intégration ouest-africaine ne peut se limiter à un projet économique. Elle renvoie également à une communauté de destin forgée par des épreuves et des sacrifices communs. « Au nom de la communauté, je forme le vœu que Thiaroye devienne un lieu de mémoire partagée pour une Afrique de l’Ouest réconciliée et unie », a-t-il lancé. Le président de la République a également appelé à une appropriation africaine de l’écriture de cette histoire. « L’histoire de Thiaroye doit être écrite par l’Afrique, avec l’Afrique et pour l’Afrique », a-t-il affirmé. Dans cette perspective, il a évoqué le lancement d’un programme régional de recherche pluriannuel, prévu pour la période 2026-2029, qui associera les universités et les chercheurs des pays frères. Cette démarche s’appuie notamment sur les travaux scientifiques engagés au cimetière militaire de Thiaroye. La deuxième campagne de fouilles, conduite du 24 juin au 18 juillet 2026, a mobilisé des archéologues, des spécialistes des systèmes d’information géographique et, pour la première fois, une équipe médico-légale de l’hôpital général Idrissa Pouye de Grand-Yoff. Les premiers résultats ont confirmé les observations de la mission de 2025, tandis que des investigations restent nécessaires pour identifier les éventuelles fosses communes et établir l’identité des victimes. Au-delà des recherches, Bassirou Diomaye Faye a insisté sur la transmission de cette mémoire aux jeunes générations. Il a annoncé que la commémoration se déroulait, pour la première fois, dans les 46 départements du Sénégal et qu’une leçon inaugurale consacrée au massacre serait organisée dans les établissements d’enseignement, du préscolaire à l’université, ainsi que dans les daaras. En appelant à faire de Thiaroye un patrimoine mémoriel partagé, le chef de l’État a ainsi inscrit la commémoration dans une perspective continentale. Un devoir de vérité et de transmission, mais aussi un appel à construire une Afrique consciente de son histoire commune et pleinement associée à son écriture.",
+      "_source": "Le Soleil (Sénégal)",
+      "_sourceId": "rss_lesoleil",
+      "_sourceCat": "ouest_afr",
+      "_sourceBloc": "afrique",
       "_sourceVerified": false,
       "_tags": [
         "economic",
         "diplomatic",
         "military",
+        "humanitarian",
         "political"
       ],
-      "_majors": [],
-      "_bf": true,
-      "_aes": true,
-      "_agentGenerated": true,
-      "_evidence": {
-        "label": "Corrobore",
-        "color": "#22c55e",
-        "rating": "F2"
-      },
-      "_rating": "F2",
-      "_score": 127,
-      "_zone": 1,
-      "_theme": "E",
-      "_zoneShort": "1. Sahel & AO franco.",
-      "_relevance": "A",
-      "_desk": "A1"
-    },
-    {
-      "title": "Santé dans l’AES : des règles communes en préparation pour les épidémies et les médicaments",
-      "link": "https://journaldumali.com/sante-dans-laes-des-regles-communes-en-preparation-pour-les-epidemies-et-les-medicaments/",
-      "pubDate": "2026-11-30T16:14:02.000Z",
-      "description": "© Internet Les ministres de la Santé du Mali, du Burkina Faso et du Niger ont validé trois documents de travail à Ouagadougou, le 27 novembre. Leur application passera encore par les décisions des dirigeants de la Confédération. Assa Badiallo Touré a retrouvé ses homologues burkinabè et nigérien la semaine dernière dans la capitale du Burkina Faso. Leurs échanges ont porté sur des travaux préparés pendant huit mois par les équipes techniques des trois pays, notamment lors de réunions tenues à Ouagadougou en août et à Bamako en octobre. Le premier document concerne la surveillance des maladies et la réponse aux épidémies. Les autorités veulent mieux partager les alertes et coordonner leurs interventions, particulièrement lorsqu’une maladie circule de part et d’autre d’une frontière. Les deux autres textes portent sur la réglementation pharmaceutique et les achats groupés de produits de santé. Ces sujets touchent directement les patients. Une alerte transmise plus vite peut aider les services de santé à réagir. Des règles rapprochées et des commandes communes pourraient, elles, faciliter l’approvisionnement. Les documents validés décrivent la méthode recherchée. Ils ne signifient pas que les achats ont commencé ni que la disponibilité des médicaments a déjà changé dans les pharmacies. Le ministère malien de la Santé indique qu’un document conjoint consignant les conclusions de la rencontre a été signé. La Primature burkinabè précise que les trois textes validés par les ministres doivent encore être soumis aux chefs d’État de l’AES. Elle mentionne également un plan d’action opérationnel examiné pendant les travaux. La suite se jouera dans les décisions prises par chaque pays et dans le fonctionnement quotidien de leurs services sanitaires. Une surveillance commune suppose que les informations circulent entre les équipes. Des achats groupés demandent, eux, des besoins définis ensemble et des procédures capables d’acheminer les produits jusqu’aux établissements de soins.",
-      "_source": "Journal du Mali",
-      "_sourceId": "rss_journ_mali",
-      "_sourceCat": "sahel",
-      "_sourceBloc": "sahel",
-      "_sourceVerified": false,
-      "_tags": [
-        "economic",
-        "diplomatic",
-        "military",
-        "humanitarian"
+      "_majors": [
+        {
+          "type": "rupture",
+          "keyword": "massacre"
+        }
       ],
-      "_majors": [],
       "_bf": true,
       "_aes": true,
       "_agentGenerated": true,
       "_evidence": {
         "label": "Corrobore",
         "color": "#22c55e",
-        "rating": "F2"
+        "rating": "F1"
       },
-      "_rating": "F2",
-      "_score": 127,
+      "_rating": "F1",
+      "_score": 152,
       "_zone": 1,
-      "_theme": "L",
+      "_theme": "P",
       "_zoneShort": "1. Sahel & AO franco.",
       "_relevance": "A",
       "_desk": "A1"
     },
     {
-      "title": "50e anniversaire de la mission médicale chinoise au Burkina Faso: une amitié par-delà les monts et les mers, un art de soigner à jamais gravé dans les mémoires",
-      "link": "https://www.sidwaya.info/2026/11/30/50e-anniversaire-de-la-mission-medicale-chinoise-au-burkina-faso-une-amitie-par-dela-les-monts-et-les-mers-un-art-de-soigner-a-jamais-grave-dans-les-memoires/",
-      "pubDate": "2026-11-30T22:26:55.000Z",
-      "description": "A l’occasion du 50e anniversaire de la mission médicale chinoise au Burkina Faso, l’ambassadeur extraordinaire et plénipotentiaire de la République populaire de Chine au Burkina Faso, Deyong Zhao, revient dans cette tribune, sur les acquis et les perspectives de cette coopération. Ancrée dans le temps, la coopération sanitaire Chine-Burkina Faso s’affermit à l’épreuve des années, et la mission médicale chinoise, qui est un vivant témoignage de la solidarité et de l’entraide de nos deux peuples, en constitue un fleuron. L’année 2026 marque le 50e anniversaire de l’envoi de la première mission médicale chinoise au Burkina Faso. Depuis ces 50 années, les personnels médicaux se succèdent, perpétuant la flamme du dévouement et redoublant d’efforts au fil des générations. Elles ont, à travers l’art de soigner avec cœur, établi un pont d’amitié sans frontière entre les deux peuples. 50 ans d’épreuves et de résilience, les missions médicales chinoises au Burkina Faso restent fidèles à leur engagement de bien servir la population burkinabè et de contribuer au développement du secteur de la santé au Burkina Faso. En 1976, la première mission médicale chinoise a posé le pied sur cette terre, semant les graines de la coopération sanitaire sino-burkinabè. Au cours des 50 ans, les médecins chinois ont accueilli et pris en charge plus de 100 000 patients, réalisé plus de 5 000 interventions chirurgicales et sauvé la vie de plus de 1 000 patients en état critique. Ils n’ont pas craint la solitude liée à l’éloignement de leurs familles et ont résolument choisi de partir travailler dans un pays lointain. Ils n’ont pas reculé devant les conditions naturelles difficiles et se sont investis en première ligne. Par leurs actions concrètes, ils ont incarné l’esprit de la mission médicale chinoise « courage, dévouement, humanisme et solidarité internationale ». Nous ne devons pas oublier que huit médecins chinois reposent pour l’éternité à Koudougou, tissant par leur vie le lien d’amitié profond entre les deux peuples. En 1992, le gouvernement burkinabè a décerné à l’ensemble des membres de la mission médicale chinoise au Burkina Faso la distinction de Chevalier de l’Ordre national, en reconnaissance de leur contribution remarquable. En avril 2026, le Ministre de la Santé, Dr Robert Lucien Jean-Claude Kargougou, au nom de Son Excellence le capitaine Ibrahim Traoré, Président du Faso, chef de l’Etat, a décoré à nouveau la mission médicale chinoise. Ces distinctions ne constituent pas seulement une reconnaissance et une marque d’estime pour le travail accompli, mais également le témoignage vivant de la solidarité et de la fraternité qui unissent nos deux peuples, avançant côte à côte et traversant ensemble les épreuves. 50 ans de courage et de persévérance, la coopération sanitaire sino-burkinabè avance à pas sûr, et la cause de l’assistance médicale s’épanouit de jour en jour. En 1988, la Chine a construit un hôpital de l’amitié à Koudougou, la troisième grande ville du Burkina Faso. Elle a envoyé des médecins chinois afin d’y dispenser activement des soins médicaux polyvalents dans diverses spécialités, notamment la médecine interne, la chirurgie, la gynécologie-obstétrique, la pédiatrie, les examens de laboratoire et la médecine traditionnelle chinoise. Ils ont ainsi contribué, à plusieurs reprises, à combler les lacunes locales en matière de prise en charge chirurgicale et pédiatrique. En décembre 2025, le Centre hospitalier universitaire de Pala à Bobo-Dioulasso a été inauguré. En tant que premier projet phare sino-burkinabè depuis le rétablissement des relations diplomatiques bilatérales, et le plus grand hôpital moderne construit par la Chine à ce jour sur le continent africain, il contribue au renforcement de la gouvernance en matière de santé publique et à l’amélioration de la qualité des services de santé du Burkina Faso, ainsi que de la sous-région. A l’avenir, la Chine enverra des médecins chinois dans cet hôpital, afin d’améliorer le bien-être de la population locale. De plus, en fonction des besoins réels des hôpitaux burkinabè, la partie chinoise a financé la construction et la réhabilitation des projets tels que le centre d’isolement au CHU de Yalgado Ouédraogo et le service pédiatrique du CHR de Koudougou, ce qui a amélioré activement l’environnement d’accueil des patients. Les premiers centres de la médecine traditionnelle chinoise ont été officiellement inauguré et mis en service dans le CHU Yalgado Ouédraogo et le CHU de Tengandogo. En perspective, la partie chinoise est prête à accompagner le Burkina Faso dans son renforcement du système de santé et à œuvrer main dans la main pour bâtir une communauté de santé sino-burkinabè. 50 ans d’un long chemin parcouru, la mission médicale chinoise contribue inlassablement au renforcement des capacités locales du Burkina Faso dans le domaine de la santé, en restant fidèle au principe d’« apprendre à pêcher plutôt que donner du poisson ». Tout en assurant les soins quotidiens, elle s’attache également à transmettre son savoir-faire et ses techniques médicales. En l’espace de 50 ans, elle a formé une centaine de professionnels de santé locaux, constituant ainsi une « équipe médicale qui ne partira jamais ». Au CHU de Tengandogo, elle a collaboré avec l’hôpital pour créer un service de chirurgie cardiaque. En tant que seul centre de chirurgie cardiaque au Burkina Faso, il a considérablement rehaussé le statut médical du Burkina Faso en Afrique de l’Ouest. Par ailleurs, en 2026, la partie chinoise a invité une centaine de membres du personnel médical burkinabè à participer à des formations en Chine, couvrant notamment les secteurs tels que la lutte contre le paludisme, la technologie d’imagerie médicale, la prévention et la gestion des maladies neurologiques, ainsi que le secours d’urgence pré-hospitalier, etc. A part les formations susmentionnées, la partie chinoise, en tenant compte des réalités du développement sanitaire au Burkina Faso, a organisé en particulier le séminaire sur la gestion des opérations hospitalières et la formation sur les techniques appropriées de la médecine traditionnelle chinoise. En juillet 2026, le projet de la démonstration de la lutte accélérée contre le paludisme dans les zones à forte transmission en Afrique a été mis en œuvre conjointement par la Chine, l’OMS et le Burkina Faso dans le cadre des Fonds pour le développement mondial et la coopération sud-sud. Lors des échanges de suivi, les séminaristes ont hautement apprécié le professionnalisme et l’approche systématique de la formation, exprimant leur admiration pour les réalisations remarquables de la Chine dans le domaine de la santé ainsi que pour son aide désintéressée envers les pays frères africains. « Le peuple chinois aime la paix et chérit la vie, ce qui est illustré de manière éclatante par ses efforts d’assistance médicale internationale », a indiqué le Président chinois XI Jinping dans sa lettre de réponse à la mission médicale chinoise. A l’avenir, nous espérons que la mission médicale chinoise au Burkina Faso continuera à perpétuer son grand esprit et à le traduire en actes concrets, afin de faire briller la marque d’excellence de l’aide médicale chinoise à l’étranger et œuvrer davantage à la construction d’une communauté de santé Chine-Afrique. ZHAO Deyong",
-      "_source": "Sidwaya",
-      "_sourceId": "rss_sidwaya",
-      "_sourceCat": "bf_local",
-      "_sourceBloc": "bf_local",
+      "title": "World: Ghiras Symposium | Issue 35 - Forgotten Crises: Has Humanitarian Aid Become Hostage to Media Attention?",
+      "link": "https://reliefweb.int/report/world/ghiras-symposium-issue-35-forgotten-crises-has-humanitarian-aid-become-hostage-media-attention",
+      "pubDate": "2026-12-01T11:21:32.000Z",
+      "description": "Countries: World, Bangladesh, Burkina Faso, Cameroon, Democratic Republic of the Congo, Mali, Myanmar Source: Qatar Charity Please refer to the attached file. Standfirst Political priorities, media visibility, and donor decisions can determine which humanitarian crises receive support. Three humanitarian leaders examine the consequences of neglect and the responsibility to ensure that assistance reaches those most in need. Introduction Humanitarian needs do not disappear when the headlines move on. Yet prolonged emergencies often struggle to sustain international attention and funding, even as suffering continues. From the Rohingya refugee crisis to displacement across Africa and Afghanistan, the gap between humanitarian needs and global engagement raises questions about political priorities, media influence, and donor responsibility. To explore these challenges, Ghiras Magazine brought together three experts representing humanitarian leadership, refugee protection, and advocacy and communications: Jan Egeland , Secretary General of the Norwegian Refugee Council (NRC). Dr. Khaled Khalifa , Senior Advisor to the UN High Commissioner for Refugees and UNHCR Representative to the Gulf Cooperation Council Countries. KAM Morshed , Senior Director, Advocacy, Communication and Engagement at BRAC. Who Sets Humanitarian Priorities? How are international priorities for responding to humanitarian crises determined? Humanitarian needs do not always determine where international resources are directed. Political interests, competing emergencies, and financial pressures can influence donor decisions, leaving vulnerable populations without adequate support. Jan Egeland distinguishes between humanitarian principles and the considerations guiding donor governments. He explains that NRC operates according to the principles of humanity, impartiality, neutrality, and independence, directing assistance to those in greatest need and providing the most appropriate support during acute crises. Donor priorities, however, do not always follow the same approach. “In many settings the human toll of a political crisis is seen as a footnote, with the main focus being on the strategic ‘chess game’ between warring states or third parties,” Egeland says. He argues that humanitarian assistance must remain focused on those most in need, regardless of their location or political significance. Dr. Khaled Khalifa identifies additional influences, including domestic priorities, security concerns, migration dynamics, and competition among global emergencies. As new crises emerge, attention and resources often shift toward them, leaving prolonged displacement situations struggling to maintain support. The Rohingya crisis illustrates this imbalance. Despite continuing needs and the absence of a durable solution, sustaining international attention has become increasingly difficult. Khalifa emphasizes that the international community's responsibility does not diminish simply because an emergency disappears from the headlines. From a media perspective, KAM Morshed notes that attention fades once a crisis stops changing. Long, complex crises also lose out to sudden disasters, which are easier to tell. The Rohingya crisis, he points out, encompasses the conflict in Rakhine, trafficking at sea, climate risk, and the pressures facing Bangladeshi host communities, yet newsrooms often give it a single beat, with suffering becoming the easiest story to find. When Media Attention Shapes Humanitarian Funding How does media attention, or the lack of it, affect the flow of humanitarian funding? Media coverage can mobilize humanitarian assistance by encouraging donations and generating political pressure. Yet funding also depends on donor budgets, political priorities, and how emergencies are portrayed. Egeland sees the consequences of inadequate coverage most clearly in neglected displacement crises. “When the public don’t get to hear about a crisis – and when politicians never get asked about it as a result – then we know there will be little pressure for aid to flow,” he says. For a decade, NRC has published an annual list of the world's most neglected displacement crises, using several indicators, including media attention. Its communications work seeks to highlight overlooked emergencies and encourage greater action from political leaders and donors. KAM Morshed examines the relationship through public engagement and donor behavior. “Media attention shapes public attention, and public attention moves money,” he says. Coverage directly influences individual and foundation donations, he explains, while affecting government assistance more indirectly through public and political pressure. Morshed cites research showing that additional television coverage following the 2004 Indian Ocean tsunami increased online donations to US relief agencies. Another study found that disasters occurring during the Olympic Games needed three times as many deaths to attract the same likelihood of US government relief. However, he argues that how a crisis is presented matters as much as its visibility. He contrasts coverage of the Rohingya crisis in 2017, which emphasized urgency and rights, with more recent narratives portraying it as a permanent emergency without a clear solution. Research suggests people are more willing to give when they believe their contributions can make a difference. Presenting a crisis as hopeless may discourage support. “The answer is not false hope. It is an honest account of what help achieves and who and what are at risk if support falls away,” Morshed explains. Khalifa adds that declining media attention is not the sole cause of funding shortages. Traditional donors face budget pressures while conflicts, climate-related disasters, and economic instability compete for limited resources. For Rohingya refugees in Bangladesh, humanitarian support has declined over successive years, affecting food assistance, healthcare, education, protection, and livelihood opportunities. These reductions are particularly serious because refugees remain heavily dependent on assistance, with limited opportunities for self-reliance and no durable solution in sight. Khalifa warns that reduced services increase exploitation risks, harmful coping strategies, social tensions, and other protection concerns while diminishing opportunities for young people. He stresses the need for predictable financing and sustained international solidarity. While all three recognize the influence of media visibility, their contributions reveal different dimensions of the problem: political pressure, public perceptions of aid effectiveness, and broader funding constraints. Why Crises Become Forgotten What can the Rohingya crisis, the African Sahel, Afghanistan, and other overlooked emergencies teach us about international neglect? Prolonged emergencies can lose international attention even when needs remain severe. As new crises emerge, longstanding emergencies struggle to retain visibility, political engagement, and funding. Over time, neglect can become entrenched. Egeland points to a recurring pattern in NRC's annual reports. Mali, Burkina Faso, Cameroon, and the Democratic Republic of the Congo have repeatedly appeared among the world's most neglected displacement crises. Without sufficient attention and resources, he explains, emergencies become increasingly complex, compounding suffering and creating challenges that are harder and more costly to overcome. “In such places, neglect is becoming chronic and normalized, with devastating consequences for the population,” he warns. Khalifa identifies a similar pattern. “Displacement crises often move out of the headlines because attention shifts elsewhere, not because needs decline,” he explains. The Rohingya crisis illustrates this challenge. According to Khalifa, more than 155,000 Rohingya refugees have arrived in Bangladesh over the past two years, joining nearly one million already living in some of the world's most densely populated refugee settlements. Their needs remain acute, while the absence of a durable solution prolongs uncertainty. The camps also face serious environmental risks. Extreme summer heat increases the danger of fires that can destroy hundreds of shelters within hours, while monsoon rains can trigger flash floods and landslides. Khalifa emphasizes that continued support is not only a humanitarian obligation but also an investment in regional stability, protection, and human dignity. “Continued solidarity is essential to ensure that a generation of refugees is not left behind simply because their crisis is no longer new,” he says. Morshed approaches the problem through humanitarian storytelling. He observes that attention often fades when an emergency stops producing major new developments. Sudden disasters are easier to communicate than prolonged crises involving interconnected political, social, and humanitarian challenges. The Rohingya crisis, for example, encompasses conflict in Rakhine State, trafficking at sea, climate risks, and pressures on Bangladeshi host communities. Yet coverage frequently reduces these issues to a familiar narrative of suffering. Morshed acknowledges that humanitarian organizations contribute to this narrow portrayal when they emphasize individual projects rather than explaining collective achievements and how the broader crisis is evolving. “We communicate projects well. We rarely communicate trajectory: what has changed, what is unresolved, and why it still matters,” he observes. He calls for organizations to communicate the wider trajectory of an emergency together, rather than focusing solely on their individual contributions. For the participants, neglect is therefore more than a shortage of publicity. It reflects political and financial disengagement, compounded by narratives that fail to convey the evolving complexity of prolonged crises. Breaking the Cycle of Neglect What responsibility do humanitarian organizations and their media and communications teams have in breaking the cycle of neglect? Humanitarian organizations have responsibilities beyond delivering assistance. They must also highlight unmet needs, advocate for vulnerable populations, and communicate the realities of overlooked emergencies. Egeland argues that humanitarian organizations must speak openly about conditions on the ground and seek greater attention and funding for people suffering beyond the media spotlight. However, he distinguishes humanitarian advocacy from the political decisions needed to address the underlying causes of emergencies. “The actual power to change things does not rest with humanitarians,” he says. That responsibility ultimately lies with political leaders, including those involved in conflicts and those capable of influencing them. He recalls former UN High Commissioner for Refugees Sadako Ogata's observation that “there are no humanitarian solutions to humanitarian problems.” Morshed focuses on the responsibility of communications teams, distinguishing their role from that of independent journalists. “The media are not there to raise funds. Their role is to inform the public, with limited space amid a constant flow of new crises,” he explains. Humanitarian organizations, however, must sustain awareness of prolonged emergencies and explain both the needs of affected communities and the impact of assistance. This requires long-term storytelling grounded in people's experiences rather than publicity campaigns focused on individual organizational achievements. Morshed also stresses that communication must never compromise human dignity. “Consent, dignity and safety come before a powerful image or headline,” he says. Sometimes, the responsible editorial decision is not to publish a photograph, regardless of its potential impact. Careless storytelling, he warns, can harm the very people humanitarian organizations seek to help. Khalifa highlights sustained advocacy, public awareness, and engagement with governments, partners, and affected communities. He also identifies an important role for Islamic humanitarian organizations and philanthropy in supporting prolonged displacement emergencies, including those affecting the Rohingya, Afghans, and communities across the Sahel. He cites UNHCR's Refugee Zakat Fund as an example of how Islamic social finance can help address funding gaps. Through established Sharia-compliant mechanisms, including Zakat, Sadaqah, and waqf, these initiatives mobilize additional resources for refugees and internally displaced families, broadening the circle of solidarity. Khalifa emphasizes, however, that Islamic philanthropy complements rather than replaces government contributions, which remain the cornerstone of UNHCR's humanitarian funding and response. These perspectives distinguish three essential responsibilities: political advocacy, ethical communication, and sustained resource mobilization. Giving Affected Communities a Voice How can communities with limited visibility in the global media make their voices heard? Meaningful visibility requires more than appearing in news coverage. Affected communities must have opportunities to tell their own stories, participate in decisions, and influence policies and programs affecting their lives. Egeland highlights the opportunities created by internet access and social media, which can enable communities experiencing crises to communicate directly with global audiences in real time. Yet significant barriers remain, including biased algorithms and journalists' reliance on established sources. He urges humanitarian organizations to amplify overlooked voices and calls on journalists to move beyond superficial coverage that reduces complex emergencies to brief videos and soundbites. Morshed similarly argues that communities should have greater control over their representation. “The Rohingya community has much to say, and a rich tradition of storytelling,” he notes. For BRAC, the priority is to enable people to become the authors of their own stories rather than merely subjects of humanitarian reporting. Morshed proposes supporting local media, training community reporters, and creating safe opportunities for affected people to engage directly with journalists and policymakers on their own terms. He also calls for sustained coverage of prolonged emergencies, citing a dedicated series on modern slavery established by The Guardian in 2013 with foundation support. Donors, he suggests, could incorporate community storytelling into humanitarian grants or fund it independently. But visibility alone is insufficient. Communities become more influential when they have greater control over resources and decisions. When local organizations manage resources, Morshed argues, they can engage donors directly rather than relying on others to speak on their behalf. “A community with a say over resources is far harder to forget than one seen only in a photograph.” Khalifa reinforces the importance of recognizing refugees as active participants rather than passive recipients of assistance. He highlights UNHCR's efforts to include refugees in international discussions, including representation at the Global Refugee Forum. Such participation enables people with lived experience to contribute to policies and solutions affecting their communities. Khalifa also connects dignity and participation with humanitarian assistance. He cites cash assistance, including support through the Refugee Zakat Fund, as an approach that enables displaced families to determine their own priorities, whether food, shelter, healthcare, or education. This strengthens their agency, choice, and dignity by allowing them to decide what matters most to their families. For Khalifa, meaningful participation ultimately means ensuring that affected communities help shape the policies, programs, and solutions that influence their lives. Their proposals go beyond giving affected communities a platform, calling for greater influence over storytelling, resource management, and humanitarian decision-making. *** For more humanitarian and development reports, articles, and insights, please visit the Ghiras website.",
+      "_source": "ReliefWeb",
+      "_sourceId": "rss_reliefweb",
+      "_sourceCat": "humanitarian",
+      "_sourceBloc": "autre",
       "_sourceVerified": false,
       "_tags": [
         "economic",
         "diplomatic",
-        "military",
         "humanitarian",
         "political"
       ],
@@ -1027,26 +936,55 @@
       "_rating": "A2",
       "_score": 123,
       "_zone": 1,
+      "_theme": "E",
+      "_zoneShort": "1. Sahel & AO franco.",
+      "_relevance": "A",
+      "_desk": "A1"
+    },
+    {
+      "title": "Burkina : Le CCVA célèbre 40 ans d’engagement au service de la sécurité routière",
+      "link": "https://www.minute.bf/burkina-le-ccva-celebre-40-ans-dengagement-au-service-de-la-securite-routiere/",
+      "pubDate": "2026-12-01T15:58:51.000Z",
+      "description": "Le Centre de contrôle des véhicules automobiles (CCVA) a officiellement lancé, ce mardi 1er décembre 2026 à Ouagadougou, les activités commémoratives entrant dans le cadre de son 40e anniversaire. Placée sous le thème : « CCVA, 40 ans d'histoire et d'engagement au service de la sécurité routière au Burkina Faso », cette célébration vise à mesurer les acquis et à poser les bases des défis à relever pour les autres décennies à venir. Créé le 30 avril 1986 à la 3e année de la révolution démocratique et populaire, le Centre de contrôle des véhicules automobiles (CCVA) totalise aujourd'hui 40 années d'existence. À l'occasion de cet anniversaire, l'institution entend dresser le bilan de son parcours, rendre hommage à ses pionniers et réaffirmer son engagement en faveur de la sécurité routière au Burkina Faso. Les activités ont débuté par une montée des couleurs Pour son Directeur général, Ahmed Barry, cette commémoration marque au-delà de la festivité un moment décisif empreint de reconnaissance envers toutes les personnes qui ont contribué à bâtir l'institution durant ces 4e décennies. « Quarante ans dans la vie d'une institution constituent une étape majeure, qui invite à la fois au devoir de mémoire, à la reconnaissance des efforts accomplis et à la projection vers l’avenir » , a-t-il souligné. Ahmed Barry, Directeur général du CCVA Au fil des années, le CCVA a diversifié d'après lui, ses prestations. En plus du contrôle technique des véhicules automobiles, l'institution a élargi ses interventions aux motocycles, l'expertise et le diagnostic automobile, ainsi que la vérification de conformité des véhicules importés. Une évolution qui traduit sa volonté de s'adapter aux mutations du secteur des transports et aux exigences de la sécurité routière. Au-delà du bilan de quatre décennies, le CCVA entend toujours selon le DG Ahmed Barry, faire de cet anniversaire le point d'un nouveau départ. Il a notamment évoqué les réformes engagées pour améliorer la gouvernance, moderniser les outils de gestion, renforcer les compétences du personnel et développer de nouvelles infrastructures. Émile Zerbo, Ministre d'État en charge de la mobilité Pour le ministre chargé de la Mobilité, Émile Zerbo, cet anniversaire est un rappel aux responsables et aux travailleurs à poursuivre les efforts de modernisation. « Ce quarantième anniversaire doit marquer un nouveau départ, celui de bâtir un centre moderne, performant et plus proche des usagers, par la modernisation des équipements, l'extension de la couverture territoriale et la digitalisation des services » , a-t-il déclaré. Pour concrétiser cette ambition, plusieurs activités sont inscrites au programme commémoratif. Il s'agit entre autres des journées portes ouvertes, d'actions de sensibilisation ainsi que d'activités sportives et citoyennes. Le programme prévoit en outre la pose des premières pierres des nouvelles stations du CCVA à Bassinko et à Gaoua, ainsi que la mise en service de stations mobiles avant la fin de l'année 2026. « Le contrôle technique est un instrument de protection de la vie humaine », a ajouté le ministre d'État Émile Zerbo Les autorités ont visité le dispositif de contrôle du CCVA Cette célébration est aussi une occasion de rappeler le rôle du contrôle technique dans la prévention des accidents de la circulation. Pour le ministre Émile Zerbo, la mission du CCVA demeure essentielle au regard des conséquences humaines, sociales et économiques de l'insécurité routière. « Le contrôle technique n’est pas une simple formalité administrative : c’est un véritable instrument de protection de la vie humaine » , a-t-il rappelé. Il a, dans ce sens, invité les usagers de la route à veiller régulièrement au bon état de leurs véhicules et au respect des règles de circulation. Agent du CCVA et autorités ont posé pour la postérité Par ces activités commémoratives, le CCVA veut ainsi valoriser les acquis de ses 40 années d'existence et poser les jalons d'une nouvelle étape de son développement, avec pour objectif de contribuer davantage à la sécurité des usagers de la route au Burkina Faso. Minute.bf",
+      "_source": "Minute BF",
+      "_sourceId": "rss_minute_bf",
+      "_sourceCat": "bf_local",
+      "_sourceBloc": "bf_local",
+      "_sourceVerified": false,
+      "_tags": [
+        "economic",
+        "diplomatic"
+      ],
+      "_majors": [],
+      "_bf": true,
+      "_aes": true,
+      "_agentGenerated": true,
+      "_evidence": {
+        "label": "Corrobore",
+        "color": "#22c55e",
+        "rating": "F1"
+      },
+      "_rating": "F1",
+      "_score": 115,
+      "_zone": 1,
       "_theme": "D",
       "_zoneShort": "1. Sahel & AO franco.",
       "_relevance": "A",
       "_desk": "A1"
     },
     {
-      "title": "Burkina : La famille et les amis sont souvent les premiers fossoyeurs des petites entreprises",
-      "link": "https://lefaso.net/spip.php?article151167",
-      "pubDate": "2026-11-30T21:41:15.000Z",
-      "description": "Créer une entreprise au Burkina Faso relève parfois d'un véritable parcours du combattant. Entre les difficultés d'accès au financement, les charges, les impôts et une clientèle parfois difficile à fidéliser, nos jeunes entrepreneurs doivent déployer leur énergie pour maintenir leurs activités à flot, oubliant parfois que l'un des obstacles auxquels ils seront confrontés sera à coup sûr la gratuité exigée par certains proches. Eh oui ! Ces derniers ne les tiendront pas par les burnes mais par les sentiments. Lorsqu'un proche lance une activité, qu'il s'agisse de couture, de commerce, de coiffure, de communication, de mécanique, de photographie ou de toute autre prestation, il n'est pas rare que les premières demandes viennent de son entourage. Jusque-là, rien d'anormal. Le problème commence lorsque ces demandes s'accompagnent d'une attente presque systématique de gratuité. « C'est ton frère, fais ça gratuitement. », « C'est ta sœur, tu ne vas quand même pas lui facturer le service ! », « On est amis, tu peux bien me faire cadeau de ça. », « Tu vas me vendre ça à quel prix ? C'est entre nous ! » Ces phrases, prononcées parfois sans mauvaise intention, peuvent pourtant devenir de véritables coups de poignard dans la trésorerie d'une jeune entreprise. Il est bien possible de rendre un service gratuitement ou de faire une réduction, mais que cela ne soit pas imposé par la pression affective. Les proches font souvent fi des charges qui pèsent sur les entrepreneurs. Le loyer, les matières premières, les salaires des employés ne connaissent pas de « On a grandi ensemble ». La proximité ne devrait pas être un prétexte à la gratuité. L'un des grands malentendus autour de l'entrepreneuriat est de croire que parce qu'une personne est proche de nous, son travail devrait automatiquement nous coûter moins cher, voire ne rien nous coûter du tout. Pourtant, lorsqu'on veut réellement soutenir un proche entrepreneur, le premier réflexe devrait être de consommer chez lui, de payer ses produits, de solliciter ses services et de parler positivement de son activité autour de soi. La famille et les amis devraient être les premiers ambassadeurs d'une entreprise, et non les premiers clients à négocier la gratuité. Ils devraient être ceux qui contribuent à faire tourner la caisse, à fidéliser la clientèle, à faire connaître les produits et à renforcer la crédibilité de l'entreprise. Acheter chez son proche, c'est reconnaître la valeur de son travail, contribuer à son indépendance financière et lui donner les moyens de continuer à exister. C'est lui permettre de grandir sans avoir constamment à justifier pourquoi son travail mérite d'être rémunéré. Certes, la solidarité familiale est une valeur importante dans nos sociétés africaines. Elle est précieuse, elle fait partie de nos fondements culturels et constitue souvent un filet de sécurité face aux difficultés. Mais la solidarité ne devrait pas systématiquement prendre la forme d'une ponction sur les ressources d'un entrepreneur. Il faut également comprendre qu'un entrepreneur qui refuse d'offrir gratuitement ses produits ou ses services à ses proches n'est ni arrogant, ni ingrat, ni égoïste. Il est simplement en train de protéger son activité. Il est en train d'assurer la viabilité de son entreprise. La prochaine fois que votre frère ouvre un restaurant, que votre sœur lance une marque de vêtements, que votre ami devient photographe, que votre cousin ouvre un salon de coiffure ou que votre proche crée une entreprise, ne demandez pas d'abord ce qu'il peut vous offrir gratuitement. Demandez plutôt ce que vous pouvez acheter chez lui. Parce qu'à force de vouloir tout gratuitement chez les nôtres, nous risquons de les aider à ouvrir leurs entreprises, puis de contribuer, sans même nous en rendre compte, à leur fermeture. Fredo Bassolé Lefaso.net",
-      "_source": "Lefaso.net",
-      "_sourceId": "rss_lefaso",
+      "title": "Carnet d’audience : Le Ministre de la Culture du Burkina Faso échange avec le « groupe 5A » et le Sous-Directeur Général pour la Culture de l’UNESCO",
+      "link": "https://www.sidwaya.info/2026/12/01/carnet-daudience-le-ministre-de-la-culture-du-burkina-faso-echange-avec-le-groupe-5a-et-le-sous-directeur-general-pour-la-culture-de-lunesco/",
+      "pubDate": "2026-12-01T15:03:09.000Z",
+      "description": "Au lendemain de la cérémonie d'ouverture de la 21e session du Comité intergouvernemental de sauvegarde du patrimoine culturel immatériel de l'UNESCO le 30 novembre 2026 à Xiamen, en République populaire de Chine, le Ministre de la Communication, de la Culture, des Arts et du Tourisme, Pingdwendé Gilbert OUEDRAOGO a eu deux audiences avec des personnalités au sein de l'UNESCO. Dans un premier temps, le Ministre de la Culture s'est entretenu avec les représentants des cinq (05) pays d'Afrique subsaharienne membres du Comité intergouvernemental de sauvegarde du patrimoine culturel immatériel au sein de l'UNESCO (communément appelés le groupe 5A) Avec les représentants de la région Afrique subsaharienne dans le Comité (Zambie, Mali, Djibouti, Nigéria, Ouganda, Guinée), le Ministre Pingdwendé a traduit sa reconnaissance pour le plaidoyer mené dans l'aboutissement du dossier de candidature soumis par le Burkina Faso sur la parenté et l'alliance à plaisanterie et qui sera examiné le mercredi 02 décembre 2026. Aux représentants des pays d'Afrique au Comité, le Ministre Pingdwendé a réitéré son ultime conviction que la culture constitue le ciment des relations entre les pays au-delà des rapports politiques. Il leur a par ailleurs traduit sa reconnaissance pour avoir soutenu ou défendu divers dossiers des pays africains qui ont abouti à des financements ou à des appuis techniques par l'UNESCO. Le Ministre Pingdwendé a invité nos représentants à maintenir la dynamique de solidarité pour défendre les intérêts de l'Afrique dans cette importante instance de l'UNESCO. En second lieu, le chef du département de la Culture Burkinabè s'est entretenu avec le Sous-Directeur général pour la Culture de l'UNESCO (Monsieur Nayef AL-FAYEZ). Avec lui, le Ministre a présenté les salutations des plus hautes autorités du Burkina Faso avec en tête le Président du Faso et ensuite le Premier Ministre qui a porté en 2024 le dossier d'inscription de la Cour royale de Tiébélé sur la liste du patrimoine mondial de l'UNESCO alors qu'il dirigeait le département de la Culture. Le Ministre Pingdwendé a informé le Sous-Directeur général du processus engagé par le Burkina Faso en vue de l'inscription de la fabrication du chapeau de Saponé dans les savoirs et savoirs-faire à la prochaine session du Comité. Il a sollicité son accompagnement afin que ce dossier connaisse un aboutissement heureux. DCRP-MCCAT",
+      "_source": "Sidwaya",
+      "_sourceId": "rss_sidwaya",
       "_sourceCat": "bf_local",
       "_sourceBloc": "bf_local",
-      "_sourceVerified": true,
+      "_sourceVerified": false,
       "_tags": [
         "economic",
         "diplomatic",
-        "military",
-        "humanitarian",
         "political"
       ],
       "_majors": [],
@@ -1061,27 +999,25 @@
       "_rating": "C2",
       "_score": 115,
       "_zone": 1,
-      "_theme": "E",
+      "_theme": "D",
       "_zoneShort": "1. Sahel & AO franco.",
       "_relevance": "A",
       "_desk": "A1"
     },
     {
-      "title": "Burkina Faso : Ouverture d’un forum national pour harmoniser les initiatives en faveur des personnes handicapées",
-      "link": "https://faso7.com/2026/11/30/burkina-faso-ouverture-dun-forum-national-pour-harmoniser-les-initiatives-en-faveur-des-personnes-handicapees/",
-      "pubDate": "2026-11-30T17:26:57.000Z",
-      "description": "Les travaux du Forum national sur les initiatives en faveur des personnes handicapées se sont ouverts ce 30 novembre 2026 à Ouagadougou. Placés sous la présidence de la ministre de la Famille et de la Solidarité, le lieutenant-colonel Pélagie Kaboré, ils réuniront plusieurs acteurs afin de faire un état des lieux des initiatives en vigueur et de les harmoniser au profit des personnes handicapées. Le forum se tiendra du 30 novembre au 2 décembre 2026 à Ouagadougou. Il sera question, pour les participants, de se pencher sur les conventions, les lois et les règlements portant sur les personnes handicapées. Cette première étape leur permettra de s’approprier les actions qui sont mises en œuvre pour ensuite les harmoniser et les rendre cohérentes. Au terme des travaux, il est attendu des acteurs qu’ils fassent le point sur les difficultés et les insuffisances des textes pour en faire ressortir des orientations. La représentante de la ministre de la Famille et de la Solidarité, Pauline Kaboré, a expliqué que le Burkina Faso œuvre perpétuellement à la promotion des droits et à l’inclusion des personnes handicapées. Le pays en fait une exigence, d’où la ratification, en 2009, de la Convention des Nations unies relative aux droits des personnes handicapées et l’adoption de la loi n° 012-2010/AN du 1er avril 2010 portant protection et promotion des droits des personnes handicapées. Le présidium de la cérémonie©️Faso7 « Gardons à l'esprit que le handicap ne doit jamais être un motif d'exclusion, mais un appel à adapter nos environnements, à lever les obstacles et à garantir l'égalité des chances. Car, au-delà de nos différences, nous partageons une même humanité, une même dignité et une même aspiration à contribuer à l'avenir de notre pays », a-t-elle ajouté. Le député à l'Assemblée législative du peuple, Souleymane Ouédraogo, représentant des personnes handicapées, a salué les objectifs poursuivis par ce forum. Il a rappelé que, face à la multitude d'initiatives existantes, il était temps d'engager une concertation afin d'harmoniser les interventions en faveur de l'inclusion sociale. Pour lui, cela est d'autant plus important que les personnes handicapées subissent toujours la pression de leur environnement. Pour y remédier, il a suggéré l'allocation d'un budget destiné à cette couche de la société. « Je vais encourager les partenaires et les gouvernements à se pencher sur la budgétisation sensible aux personnes handicapées de sorte que de la même manière que le genre et l'enfance, qu’on ne parle plus de budgétisation sans tenir compte des aspects qui concernent les personnes handicapées parce que le nombre ne fait qu'augmenter », a-t-il souhaité. Le discours de la ministre de la Famille et de la Solidarité s'est aussi adressé aux enfants handicapés. Elle a souligné la nécessité pour eux de s'épanouir dans un environnement sain en dépit de leur handicap et des préjugés. Le représentant adjoint du programme de l'UNICEF, Abdoulaye Seye, a ajouté qu'en 2019, le recensement général de la population a dénombré 584 000 personnes handicapées âgées de 2 ans et plus. Ces personnes sont également confrontées à des défis socio-économiques et humanitaires. Cheick Habib Désiré BAYILI Faso7 L’article Burkina Faso : Ouverture d’un forum national pour harmoniser les initiatives en faveur des personnes handicapées est apparu en premier sur Faso7 .",
-      "_source": "Faso7",
-      "_sourceId": "rss_faso7",
-      "_sourceCat": "bf_local",
-      "_sourceBloc": "bf_local",
+      "title": "Savanes/Rapatriement des orpailleurs togolais : 168 nouveaux compatriotes de retour au pays",
+      "link": "https://atop.tg/savanes-rapatriement-des-orpailleurs-togolais-168-nouveaux-compatriotes-de-retour-au-pays/",
+      "pubDate": "2026-12-01T14:46:11.000Z",
+      "description": "Dapaong, 1 er déc. (ATOP) – Une deuxième vague de 168 jeunes orpailleurs togolais, en provenance de la Guinée, a regagné le pays, le lundi 30 novembre, après un transit par le Burkina Faso. Ce retour s’inscrit dans le cadre des opérations de rapatriement et de prise en charge des Togolais confrontés à des difficultés dans les zones d’orpaillage en Guinée. A leur arrivée à Dapaong, ces compatriotes ont été accueillis par le commissaire de l’Agence nationale de la protection civile (ANPC) de Dapaong, Julien Bientien Laré. Selon l’un d’eux, les conditions de vie et de travail dans les sites d’orpaillage étaient devenues difficiles, en raison notamment de l’insécurité et de l’abandon de certains employeurs. Il a salué l’accompagnement des autorités togolaises qui ont facilité leur retour au pays et exprimé sa reconnaissance pour les dispositions prises en leur faveur. Un ressortissant togolais vivant au Burkina Faso, impliqué dans l’accompagnement de la communauté togolaise à Bobo Dioulasso, a également relevé les efforts des autorités togolaises dans le recensement, l’identification, l’établissement des documents de voyage et l’organisation du transport des rapatriés. Les rapatriés ont exprimé leur souhait de bénéficier d’un accompagnement en matière de formation, d’emploi et d’entrepreneuriat afin de faciliter leur réinsertion socioéconomique. L’un des rapatriés, qui dispose de compétences en dessin et en peinture, a notamment sollicité un appui pour développer une activité génératrice de revenus. La première vague est arrivée au pays le jeudi 26 novembre. ATOP/JK/BA/BV",
+      "_source": "ATOP (Togo)",
+      "_sourceId": "rss_atop",
+      "_sourceCat": "ouest_afr",
+      "_sourceBloc": "afrique",
       "_sourceVerified": false,
       "_tags": [
         "economic",
         "diplomatic",
-        "military",
-        "humanitarian",
-        "political"
+        "military"
       ],
       "_majors": [],
       "_bf": true,
@@ -1101,12 +1037,44 @@
       "_desk": "A1"
     },
     {
-      "title": "Bobo-Dioulasso : Les insurgés de 2014 réaffirment leur adhésion à la Révolution progressiste populaire",
-      "link": "https://faso7.com/2026/11/30/bobo-dioulasso-les-insurges-de-2014-reaffirment-leur-adhesion-a-la-revolution-progressiste-populaire/",
-      "pubDate": "2026-11-30T15:19:32.000Z",
-      "description": "Douze ans après l’insurrection populaire des 30 et 31 octobre 2014, d’anciens acteurs de cette mobilisation se sont retrouvés le 28 novembre 2026 à Bobo-Dioulasso. À travers une conférence de presse organisée au Jardin de la Renaissance, ils ont réaffirmé leur volonté de poursuivre leur engagement citoyen et exprimé leur adhésion à la Révolution progressiste populaire (RPP). Les souvenirs de l’insurrection populaire de 2014 et les perspectives d’engagement pour le Burkina Faso étaient au cœur de cette rencontre. Réunis autour du thème « De l’insurrection populaire de 2014 à la Révolution progressiste populaire : douze ans après, les insurgés se retrouvent » , d’anciens acteurs de la mobilisation ont voulu renouer les liens et réfléchir à leur contribution aux défis actuels du pays. Pour les conférenciers, l’insurrection des 30 et 31 octobre 2014 ne devait pas se limiter à la chute du régime de Blaise Compaoré. Elle portait également des aspirations profondes de liberté, de justice sociale, de souveraineté et de prospérité. Douze ans après, ils estiment que ces idéaux restent d’actualité et que les anciens insurgés ont encore un rôle à jouer dans la construction nationale. À travers ces grandes retrouvailles, les initiateurs entendent offrir un cadre de dialogue, de fraternité et de convergence des expériences. L’initiative se veut ouverte aux anciens militants, y compris ceux qui se sont éloignés de la vie publique. Elle ne vise pas à remplacer les organisations existantes, mais plutôt à mobiliser les compétences et les expériences acquises au fil des années au service de la nation. Au cours de ce point de presse, les insurgés de 2014 ont également exprimé leur adhésion à la Révolution progressiste populaire. Ils considèrent cette dynamique comme le prolongement des aspirations révolutionnaires portées par l’insurrection de 2014 et comme un héritage de la Révolution démocratique populaire conduite par le capitaine Thomas Sankara. Ils ont, dans ce sens, réaffirmé leur soutien au processus engagé sous le leadership du capitaine Ibrahim Traoré. Ils ont par ailleurs invité les anciens insurgés à rejoindre cette dynamique, tout en marquant leur désolidarisation de ceux qu’ils qualifient de réactionnaires. Ils ont également rendu hommage aux Forces de défense et de sécurité, aux Volontaires pour la défense de la patrie et à l’ensemble des forces combattantes engagées dans la lutte contre l’insécurité. Au-delà des retrouvailles, les insurgés de 2014 envisagent un programme d’activités comprenant des panels de réflexion, des rencontres intergénérationnelles, la collecte de témoignages et des actions citoyennes. Un premier panel devrait notamment permettre d’interroger l’héritage de l’insurrection de 2014 et les formes d’engagement nécessaires pour construire le Burkina Faso de demain. Faso7 L’article Bobo-Dioulasso : Les insurgés de 2014 réaffirment leur adhésion à la Révolution progressiste populaire est apparu en premier sur Faso7 .",
-      "_source": "Faso7",
-      "_sourceId": "rss_faso7",
+      "title": "Agoè-Nyivé: La CSI-Afrique dresse le bilan du programme 2022-2026",
+      "link": "https://atop.tg/agoe-nyive-la-csi-afrique-dresse-le-bilan-du-programme-2022-2026/",
+      "pubDate": "2026-12-01T14:43:15.000Z",
+      "description": "Agoè-Nyivé, 1 er déc. (ATOP) – Un séminaire régional consacré à la rétrospective du programme « Mines » 2022-2026, aux résultats obtenus et aux perspectives pour la période 2027-2031 se tient, du 30 novembre au 3 décembre à Agoè-Nyivé. La rencontre est initiée par l’organisation régionale africaine de la Confédération syndicale internationale (CSI-Afrique). Elle réunit des représentants de neuf pays, notamment le Togo, le Burkina Faso, la Côte d’Ivoire, le Burundi, la République démocratique du Congo (RDC), le Sénégal, la Guinée, la Mauritanie et la Belgique. L’activité bénéficie de l’appui de «We social movements (WSM)» et de la coopération belge. Le séminaire vise à faire le bilan des cinq années de mise en œuvre du programme dans le secteur minier, à capitaliser les acquis et les bonnes pratiques. Il est également question d’analyser les principaux enjeux et défis auxquels sont confrontés les travailleurs du secteur. Les participants suivront un panel autour des expériences de travail en intersyndicale et des différentes approches développées par les organisations syndicales dans la défense des droits et intérêts des travailleurs du secteur minier. Les discussions porteront sur des questions sociales liées au secteur minier, notamment le travail des enfants et la participation des femmes aux différents niveaux d’activités minières. A l’issue des travaux, des orientations stratégiques susceptibles de renforcer l’action des organisations syndicales au cours de la prochaine phase 2027-2031 seront dégagées. Le représentant du ministre en charge du Travail, M. Djobo Rabiou a appelé les participants à tirer les enseignements de la période écoulée afin de contribuer à une meilleure prise en compte des préoccupations des travailleurs dans les politiques et programmes du secteur. ATOP/ASA/BBG/SED",
+      "_source": "ATOP (Togo)",
+      "_sourceId": "rss_atop",
+      "_sourceCat": "ouest_afr",
+      "_sourceBloc": "afrique",
+      "_sourceVerified": false,
+      "_tags": [
+        "economic",
+        "diplomatic",
+        "military"
+      ],
+      "_majors": [],
+      "_bf": true,
+      "_aes": true,
+      "_agentGenerated": true,
+      "_evidence": {
+        "label": "Corrobore",
+        "color": "#22c55e",
+        "rating": "F2"
+      },
+      "_rating": "F2",
+      "_score": 115,
+      "_zone": 1,
+      "_theme": "E",
+      "_zoneShort": "1. Sahel & AO franco.",
+      "_relevance": "A",
+      "_desk": "A1"
+    },
+    {
+      "title": "SOCIMAH : Un complexe industriel pour réduire les importations de matériels hydrauliques",
+      "link": "https://www.minute.bf/socimah-un-complexe-industriel-pour-reduire-les-importations-de-materiels-hydrauliques/",
+      "pubDate": "2026-12-01T12:44:23.000Z",
+      "description": "Le Camarade Premier ministre, Chef du Gouvernement, Rimtalba Jean Emmanuel Ouédraogo, a posé, ce mardi 1ᵉʳ décembre 2026, la première pierre du complexe industriel de la Société industrielle burkinabè de matériels hydrauliques (SOCIMAH), à Banankélédaga, dans la commune de Bama, province du Houet, région du Guiriko. Estimé à 25,73 milliards de francs CFA, cet investissement doit permettre au Burkina Faso de produire des équipements nécessaires à l’approvisionnement en eau et au développement de l’irrigation. Sur un site de 16 hectares, la SOCIMAH prévoit de fabriquer et d’assembler des compteurs d’eau intelligents à prépaiement, des tubes en PVC et en PEHD, ainsi que des équipements de chloration, de traitement de l’eau et de gestion des réseaux. L’objectif est de réduire la dépendance aux fournisseurs étrangers, de diminuer les coûts d’acquisition et de développer des compétences industrielles au Burkina Faso. Les besoins sont importants. L’Office national de l’eau et de l’assainissement (ONEA) importe à lui seul plus de 130 000 compteurs d’eau par an. En 2024, le pays a également importé près de 17 600 tonnes de tubes plastiques. La future usine entend répondre à cette demande, tout en accompagnant les programmes d’hydraulique rurale et les initiatives d’irrigation de l’Offensive agropastorale, hydraulique et halieutique (OPAH). Le Premier ministre Pour le Camarade Premier ministre, la réalisation de ce complexe participe à la maîtrise des équipements dont le pays a besoin pour son développement. « C'est un investissement stratégique qui va permettre à notre pays de conquérir sa souveraineté dans ce secteur », a-t-il souligné. Il a rappelé que le projet s’inscrit dans la vision du Camarade Président du Faso, le Capitaine Ibrahim Traoré, qui place la conquête de la souveraineté dans les domaines stratégiques au cœur de l’action gouvernementale. Les travaux se dérouleront en deux phases. La première, prévue sur la période 2026-2027, représente un investissement de 7,48 milliards de francs CFA. Elle comprend une unité d’assemblage de compteurs d’eau d’une capacité initiale de 150 000 unités par an, quatre lignes de production de tubes en PVC, trois lignes de production de tubes en PEHD et un laboratoire de contrôle qualité et de métrologie. La seconde phase, programmée pour 2028-2029, mobilisera 18,25 milliards de francs CFA. Elle permettra d’installer une unité d’électrochloration, une fonderie et des ateliers d’usinage et d’injection plastique. À pleine capacité, le complexe devrait créer près de 300 emplois directs, principalement pour les jeunes. Son activité devrait également générer des emplois dans le transport, l’approvisionnement en matières premières, la maintenance et les services. L’État détient 70 % du capital de la SOCIMAH, contre 30 % pour des actionnaires privés nationaux. À travers cette participation, le Gouvernement entend soutenir la production nationale, tout en associant le secteur privé burkinabè à la création de richesses et d’emplois. Le Camarade Premier ministre a exhorté le Camarade ministre d’État, ministre de l’Agriculture, de l’Eau, des Ressources animales et halieutiques, le Commandant Ismaël Sombié, ainsi que le conseil d’administration et la direction générale de la SOCIMAH, à tout mettre en œuvre pour respecter les délais d’exécution. Il a également demandé à l’entreprise chargée des travaux de tenir le calendrier fixé et de garantir la qualité des ouvrages. Aux populations, il a lancé un appel à accompagner ce projet, inscrit dans la dynamique de la Révolution progressiste populaire. DCRP/Primature",
+      "_source": "Minute BF",
+      "_sourceId": "rss_minute_bf",
       "_sourceCat": "bf_local",
       "_sourceBloc": "bf_local",
       "_sourceVerified": false,
@@ -1123,12 +1091,43 @@
       "_evidence": {
         "label": "Corrobore",
         "color": "#22c55e",
-        "rating": "F2"
+        "rating": "F1"
       },
-      "_rating": "F2",
+      "_rating": "F1",
       "_score": 115,
       "_zone": 1,
-      "_theme": "S",
+      "_theme": "E",
+      "_zoneShort": "1. Sahel & AO franco.",
+      "_relevance": "A",
+      "_desk": "A1"
+    },
+    {
+      "title": "Burkina Faso : Le CCVA lance les activités commémoratives de ses 40 ans d’engagement pour la sécurité routière",
+      "link": "https://faso7.com/2026/12/01/burkina-faso-le-ccva-lance-les-activites-commemoratives-de-ses-40-ans-dengagement-pour-la-securite-routiere/",
+      "pubDate": "2026-12-01T11:17:37.000Z",
+      "description": "Le Centre de contrôle des véhicules automobiles (CCVA) a officiellement lancé, ce mardi 1er décembre 2026, les activités commémoratives de son 40e anniversaire. La présente le début d’une célébration consacrée à quatre décennies d’engagement en faveur de la sécurité routière au Burkina Faso. Créé le 30 avril 1986, le CCVA célèbre 40 années d’existence au service du contrôle technique des véhicules et de la prévention des accidents de la circulation. Pour marquer cette étape importante de son histoire, l’institution a retenu le thème, « CCVA, 40 ans d'histoire et d'engagement au service de la sécurité routière au Burkina Faso » . Cette commémoration constitue, selon le directeur général, Ahmed Barry, un moment de reconnaissance envers les hommes et les femmes qui ont contribué à construire l’institution. « Quarante ans dans la vie d'une institution constituent une étape majeure, qui invite à la fois au devoir de mémoire, à la reconnaissance des efforts accomplis et à la projection vers l'avenir » , a-t-il indiqué. Au fil des années, le Centre a progressivement élargi ses missions. En plus du contrôle technique des véhicules automobiles, ses prestations couvrent désormais les motocycles, l’expertise et le diagnostic automobiles ainsi que la vérification de conformité des véhicules importés. Des évolutions qui témoignent de son adaptation aux mutations du secteur des transports et aux exigences de la sécurité routière. « Ce quarantième anniversaire doit marquer un nouveau départ (…) », Emile Zerbo Au-delà de la célébration du chemin parcouru, les responsables du CCVA entendent faire de cet anniversaire un point de départ pour renforcer les capacités de l’institution. Le directeur général a notamment évoqué les réformes engagées pour améliorer la gouvernance, moderniser les outils de gestion, renforcer les compétences du personnel et développer de nouvelles infrastructures. Une orientation soutenue par le ministre en charge de la mobilité, Émile Zerbo, qui a invité les responsables et les travailleurs à poursuivre les efforts de modernisation. « Ce quarantième anniversaire doit marquer un nouveau départ : bâtir un Centre moderne, performant et plus proche des usagers, par la modernisation des équipements, l'extension de la couverture territoriale et la digitalisation des services » , a-t-il déclaré. Dans cette perspective, le programme commémoratif prévoit notamment des journées portes ouvertes, des actions de sensibilisation et des activités sportives et citoyennes. Il comprend également la pose des premières pierres des nouvelles stations du CCVA à Bassinko et à Gaoua, ainsi que la mise en service de stations mobiles avant la fin de l’année 2026. « Le contrôle technique n'est pas une simple formalité administrative (…) », Emile Zerbo Cette célébration est également l’occasion de rappeler l’importance du contrôle technique dans la lutte contre l’insécurité routière. Pour le ministre Emile Zerbo, la mission du CCVA demeure essentielle au regard des conséquences humaines, sociales et économiques des accidents de la circulation. « Le contrôle technique n'est pas une simple formalité administrative : c'est un véritable instrument de protection de la vie humaine » , a-t-il rappelé, invitant les usagers à veiller régulièrement au bon état de leurs véhicules et au respect des règles de circulation. À travers cette commémoration, le CCVA entend ainsi célébrer son histoire, valoriser les contributions de ses travailleurs et réaffirmer son engagement pour une mobilité plus sûre au Burkina Faso. Faso7 L’article Burkina Faso : Le CCVA lance les activités commémoratives de ses 40 ans d’engagement pour la sécurité routière est apparu en premier sur Faso7 .",
+      "_source": "Faso7",
+      "_sourceId": "rss_faso7",
+      "_sourceCat": "bf_local",
+      "_sourceBloc": "bf_local",
+      "_sourceVerified": false,
+      "_tags": [
+        "economic",
+        "diplomatic"
+      ],
+      "_majors": [],
+      "_bf": true,
+      "_aes": true,
+      "_agentGenerated": true,
+      "_evidence": {
+        "label": "Corrobore",
+        "color": "#22c55e",
+        "rating": "F1"
+      },
+      "_rating": "F1",
+      "_score": 115,
+      "_zone": 1,
+      "_theme": "E",
       "_zoneShort": "1. Sahel & AO franco.",
       "_relevance": "A",
       "_desk": "A1"
@@ -1136,34 +1135,210 @@
   ],
   "alerts": [
     {
-      "title": "Ceasefire Expected on December 5 to Allow for ZNPP Power Line Repairs - Rosatom CEO",
-      "link": "https://sputnikglobe.com/20261130/ceasefire-expected-on-december-5-to-allow-for-znpp-power-line-repairs---rosatom-ceo-1125167069.html",
-      "source": "RIA Novosti (EN)",
-      "date": "2026-11-30T21:31:29.000Z",
+      "title": "Lagos rolls out ₦20,000 transport voucher for Blue Line, Red Line, BRT",
+      "link": "https://punchng.com/lagos-rolls-out-%e2%82%a620000-transport-voucher-for-blue-line-red-line-brt/?utm_source=rss.punchng.com&utm_medium=web",
+      "source": "Punch (Nigeria)",
+      "date": "2026-12-01T16:00:46.000Z",
+      "rating": "F6",
+      "evidence": "Source unique",
+      "level": "high",
+      "bf": false,
+      "majors": [
+        {
+          "type": "rupture",
+          "keyword": "red line"
+        }
+      ]
+    },
+    {
+      "title": "Le Président Diomaye Faye appelle à intégrer le massacre de Thiaroye dans le patrimoine mémoriel de l’Afrique",
+      "link": "https://lesoleil.sn/actualites/le-president-diomaye-faye-appelle-a-integrer-le-massacre-de-thiaroye-dans-le-patrimoine-memoriel-de-lafrique/",
+      "source": "Le Soleil (Sénégal)",
+      "date": "2026-12-01T15:46:36.000Z",
+      "rating": "F1",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": false,
+      "majors": [
+        {
+          "type": "rupture",
+          "keyword": "massacre"
+        }
+      ]
+    },
+    {
+      "title": "Massacre de Thiaroye : le Sénégal exige de la France l’ouverture intégrale des archives",
+      "link": "https://rtenfrancais.tv/news/140699-senegal-faye-reclame-ouverture-archives",
+      "source": "RT en français",
+      "date": "2026-12-01T15:18:07.000Z",
       "rating": "D4",
       "evidence": "Narrative a corroborer",
       "level": "info",
       "bf": false,
       "majors": [
         {
-          "type": "diplo_majeur",
-          "keyword": "ceasefire"
+          "type": "rupture",
+          "keyword": "massacre"
         }
       ]
     },
     {
-      "title": "Bénin : Wadagni invité à Abou Dhabi pour le sommet mondial sur l’eau",
-      "link": "https://beninwebtv.com/benin-wadagni-invite-abou-dhabi-conference-onu-eau/",
-      "source": "Bénin Web TV",
-      "date": "2026-11-30T19:48:18.000Z",
-      "rating": "F2",
+      "title": "Giving Birth in Ukraine Has Become a Disaster",
+      "link": "https://foreignpolicy.com/2026/12/01/ukraine-women-birth-winter-war/",
+      "source": "Foreign Policy",
+      "date": "2026-12-01T15:11:36.000Z",
+      "rating": "B2",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": false,
+      "majors": [
+        {
+          "type": "crise",
+          "keyword": "disaster"
+        }
+      ]
+    },
+    {
+      "title": "Thiaroye 44 : Mbacké célèbre le massacre sous le signe de la vérité historique",
+      "link": "https://lesoleil.sn/regions/actualites-regionales-quotidiennes/thiaroye-44-mbacke-celebre-le-massacre-sous-le-signe-de-la-verite-historique/",
+      "source": "Le Soleil (Sénégal)",
+      "date": "2026-12-01T14:59:11.000Z",
+      "rating": "F1",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": false,
+      "majors": [
+        {
+          "type": "rupture",
+          "keyword": "massacre"
+        }
+      ]
+    },
+    {
+      "title": "Ukraine : le centre de Kyiv visé par une attaque massive de drones et de missiles russes",
+      "link": "https://www.liberation.fr/international/europe/le-centre-de-kyiv-vise-par-une-attaque-massive-de-drones-et-missiles-russes-20261201_6SHJD5B2K5ETHEUWNDZ6G23C5Y/",
+      "source": "Libération International",
+      "date": "2026-12-01T13:52:10.000Z",
+      "rating": "A1",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": false,
+      "majors": [
+        {
+          "type": "rupture",
+          "keyword": "attaque massive"
+        }
+      ]
+    },
+    {
+      "title": "Massacre de tirailleurs à Thiaroye: le président du Sénégal réclame «l’ouverture de l'intégralité des archives»",
+      "link": "https://www.rfi.fr/fr/afrique/20261201-massacre-de-tirailleurs-%C3%A0-thiaroye-le-pr%C3%A9sident-du-s%C3%A9n%C3%A9gal-r%C3%A9clame-l-ouverture-de-l-int%C3%A9gralit%C3%A9-des-archives",
+      "source": "RFI Afrique",
+      "date": "2026-12-01T13:25:32.000Z",
+      "rating": "C1",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": false,
+      "majors": [
+        {
+          "type": "rupture",
+          "keyword": "massacre"
+        }
+      ]
+    },
+    {
+      "title": "Goma : Joseph Kabila accuse le camp gouvernemental de violer le cessez-le-feu et ordonne au FRN de protéger la population",
+      "link": "https://actualite.cd/2026/12/01/goma-joseph-kabila-accuse-le-camp-gouvernemental-de-violer-le-cessez-le-feu-et-ordonne",
+      "source": "ActualitéCD (RDC)",
+      "date": "2026-12-01T13:08:59.000Z",
+      "rating": "F1",
       "evidence": "Corrobore",
       "level": "high",
       "bf": false,
       "majors": [
         {
           "type": "diplo_majeur",
-          "keyword": "sommet"
+          "keyword": "cessez-le-feu"
+        }
+      ]
+    },
+    {
+      "title": "Iran will soon carry out plans to counter US blockade, Guards' navy official says",
+      "link": "https://www.al-monitor.com/originals/2026/12/iran-will-soon-carry-out-plans-counter-us-blockade-guards-navy-official-says",
+      "source": "Al-Monitor",
+      "date": "2026-12-01T12:46:29.000Z",
+      "rating": "F2",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": false,
+      "majors": [
+        {
+          "type": "rupture",
+          "keyword": "blockade"
+        }
+      ]
+    },
+    {
+      "title": "Thiaroye : le Président Diomaye FAYE appelle à faire de la mémoire du massacre un patrimoine africain",
+      "link": "https://lesoleil.sn/actualites/thiaroye-le-president-diomaye-faye-appelle-a-faire-de-la-memoire-du-massacre-un-patrimoine-africain/",
+      "source": "Le Soleil (Sénégal)",
+      "date": "2026-12-01T12:19:43.000Z",
+      "rating": "F1",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": true,
+      "majors": [
+        {
+          "type": "rupture",
+          "keyword": "massacre"
+        }
+      ]
+    },
+    {
+      "title": "Thiaroye 44 : Au cœur du silence des tombes, l’Afrique réclame la reconnaissance de toute la vérité",
+      "link": "https://lesoleil.sn/actualites/thiaroye-44-au-coeur-du-silence-des-tombes-lafrique-reclame-la-reconnaissance-de-toute-la-verite/",
+      "source": "Le Soleil (Sénégal)",
+      "date": "2026-12-01T11:57:50.000Z",
+      "rating": "A2",
+      "evidence": "Corrobore",
+      "level": "high",
+      "bf": false,
+      "majors": [
+        {
+          "type": "diplo_majeur",
+          "keyword": "reconnaissance"
+        }
+      ]
+    },
+    {
+      "title": "Massacre de Thiaroye : le ministre de l’Education Moustapha Guirassy fait de l’école un rempart contre l’oubli",
+      "link": "https://lesoleil.sn/actualites/education/massacre-de-thiaroye-le-ministre-de-leducation-moustapha-guirassy-fait-de-lecole-un-rempart-contre-loubli/",
+      "source": "Le Soleil (Sénégal)",
+      "date": "2026-12-01T10:30:41.000Z",
+      "rating": "F2",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": false,
+      "majors": [
+        {
+          "type": "rupture",
+          "keyword": "massacre"
+        }
+      ]
+    },
+    {
+      "title": "Thiaroye : le Bénin parmi les 14 pays associés à la recherche historique sur le massacre de 1944",
+      "link": "https://beninwebtv.com/thiaroye-benin-14-pays-recherche-historique-massacre-1944/",
+      "source": "Bénin Web TV",
+      "date": "2026-12-01T08:54:53.000Z",
+      "rating": "F1",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": false,
+      "majors": [
+        {
+          "type": "rupture",
+          "keyword": "massacre"
         }
       ]
     },
@@ -1171,7 +1346,7 @@
       "title": "De la domination à la marginalisation, l’effondrement des sociaux-démocrates en Europe",
       "link": "https://www.lefigaro.fr/international/de-la-domination-a-la-marginalisation-l-effondrement-des-sociaux-democrates-en-europe-20261130",
       "source": "Le Figaro International",
-      "date": "2026-11-30T19:45:00.000Z",
+      "date": "2026-12-01T08:47:25.000Z",
       "rating": "C2",
       "evidence": "Corrobore",
       "level": "critical",
@@ -1182,112 +1357,48 @@
           "keyword": "effondrement"
         }
       ]
-    },
-    {
-      "title": "Almost 1,700 Palestinians, including 360 children, killed during Gaza ceasefire",
-      "link": "https://tass.com/politics/2227165",
-      "source": "TASS (Russie, EN)",
-      "date": "2026-11-30T18:31:47.000Z",
-      "rating": "D4",
-      "evidence": "Narrative a corroborer",
-      "level": "info",
-      "bf": false,
-      "majors": [
-        {
-          "type": "diplo_majeur",
-          "keyword": "ceasefire"
-        }
-      ]
-    },
-    {
-      "title": "Massacre de Thiaroye 1944 : la culture comme mémoire",
-      "link": "https://lesoleil.sn/actualites/arts-et-culture/massacre-de-thiaroye-1944-la-culture-comme-memoire/",
-      "source": "Le Soleil (Sénégal)",
-      "date": "2026-11-30T18:30:27.000Z",
-      "rating": "F2",
-      "evidence": "Corrobore",
-      "level": "critical",
-      "bf": false,
-      "majors": [
-        {
-          "type": "rupture",
-          "keyword": "massacre"
-        }
-      ]
-    },
-    {
-      "title": "[Vidéo] Massacre de Thiaroye 1944 : Matador, le combat d’une vie",
-      "link": "https://lesoleil.sn/actualites/arts-et-culture/video-massacre-de-thiaroye-1944-matador-le-combat-dune-vie/",
-      "source": "Le Soleil (Sénégal)",
-      "date": "2026-11-30T18:00:39.000Z",
-      "rating": "F2",
-      "evidence": "Corrobore",
-      "level": "critical",
-      "bf": false,
-      "majors": [
-        {
-          "type": "rupture",
-          "keyword": "massacre"
-        }
-      ]
-    },
-    {
-      "title": "RDC: panique à Uvira suite à l’avancée du FRN dans la plaine de la Ruzizi, les autorités appellent au calme",
-      "link": "https://actualite.cd/2026/11/30/rdc-panique-uvira-suite-lavancee-du-frn-dans-la-plaine-de-la-ruzizi-les-autorites",
-      "source": "ActualitéCD (RDC)",
-      "date": "2026-11-30T15:08:54.000Z",
-      "rating": "F2",
-      "evidence": "Corrobore",
-      "level": "critical",
-      "bf": false,
-      "majors": [
-        {
-          "type": "crise",
-          "keyword": "panique"
-        }
-      ]
     }
   ],
   "narrativesByBloc": [
     [
       "afrique",
-      218
+      210
     ],
     [
       "occident_fr",
-      112
+      131
     ],
     [
       "occident_us",
-      107
+      108
     ],
     [
       "autre",
-      84
+      98
     ],
     [
       "golfe_mo",
-      78
+      69
     ],
     [
       "turquie",
-      55
+      59
     ],
     [
       "russie",
-      49
-    ],
-    [
-      "bf_local",
-      42
-    ],
-    [
-      "sahel",
-      30
+      53
     ],
     [
       "chine",
-      25
+      30
+    ],
+    [
+      "bf_local",
+      23
+    ],
+    [
+      "sahel",
+      19
     ]
   ],
   "desks": [
@@ -1295,52 +1406,52 @@
       "id": "A1",
       "name": "A1 — Cœur AES",
       "transverse": false,
-      "count": 108,
+      "count": 97,
       "top": [
         {
-          "title": "Mali, Burkina Faso, Niger : que valent (vraiment) les armées sahéliennes ?",
-          "link": "https://www.jeuneafrique.com/1866198/politique/mali-burkina-faso-niger-que-valent-vraiment-les-armees-saheliennes/",
-          "source": "Jeune Afrique",
+          "title": "Thiaroye : le Président Diomaye FAYE appelle à faire de la mémoire du massacre un patrimoine africain",
+          "link": "https://lesoleil.sn/actualites/thiaroye-le-president-diomaye-faye-appelle-a-faire-de-la-memoire-du-massacre-un-patrimoine-africain/",
+          "source": "Le Soleil (Sénégal)",
           "zone": "1. Sahel & AO franco.",
-          "theme": "S",
+          "theme": "P",
           "relevance": "A",
-          "rating": "B2"
+          "rating": "F1"
         },
         {
-          "title": "Grand meeting des sports traditionnels : Pari réussi pour la 2e édition",
-          "link": "https://netafrique.net/grand-meeting-des-sports-traditionnels-pari-reussi-pour-la-2e-edition/",
-          "source": "Net Afrique (BF)",
-          "zone": "1. Sahel & AO franco.",
-          "theme": null,
-          "relevance": ".",
-          "rating": "A2"
-        },
-        {
-          "title": "Jeune Afrique et le procès du souverainisme africain…",
-          "link": "https://tamtaminfo.com/jeune-afrique-et-le-proces-du-souverainisme-africain/",
-          "source": "Tamtaminfo (Niger)",
+          "title": "World: Ghiras Symposium | Issue 35 - Forgotten Crises: Has Humanitarian Aid Become Hostage to Media Attention?",
+          "link": "https://reliefweb.int/report/world/ghiras-symposium-issue-35-forgotten-crises-has-humanitarian-aid-become-hostage-media-attention",
+          "source": "ReliefWeb",
           "zone": "1. Sahel & AO franco.",
           "theme": "E",
           "relevance": "A",
-          "rating": "F2"
+          "rating": "A2"
         },
         {
-          "title": "Santé dans l’AES : des règles communes en préparation pour les épidémies et les médicaments",
-          "link": "https://journaldumali.com/sante-dans-laes-des-regles-communes-en-preparation-pour-les-epidemies-et-les-medicaments/",
-          "source": "Journal du Mali",
+          "title": "Burkina : Le CCVA célèbre 40 ans d’engagement au service de la sécurité routière",
+          "link": "https://www.minute.bf/burkina-le-ccva-celebre-40-ans-dengagement-au-service-de-la-securite-routiere/",
+          "source": "Minute BF",
           "zone": "1. Sahel & AO franco.",
-          "theme": "L",
+          "theme": "D",
           "relevance": "A",
-          "rating": "F2"
+          "rating": "F1"
         },
         {
-          "title": "50e anniversaire de la mission médicale chinoise au Burkina Faso: une amitié par-delà les monts et les mers, un art de soigner à jamais gravé dans les mémoires",
-          "link": "https://www.sidwaya.info/2026/11/30/50e-anniversaire-de-la-mission-medicale-chinoise-au-burkina-faso-une-amitie-par-dela-les-monts-et-les-mers-un-art-de-soigner-a-jamais-grave-dans-les-memoires/",
+          "title": "Carnet d’audience : Le Ministre de la Culture du Burkina Faso échange avec le « groupe 5A » et le Sous-Directeur Général pour la Culture de l’UNESCO",
+          "link": "https://www.sidwaya.info/2026/12/01/carnet-daudience-le-ministre-de-la-culture-du-burkina-faso-echange-avec-le-groupe-5a-et-le-sous-directeur-general-pour-la-culture-de-lunesco/",
           "source": "Sidwaya",
           "zone": "1. Sahel & AO franco.",
           "theme": "D",
           "relevance": "A",
-          "rating": "A2"
+          "rating": "C2"
+        },
+        {
+          "title": "Savanes/Rapatriement des orpailleurs togolais : 168 nouveaux compatriotes de retour au pays",
+          "link": "https://atop.tg/savanes-rapatriement-des-orpailleurs-togolais-168-nouveaux-compatriotes-de-retour-au-pays/",
+          "source": "ATOP (Togo)",
+          "zone": "1. Sahel & AO franco.",
+          "theme": "E",
+          "relevance": "A",
+          "rating": "F2"
         }
       ]
     },
@@ -1348,20 +1459,20 @@
       "id": "A2",
       "name": "A2 — Façade & corridors",
       "transverse": false,
-      "count": 58,
+      "count": 55,
       "top": [
         {
-          "title": "FG unveils credit card for solar, vehicle purchases",
-          "link": "https://www.vanguardngr.com/2026/11/fg-unveils-credit-card-for-solar-vehicle-purchases/",
-          "source": "Vanguard (Nigeria)",
+          "title": "Sam George announces launch of ‘Operation Unified Shield’ after banking cyberattacks",
+          "link": "https://www.myjoyonline.com/sam-george-announces-launch-of-operation-unified-shield-after-banking-cyberattacks/",
+          "source": "MyJoyOnline (Ghana)",
           "zone": "2. AO anglo. & côtière",
-          "theme": "E",
-          "relevance": "A",
+          "theme": "T",
+          "relevance": "L",
           "rating": "F2"
         },
         {
-          "title": "Batified Obidients deny dumping Tinubu for Obi, Kwankwaso",
-          "link": "https://www.vanguardngr.com/2026/11/batified-obidients-deny-dumping-tinubu-for-obi-kwankwaso/",
+          "title": "2027: Tinubu woos Bauchi voters, assures state of federal attention",
+          "link": "https://www.vanguardngr.com/2026/12/2027-tinubu-woos-bauchi-voters-assures-state-of-federal-attention/",
           "source": "Vanguard (Nigeria)",
           "zone": "2. AO anglo. & côtière",
           "theme": "P",
@@ -1369,30 +1480,30 @@
           "rating": "F2"
         },
         {
-          "title": "The New Economy and revenue mobilisation: What should Ghanaian SMEs do?",
-          "link": "https://www.myjoyonline.com/the-new-economy-and-revenue-mobilisation-what-should-ghanaian-smes-do/",
+          "title": "Ghana’s banking cyber incident: A wake-up call we cannot ignore",
+          "link": "https://www.myjoyonline.com/ghanas-banking-cyber-incident-a-wake-up-call-we-cannot-ignore/",
           "source": "MyJoyOnline (Ghana)",
+          "zone": "2. AO anglo. & côtière",
+          "theme": "T",
+          "relevance": "L",
+          "rating": "F2"
+        },
+        {
+          "title": "Abia killings: IPOB calls for independent investigation",
+          "link": "https://www.vanguardngr.com/2026/12/abia-killings-ipob-calls-for-independent-investigation/",
+          "source": "Vanguard (Nigeria)",
+          "zone": "2. AO anglo. & côtière",
+          "theme": "S",
+          "relevance": "A",
+          "rating": "F2"
+        },
+        {
+          "title": "Dangote eyes world’s biggest refinery after historic IPO",
+          "link": "https://www.vanguardngr.com/2026/12/dangote-eyes-worlds-biggest-refinery-after-historic-ipo/",
+          "source": "Vanguard (Nigeria)",
           "zone": "2. AO anglo. & côtière",
           "theme": "E",
           "relevance": "A",
-          "rating": "F2"
-        },
-        {
-          "title": "We won’t back down until Nigeria is safe -Shettima, assures Benue citizens",
-          "link": "https://www.vanguardngr.com/2026/11/we-wont-back-down-until-nigeria-is-safe-shettima-assures-benue-citizens-2/",
-          "source": "Vanguard (Nigeria)",
-          "zone": "2. AO anglo. & côtière",
-          "theme": "P",
-          "relevance": "A",
-          "rating": "F2"
-        },
-        {
-          "title": "Confusion forces suspension of Suame Magazine spare parts dealers’ meeting",
-          "link": "https://www.myjoyonline.com/confusion-forces-suspension-of-suame-magazine-spare-parts-dealers-meeting/",
-          "source": "MyJoyOnline (Ghana)",
-          "zone": "2. AO anglo. & côtière",
-          "theme": null,
-          "relevance": ".",
           "rating": "F2"
         }
       ]
@@ -1401,52 +1512,52 @@
       "id": "A3",
       "name": "A3 — Afrique élargie",
       "transverse": false,
-      "count": 22,
+      "count": 33,
       "top": [
         {
-          "title": "RDC: panique à Uvira suite à l’avancée du FRN dans la plaine de la Ruzizi, les autorités appellent au calme",
-          "link": "https://actualite.cd/2026/11/30/rdc-panique-uvira-suite-lavancee-du-frn-dans-la-plaine-de-la-ruzizi-les-autorites",
-          "source": "ActualitéCD (RDC)",
-          "zone": "4. Grands Lacs",
-          "theme": null,
+          "title": "Agrément PME : seuls 34 dossiers sur une centaine franchissent le premier examen",
+          "link": "https://www.gabonreview.com/agrement-pme-seuls-34-dossiers-sur-une-centaine-franchissent-le-premier-examen/",
+          "source": "Gabon Review",
+          "zone": "3. Afrique centrale",
+          "theme": "H",
+          "relevance": "A",
+          "rating": "A2"
+        },
+        {
+          "title": "‎Grand Libreville : Malibé prêt à accueillir les déguerpis, le CICIBA et la Cité de la Démocratie dans le viseur",
+          "link": "https://www.gabonreview.com/grand-libreville-malibe-pret-a-accueillir-les-deguerpis-le-ciciba-et-la-cite-de-la-democratie-dans-le-viseur/",
+          "source": "Gabon Review",
+          "zone": "3. Afrique centrale",
+          "theme": "P",
+          "relevance": "A",
+          "rating": "A2"
+        },
+        {
+          "title": "Sucreries du Gabon : l’État et l’investisseur turc à la recherche d’une issue pour sauver l’outil industriel",
+          "link": "https://www.gabonreview.com/sucreries-du-gabon-letat-et-linvestisseur-turc-a-la-recherche-dune-issue-pour-sauver-loutil-industriel/",
+          "source": "Gabon Review",
+          "zone": "3. Afrique centrale",
+          "theme": "E",
+          "relevance": "A",
+          "rating": "A2"
+        },
+        {
+          "title": "62e réunion de l’UNSAC : les experts ouvrent le bal avant les ministres des Affaires étrangères à Libreville",
+          "link": "https://www.gabonreview.com/62e-reunion-de-lunsac-les-experts-ouvrent-le-bal-avant-les-ministres-des-affaires-etrangeres-a-libreville/",
+          "source": "Gabon Review",
+          "zone": "3. Afrique centrale",
+          "theme": "M",
           "relevance": ".",
           "rating": "F2"
         },
         {
-          "title": "Football des sourds : les Aigles du Mali sont arrivés à Addis-Abeba pour la CAN",
-          "link": "https://malijet.com/actualite_sportive_au_mali/313042-football-des-sourds-les-aigles-du-mali-sont-arrives-a-addi.html",
-          "source": "Malijet",
-          "zone": "5. Corne de l’Afrique",
+          "title": "RDC: Ebola dépasse la barre des 6 000 morts, l’insécurité freine la riposte",
+          "link": "https://www.wakatsera.com/rdc-ebola-depasse-la-barre-des-6-000-morts-linsecurite-freine-la-riposte/",
+          "source": "Wakat Séra",
+          "zone": "4. Grands Lacs",
           "theme": "D",
           "relevance": "A",
-          "rating": "F2"
-        },
-        {
-          "title": "Ouganda : Le président Yoweri Museveni interrompt son discours pour demander à un soldat de tuer une mouche",
-          "link": "https://netafrique.net/ouganda-le-president-yoweri-museveni-interrompt-son-discours-pour-demander-a-un-soldat-de-tuer-une-mouche/",
-          "source": "Net Afrique (BF)",
-          "zone": "4. Grands Lacs",
-          "theme": "S",
-          "relevance": "A",
-          "rating": "F2"
-        },
-        {
-          "title": "Est de la RDC: situation tendue à Uvira après une avancée du FRN",
-          "link": "https://www.rfi.fr/fr/afrique/20261130-est-de-la-rdc-situation-tendue-%C3%A0-uvira-apr%C3%A8s-une-avanc%C3%A9e-du-frn",
-          "source": "RFI Afrique",
-          "zone": "4. Grands Lacs",
-          "theme": "H",
-          "relevance": "A",
           "rating": "C2"
-        },
-        {
-          "title": "Lubero : les habitants de Masoya ayant fui les violences des ADF regagnent progressivement le village",
-          "link": "https://actualite.cd/2026/11/30/lubero-les-habitants-de-masoya-ayant-fui-les-violences-des-adf-regagnent-progressivement",
-          "source": "ActualitéCD (RDC)",
-          "zone": "4. Grands Lacs",
-          "theme": "H",
-          "relevance": "A",
-          "rating": "F2"
         }
       ]
     },
@@ -1454,52 +1565,52 @@
       "id": "A4",
       "name": "A4 — Maghreb & Méditerranée",
       "transverse": false,
-      "count": 39,
+      "count": 33,
       "top": [
         {
-          "title": "France : Nicolas Sarkozy condamné en appel à cinq ans de prison ferme dans l’affaire du financement libyen",
-          "link": "https://burkina24.com/2026/11/30/france-nicolas-sarkozy-condamne-en-appel-a-cinq-ans-de-prison-ferme-dans-laffaire-du-financement-libyen/",
-          "source": "Burkina24",
-          "zone": "7. Maghreb & Afr. Nord",
-          "theme": "J",
-          "relevance": "L",
-          "rating": "C1"
-        },
-        {
-          "title": "Mali : Alger critique l’alliance FLA-JNIM et écarte toute médiation",
-          "link": "https://www.studiotamani.org/210920-mali-alger-critique-lalliance-fla-jnim-et-ecarte-toute-mediation",
-          "source": "Studio Tamani (Mali)",
-          "zone": "7. Maghreb & Afr. Nord",
-          "theme": "D",
-          "relevance": "A",
-          "rating": "F2"
-        },
-        {
-          "title": "Mali : Alger dénonce le rapprochement du FLA avec les terroristes du Jnim",
-          "link": "https://www.minute.bf/mali-alger-denonce-le-rapprochement-du-fla-avec-les-terroristes-du-jnim/",
-          "source": "Minute BF",
-          "zone": "7. Maghreb & Afr. Nord",
-          "theme": "D",
-          "relevance": "A",
-          "rating": "F2"
-        },
-        {
-          "title": "Sous-traitance en Algérie : quatre décisions pour changer d’échelle",
-          "link": "https://www.tsa-algerie.com/sous-traitance-en-algerie-quatre-decisions-pour-changer-dechelle/",
+          "title": "Instabilité en Afrique : l’Algérie fustige les ingérences étrangères",
+          "link": "https://www.tsa-algerie.com/instabilite-en-afrique-lalgerie-fustige-les-ingerences-etrangeres/",
           "source": "TSA — Tout sur l'Algérie",
+          "zone": "7. Maghreb & Afr. Nord",
+          "theme": "D",
+          "relevance": "A",
+          "rating": "F2"
+        },
+        {
+          "title": "Mali-Maroc : le patronat malien en mission d'affaires à Rabat",
+          "link": "https://malijet.com/actualite_economique_du_mali/313059-mali-maroc-le-patronat-malien-en-mission-daffaires-a-raba.html",
+          "source": "Malijet",
+          "zone": "7. Maghreb & Afr. Nord",
+          "theme": "E",
+          "relevance": "A",
+          "rating": "A2"
+        },
+        {
+          "title": "Vers un corridor terrestre reliant la Tunisie et la Libye au Tchad et au Niger",
+          "link": "https://kapitalis.com/tunisie/2026/12/01/vers-un-corridor-terrestre-reliant-la-tunisie-et-la-libye-au-tchad-et-au-niger/",
+          "source": "Kapitalis (Tunisie)",
           "zone": "7. Maghreb & Afr. Nord",
           "theme": "E",
           "relevance": "A",
           "rating": "F2"
         },
         {
-          "title": "LES TITRES DU 30 NOVEMBRE 2026",
-          "link": "https://www.studiotamani.org/210885-les-titres-du-30-novembre-2026",
-          "source": "Studio Tamani (Mali)",
+          "title": "OCP : Moody’s confirme la solidité financière du groupe et maintient sa note Baa3",
+          "link": "https://fr.hespress.com/498725-ocp-moodys-confirme-la-solidite-financiere-du-groupe-et-maintient-sa-note-baa3.html",
+          "source": "Hespress (Maroc, FR)",
           "zone": "7. Maghreb & Afr. Nord",
-          "theme": "D",
+          "theme": "E",
           "relevance": "A",
-          "rating": "F6"
+          "rating": "F2"
+        },
+        {
+          "title": "Le Maroc conclut un nouvel accord militaire avec Israël",
+          "link": "https://www.tsa-algerie.com/le-maroc-conclut-un-nouvel-accord-militaire-avec-israel/",
+          "source": "TSA — Tout sur l'Algérie",
+          "zone": "7. Maghreb & Afr. Nord",
+          "theme": "S",
+          "relevance": "A",
+          "rating": "F1"
         }
       ]
     },
@@ -1507,52 +1618,52 @@
       "id": "A5",
       "name": "A5 — Moyen-Orient & influences",
       "transverse": false,
-      "count": 85,
+      "count": 106,
       "top": [
         {
-          "title": "En Iran, une blogueuse condamnée à mort pour avoir partagé une photo de missile, selon des ONG",
-          "link": "https://www.lemonde.fr/international/article/2026/11/30/en-iran-une-blogueuse-condamnee-a-mort-pour-avoir-partage-une-photo-de-missile-selon-des-ong_6816679_3210.html",
-          "source": "Le Monde International",
+          "title": "591 tonnes d’or suspect: le rapport qui accable les Émirats arabes unis",
+          "link": "https://www.wakatsera.com/591-tonnes-dor-suspect-le-rapport-qui-accable-les-emirats-arabes-unis/",
+          "source": "Wakat Séra",
           "zone": "8. Moyen-Orient",
-          "theme": "M",
+          "theme": "E",
           "relevance": "A",
-          "rating": "A1"
+          "rating": "C2"
         },
         {
-          "title": "Iran upgrades missile and drone capabilities, prepares surprise plans for US attack",
-          "link": "https://www.tehrantimes.com/news/532710/Iran-upgrades-missile-and-drone-capabilities-prepares-surprise",
-          "source": "Tehran Times",
+          "title": "The gun or the olive branch: The power struggles remaking Hamas",
+          "link": "https://ecfr.eu/publication/the-gun-or-the-olive-branch-the-power-struggles-remaking-hamas/",
+          "source": "ECFR — European Council on Foreign Relations",
           "zone": "8. Moyen-Orient",
-          "theme": "S",
+          "theme": "P",
           "relevance": "A",
           "rating": "A2"
         },
         {
-          "title": "Lebanon: Israeli Military’s School Visit Endangered Children’s Right to Education",
-          "link": "https://www.hrw.org/news/2026/11/30/lebanon-israeli-militarys-school-visit-endangered-childrens-right-to-education",
-          "source": "Human Rights Watch",
+          "title": "L’ONU dénonce de probables « crimes contre l’humanité » commis par Israël au Liban",
+          "link": "https://www.lemonde.fr/international/article/2026/12/01/l-onu-denonce-de-probables-crimes-contre-l-humanite-commis-par-israel-au-liban_6817189_3210.html",
+          "source": "Le Monde International",
           "zone": "8. Moyen-Orient",
           "theme": "S",
           "relevance": "A",
-          "rating": "F2"
+          "rating": "B2"
         },
         {
-          "title": "En Israël, les négociations pour un gouvernement d’union avec le parti de Benyamin Nétanyahou sont dans une « impasse », selon Gadi Eisenkot",
-          "link": "https://www.lemonde.fr/international/article/2026/11/30/en-israel-les-negociations-pour-un-gouvernement-d-union-avec-le-parti-de-benyamin-netanyahou-sont-dans-une-impasse-selon-gadi-eisenkot_6816647_3210.html",
-          "source": "Le Monde International",
-          "zone": "8. Moyen-Orient",
-          "theme": "D",
-          "relevance": "A",
-          "rating": "B1"
-        },
-        {
-          "title": "Gaza peace envoy urges Israel to restrict strikes to immediate threats",
-          "link": "https://www.aa.com.tr/en/world/gaza-peace-envoy-urges-israel-to-restrict-strikes-to-immediate-threats/4143379",
-          "source": "Anadolu Agency (Turquie)",
+          "title": "Iran will soon carry out plans to counter US blockade, Guards' navy official says",
+          "link": "https://www.al-monitor.com/originals/2026/12/iran-will-soon-carry-out-plans-counter-us-blockade-guards-navy-official-says",
+          "source": "Al-Monitor",
           "zone": "8. Moyen-Orient",
           "theme": null,
           "relevance": ".",
           "rating": "F2"
+        },
+        {
+          "title": "UN says Israel may have committed crimes against humanity in Lebanon",
+          "link": "https://www.premiumtimesng.com/news/top-news/929273-un-says-israel-may-have-committed-crimes-against-humanity-in-lebanon.html",
+          "source": "Premium Times (Nigeria)",
+          "zone": "8. Moyen-Orient",
+          "theme": null,
+          "relevance": ".",
+          "rating": "F1"
         }
       ]
     },
@@ -1560,52 +1671,52 @@
       "id": "A6",
       "name": "A6 — Desk transverse (puissances & institutions)",
       "transverse": true,
-      "count": 168,
+      "count": 181,
       "top": [
         {
-          "title": "Diplomatie : Morissanda Kouyaté nomme 17 cadres dans les représentations diplomatiques, consulaires et auprès de l’OIF",
-          "link": "https://mediaguinee.com/2026/11/diplomatie-morissanda-kouyate-nomme-17-cadres-dans-les-representations-diplomatiques-consulaires-et-aupres-de-loif/",
-          "source": "Mediaguinee",
+          "title": "Thiaroye 44 : Mbacké célèbre le massacre sous le signe de la vérité historique",
+          "link": "https://lesoleil.sn/regions/actualites-regionales-quotidiennes/thiaroye-44-mbacke-celebre-le-massacre-sous-le-signe-de-la-verite-historique/",
+          "source": "Le Soleil (Sénégal)",
           "zone": "9. Europe occidentale",
-          "theme": "D",
-          "relevance": "A",
-          "rating": "A2"
-        },
-        {
-          "title": "Les 17 livres qui sortent en décembre pour penser le monde qui vient",
-          "link": "https://legrandcontinent.eu/fr/2026/11/30/les-17-livres-qui-sortent-en-decembre-pour-penser-le-monde-qui-vient/",
-          "source": "Le Grand Continent",
-          "zone": "10. Europe orient. & Balkans",
-          "theme": "E",
-          "relevance": "A",
-          "rating": "A2"
-        },
-        {
-          "title": "Avec la chute de Sánchez, l’Espagne pourrait-elle devenir un laboratoire réactionnaire ?",
-          "link": "https://legrandcontinent.eu/fr/2026/11/30/avec-la-chute-de-sanchez-lespagne-deviendra-un-laboratoire-reactionnaire/",
-          "source": "Le Grand Continent",
-          "zone": "9. Europe occidentale",
-          "theme": "P",
+          "theme": "H",
           "relevance": "L",
-          "rating": "A2"
+          "rating": "F1"
         },
         {
-          "title": "« Za Rodinu ! » : une géopolitique de la mort en Ukraine",
-          "link": "https://www.iris-france.org/za-rodinu-une-geopolitique-de-la-mort-en-ukraine/",
-          "source": "IRIS France",
+          "title": "Ukraine : le centre de Kyiv visé par une attaque massive de drones et de missiles russes",
+          "link": "https://www.liberation.fr/international/europe/le-centre-de-kyiv-vise-par-une-attaque-massive-de-drones-et-missiles-russes-20261201_6SHJD5B2K5ETHEUWNDZ6G23C5Y/",
+          "source": "Libération International",
           "zone": "10. Europe orient. & Balkans",
           "theme": "S",
           "relevance": "A",
+          "rating": "A1"
+        },
+        {
+          "title": "Lavrov veut retourner l’Europe contre elle-même",
+          "link": "https://legrandcontinent.eu/fr/2026/12/01/lavrov-veut-retourner-leurope-contre-elle-meme/",
+          "source": "Le Grand Continent",
+          "zone": "10. Europe orient. & Balkans",
+          "theme": "P",
+          "relevance": "L",
           "rating": "A2"
         },
         {
-          "title": "French court upholds former French president Sarkozy's jail term over Libya financing",
-          "link": "https://www.dawn.com/news/2048139/french-court-upholds-former-french-president-sarkozys-jail-term-over-libya-financing",
-          "source": "Dawn (Pakistan)",
+          "title": "Giving Birth in Ukraine Has Become a Disaster",
+          "link": "https://foreignpolicy.com/2026/12/01/ukraine-women-birth-winter-war/",
+          "source": "Foreign Policy",
+          "zone": "10. Europe orient. & Balkans",
+          "theme": null,
+          "relevance": ".",
+          "rating": "B2"
+        },
+        {
+          "title": "De la domination à la marginalisation, l’effondrement des sociaux-démocrates en Europe",
+          "link": "https://www.lefigaro.fr/international/de-la-domination-a-la-marginalisation-l-effondrement-des-sociaux-democrates-en-europe-20261130",
+          "source": "Le Figaro International",
           "zone": "9. Europe occidentale",
-          "theme": "P",
-          "relevance": "L",
-          "rating": "F1"
+          "theme": null,
+          "relevance": ".",
+          "rating": "C2"
         }
       ]
     }
@@ -1623,42 +1734,42 @@
   },
   "agentLog": [
     {
-      "at": "2026-11-30T22:33:20.007Z",
+      "at": "2026-12-01T16:03:51.000Z",
       "agent": "Agent Orchestrateur",
       "message": "Demarrage profile=broad"
     },
     {
-      "at": "2026-11-30T22:33:20.011Z",
+      "at": "2026-12-01T16:03:51.007Z",
       "agent": "Agent Sources",
       "message": "170/170 sources selectionnees"
     },
     {
-      "at": "2026-11-30T22:33:52.494Z",
+      "at": "2026-12-01T16:04:23.269Z",
       "agent": "Agent Collecte RSS",
-      "message": "104/170 flux OK, 1935 articles"
+      "message": "102/170 flux OK, 1906 articles"
     },
     {
-      "at": "2026-11-30T22:33:54.436Z",
+      "at": "2026-12-01T16:04:26.432Z",
       "agent": "Agent Preuves",
       "message": "800 articles dedoubles et enrichis"
     },
     {
-      "at": "2026-11-30T22:33:54.688Z",
+      "at": "2026-12-01T16:04:26.857Z",
       "agent": "Agent Methodo",
       "message": "Etiquetage zone/thematique + routage desks applique"
     },
     {
-      "at": "2026-11-30T22:33:54.691Z",
+      "at": "2026-12-01T16:04:26.862Z",
       "agent": "Agent Brief BF/AES",
-      "message": "8 developpements, 7 alertes"
+      "message": "8 developpements, 14 alertes"
     },
     {
-      "at": "2026-11-30T22:33:54.691Z",
+      "at": "2026-12-01T16:04:26.863Z",
       "agent": "Agent Email",
       "message": "Envoi email ignore (SEND_EMAIL=false)"
     },
     {
-      "at": "2026-11-30T22:33:54.692Z",
+      "at": "2026-12-01T16:04:26.863Z",
       "agent": "Agent Email",
       "message": "Email non envoye: disabled"
     }
