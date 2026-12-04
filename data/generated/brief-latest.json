@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-04T15:48:44.385Z",
+  "generatedAt": "2026-12-04T20:50:09.675Z",
   "windowHours": 24,
   "sourceHealth": {
     "total": 170,
-    "ok": 103,
-    "failed": 67,
-    "articles": 1909,
+    "ok": 104,
+    "failed": 66,
+    "articles": 1922,
     "okSources": [
       {
         "id": "rss_lefaso",
@@ -131,6 +131,11 @@
         "id": "rss_guineenews",
         "name": "Guineenews",
         "count": 30
+      },
+      {
+        "id": "rss_mediaguinee",
+        "name": "Mediaguinee",
+        "count": 20
       },
       {
         "id": "rss_premiumng",
@@ -263,11 +268,6 @@
         "count": 24
       },
       {
-        "id": "rss_f24afr",
-        "name": "France 24 Afrique",
-        "count": 30
-      },
-      {
         "id": "rss_jeuneafr",
         "name": "Jeune Afrique",
         "count": 30
@@ -275,7 +275,7 @@
       {
         "id": "rss_rfiafr",
         "name": "RFI Afrique",
-        "count": 26
+        "count": 24
       },
       {
         "id": "rss_rfimo",
@@ -350,7 +350,7 @@
       {
         "id": "rss_wapo",
         "name": "Washington Post World",
-        "count": 15
+        "count": 18
       },
       {
         "id": "rss_fp",
@@ -395,7 +395,7 @@
       {
         "id": "rss_dw",
         "name": "Deutsche Welle (EN)",
-        "count": 11
+        "count": 13
       },
       {
         "id": "rss_tass",
@@ -450,7 +450,7 @@
       {
         "id": "rss_jpost",
         "name": "Jerusalem Post",
-        "count": 26
+        "count": 25
       },
       {
         "id": "rss_dailysabah",
@@ -480,7 +480,7 @@
       {
         "id": "rss_dawn",
         "name": "Dawn (Pakistan)",
-        "count": 26
+        "count": 27
       },
       {
         "id": "rss_nikkei",
@@ -515,6 +515,11 @@
       {
         "id": "rss_reliefweb_mali",
         "name": "ReliefWeb — Mali",
+        "count": 20
+      },
+      {
+        "id": "rss_hrw",
+        "name": "Human Rights Watch",
         "count": 20
       },
       {
@@ -577,7 +582,7 @@
       {
         "id": "rss_cridem",
         "name": "Cridem (Mauritanie)",
-        "error": "HTTP 404"
+        "error": "This operation was aborted"
       },
       {
         "id": "rss_alakhbar",
@@ -630,14 +635,9 @@
         "error": "HTTP 500"
       },
       {
-        "id": "rss_mediaguinee",
-        "name": "Mediaguinee",
-        "error": "HTTP 508"
-      },
-      {
         "id": "rss_saharang",
         "name": "Sahara Reporters (Nigeria)",
-        "error": "HTTP 404"
+        "error": "HTTP 403"
       },
       {
         "id": "rss_camer",
@@ -735,6 +735,11 @@
         "error": "fetch failed"
       },
       {
+        "id": "rss_f24afr",
+        "name": "France 24 Afrique",
+        "error": "HTTP 403"
+      },
+      {
         "id": "rss_tv5afr",
         "name": "TV5 Monde Afrique",
         "error": "HTTP 404"
@@ -830,11 +835,6 @@
         "error": "HTTP 404"
       },
       {
-        "id": "rss_hrw",
-        "name": "Human Rights Watch",
-        "error": "HTTP 403"
-      },
-      {
         "id": "rss_amnesty",
         "name": "Amnesty International",
         "error": "HTTP 404"
@@ -863,51 +863,19 @@
   },
   "stats": {
     "articles": 800,
-    "bfAes": 71,
-    "alerts": 5,
-    "criticalAlerts": 3,
-    "sourcesDistinct": 71
+    "bfAes": 68,
+    "alerts": 8,
+    "criticalAlerts": 4,
+    "sourcesDistinct": 74
   },
   "topDevelopments": [
     {
-      "title": "Sahel : pourquoi neuf pays européens veulent renouer avec l’AES, contre l’avis de Paris",
-      "link": "https://www.jeuneafrique.com/1868187/politique/sahel-pourquoi-neuf-pays-europeens-veulent-renouer-avec-laes-contre-lavis-de-paris/",
-      "pubDate": "2026-12-04T08:35:30.000Z",
-      "description": "Neuf pays européens ont demandé à la Commission de reprendre la coopération avec le Mali, le Burkina et le Niger. Portée notamment par l’Allemagne, la Belgique et l’Italie, cette initiative heurte de front la ligne dure de la France.",
-      "_source": "Jeune Afrique",
-      "_sourceId": "rss_jeuneafr",
-      "_sourceCat": "africa",
-      "_sourceBloc": "occident_fr",
-      "_sourceVerified": false,
-      "_tags": [
-        "economic",
-        "diplomatic",
-        "military"
-      ],
-      "_majors": [],
-      "_bf": true,
-      "_aes": true,
-      "_agentGenerated": true,
-      "_evidence": {
-        "label": "Corrobore",
-        "color": "#22c55e",
-        "rating": "B2"
-      },
-      "_rating": "B2",
-      "_score": 135,
-      "_zone": 1,
-      "_theme": "D",
-      "_zoneShort": "1. Sahel & AO franco.",
-      "_relevance": "A",
-      "_desk": "A1"
-    },
-    {
-      "title": "Burkina : Compte-rendu du conseil des ministres du jeudi 03 décembre 2026",
-      "link": "https://www.minute.bf/burkina-compte-rendu-du-conseil-des-ministres-du-jeudi-03-decembre-2026/",
-      "pubDate": "2026-12-04T08:33:21.000Z",
-      "description": "Le Conseil des ministres s’est tenu à Ouagadougou, le jeudi 03 décembre 2026, en séance ordinaire, de 09 H 00 min à 13 H 55 min, sous la présidence du Camarade Capitaine Ibrahim TRAORE, Président du Faso, Président du Conseil des ministres. Il a délibéré sur les dossiers inscrits à son ordre du jour, entendu des communications orales, procédé à des nominations, et autorisé des missions à l’étranger. I. DELIBERATIONS I.1. AU TITRE DE LA PRIMATURE Le Conseil a adopté un rapport portant création d’un Secrétariat permanent pour la transparence dans le secteur extractif (SPTSE). Le secteur extractif burkinabè a connu une profonde mutation stratégique à travers des réformes juridiques et institutionnelles grâce auxquelles les indicateurs économiques du secteur affichent une progression remarquable. La création du Secrétariat permanent pour la transparence dans le secteur extractif répond à la nécessité d’assurer une traçabilité optimale des revenus extractifs et de disposer d’un outil efficace de veille et d’alerte dans un contexte de souveraineté économique et de sécurisation du territoire national. L’adoption de ce rapport permet la création du Secrétariat permanent pour la transparence dans le secteur extractif. I.2. AU TITRE DU MINISTERE DE LA GUERRE ET DE LA DEFENSE PATRIOTIQUE Le Conseil a adopté deux (02) décrets. Le premier décret porte règlement unique de cérémonial militaire. Le Burkina Faso ne dispose d’aucun règlement unique de cérémonial militaire applicable à l’ensemble des Forces armées nationales et des Forces paramilitaires. Cette situation favorise une diversité de pratiques, notamment en matière d’organisation des prises d’armes, de défilés, d’honneurs rendus aux autorités et aux emblèmes ainsi que de conduite des cérémonies militaires particulières. Le décret vise à doter notre pays d’un référentiel unique régissant l’organisation et le déroulement des cérémonies militaires et paramilitaires. Les principales innovations du décret portent sur : la consécration du ministre chargé des armées comme dépositaire du cérémonial militaire et garant de son unité ainsi que de la conformité des pratiques cérémonielles ; la subordination de toute adaptation du cérémonial militaire propre aux forces paramilitaires à l’avis conforme du ministre chargé des armées ; la clarification des droits aux honneurs militaires et paramilitaires ainsi que de leurs modalités d’exécution ; la codification des règles d’organisation et de commandement des cérémonies réunissant les différentes forces ; l’encadrement des défilés aériens ; la formalisation des rites, des formules et des usages observés à l’occasion des cérémonies militaires particulières. L’adoption de ce décret permet de disposer d’un cadre règlementaire commun, cohérent et durable, respectueux des traditions militaires et des spécificités des différentes forces du Burkina Faso. Le second décret porte règlementation du port et de l’usage du sabre et des attributs assimilés au Burkina Faso. Dans l’histoire militaire universelle, le sabre constitue un symbole d’autorité, de commandement et de responsabilité. Il matérialise les exigences d’honneur, de dignité et de maîtrise de la force attachées à l’exercice du commandement militaire. Cette symbolique trouve également ses fondements dans les traditions guerrières africaines. Au fil du temps, la diversité des pratiques relatives au port du sabre lors des cérémonies officielles a fait apparaître la nécessité de préciser son cadre d’emploi. Le décret vise à préserver le sabre comme attribut de tradition militaire, en réservant son port et son usage institutionnels aux personnels habilités des Forces armées nationales. Les innovations majeures du décret sont : la prise en compte des attributs assimilés au sabre, indépendamment de leur dénomination, afin de garantir une application uniforme du texte ; la responsabilisation du ministre chargé des armées dans la préservation de la symbolique du sabre et la détermination de ses conditions d’emploi ; la préservation des usages non institutionnels autorisés par les textes en vigueur. L’adoption de ce décret permet un meilleur usage du sabre et de renforcer la cohérence du cérémonial au Burkina Faso. I.3. AU TITRE DU MINISTERE DE L’ECONOMIE ET DES FINANCES Le Conseil a adopté sept (07) rapports. Le premier rapport est relatif à la situation d’exécution du budget et de la trésorerie de l’Etat, exercice 2026, au 30 septembre. Au titre de l’exécution du budget, exercice 2026, au 30 septembre, le niveau de mobilisation des ressources de l’Etat s’établit à 3 072,77 milliards F CFA pour un objectif de la période sous revue de 2 733,60 milliards F CFA, soit un taux de réalisation de 112,41%. Ces réalisations représentent 79,74% de l’objectif annuel de 3 853,53 milliards F CFA. Comparativement à la même période en 2025, le niveau de réalisation affiche une hausse de 590,02 milliards F CFA en valeur absolue. En matière de dépenses, au 30 septembre 2026, un montant de 2 737,81 milliards F CFA a été exécuté pour des prévisions corrigées de crédits de paiement de 4 215,29 milliards F CFA, soit un taux d’exécution de 64,95%. A la même date en 2025, le montant des dépenses exécutées était de 2 644,33 milliards F CFA, correspondant à un taux d’exécution de 72,67% sur des crédits de paiement ajustés de 3 638,75 milliards F CFA. Ainsi, en glissement annuel, le niveau d’exécution des dépenses progresse de 93,49 milliards F CFA. Au titre de la gestion de la trésorerie, à fin septembre 2026, un montant de 4 991,12 milliards F CFA a été encaissé contre 3 611,41 milliards F CFA à la même période en 2025. Le montant total des décaissements effectués par le Trésor public se chiffre à 4 625,32 milliards F CFA contre 3 726,16 milliards F CFA à la même période en 2025, soit un taux de progression annuel de 24,13%. Il se dégage un solde créditeur de 365,80 milliards F CFA, à fin septembre 2026. Au 30 septembre 2026, il se dégage une épargne budgétaire de 958,70 milliards F CFA et un solde budgétaire global excédentaire de 210,15 milliards F CFA. Au regard de la situation d’exécution du budget de l’Etat au 30 septembre 2026, le Conseil recommande à l’endroit des ordonnateurs le strict respect des délais de clôture conformément aux dispositions de la circulaire n°2026-0015/MEF/SG/DGCMEF du 15 octobre 2026 portant clôture des opérations budgétaires, exercice 2026. Le Conseil a marqué son accord pour la transmission dudit rapport à l’Assemblée législative du Peuple. Le deuxième rapport est relatif à un projet de décret portant nomination d’un membre de la Cellule nationale de traitement des informations financières (CENTIF). Ce décret vise l’application du décret n°2025-0915/PRES/PM/MEF/MSECU/ MJDHRI du 11 juillet 2025 portant statut, mission, attributions, organisation et fonctionnement de la CENTIF. L’adoption de ce décret permet la nomination du camarade Kalifassoro SANOU, Mle 217 102 W, Inspecteur principal des douanes, membre de la Cellule nationale de traitement des informations financières pour un premier mandat de trois (03) ans, en remplacement du camarade Bilandia THIOMBIANO. Le troisième rapport est relatif à un projet de décret portant fixation des conditions et modalités d’exécution en régie de prestations par les structures publiques. Les structures étatiques constituées des autorités contractantes ont recours aux commandes publiques classiques pour l’acquisition de biens et services dans le cadre de la mise en œuvre de l’action publique. A côté de cette disposition classique, un autre mode consiste en l’exécution directement par les administrations publiques de certaines prestations, pour leur compte ou pour le compte d’un tiers. Plusieurs structures publiques se montrent de plus en plus intéressées par ce second mode, d’où la nécessité de son encadrement. Ce décret vise à définir les contours de l’exécution en régie et à clarifier les modalités de sa mise en œuvre afin d’harmoniser les pratiques en la matière. L’adoption de ce décret permet de disposer de textes règlementaires en vue d’une harmonisation de l’exécution en régie de prestations par les différentes structures publiques. Le quatrième rapport est relatif à un projet de décret portant création, attributions, composition, organisation et fonctionnement de la commission de recours et d’expertise douanière. Ce décret est une application de la loi n°003-2025/ALT du 24 mars 2025 portant Code des douanes du Burkina Faso. La Commission de recours et d’expertise douanière (CRED) est l’organe national chargé de l’examen des recours relatifs aux litiges douaniers portant sur l’espèce tarifaire et la valeur ou l’origine des marchandises. Cette commission constitue un levier de promotion de l’équité en rompant avec l’idée longtemps entretenue d’une administration dont les décisions seraient insusceptibles de recours. Elle est saisie après épuisement des voies de recours administratifs internes à l’administration douanière. L’adoption de ce décret permet la création de la Commission de recours et d’expertise douanière. Le cinquième rapport est relatif à un projet de décret fixant les conditions d’aliénation par l’Administration des douanes, des objets confisqués ou abandonnés par transaction. Ce décret est une application de la loi n°003-2025/ALT du 24 mars 2025 portant Code des douanes du Burkina Faso. Il vise à encadrer la procédure par laquelle l’Administration des douanes aliène les objets confisqués ou abandonnés à la suite d’une transaction notamment par adjudication et par cession amiable. Le décret organise également les conditions de destruction de certains produits. L’adoption de ce décret permet de doter l’Administration douanière du Burkina Faso, de textes règlementaires actualisés pour l’aliénation des objets confisqués ou abandonnés par transaction. Le sixième rapport est relatif à un projet de décret portant érection du Centre hospitalier régional (CHR) de Gaoua en Centre hospitalier régional universitaire (CHRU). Ce décret vise la transformation du Centre hospitalier régional (CHR) de Gaoua en Centre hospitalier régional universitaire (CHRU) dans le cadre de la mise en œuvre de la Politique nationale de santé, du Plan national de développement sanitaire et du Plan RELANCE 2026-2030. La création du Centre hospitalier régional universitaire de Gaoua a pour objectif d’améliorer la couverture sanitaire, de renforcer la formation des professionnels de santé et de développer la recherche biomédicale au profit des populations de la région du Djôrô. Elle permettra en outre d’accueillir des étudiants en médecine, pharmacie, odontologie, sciences infirmières et autres disciplines de santé pour leur formation pratique. L’adoption de ce décret permet la création du Centre hospitalier régional universitaire (CHRU) de Gaoua en vue de rapprocher les services de santé de haut niveau des populations et de renforcer l’offre de soins spécialisés. Le septième rapport est relatif à un projet de décret portant augmentation du capital social de la Minoterie du Faso (MINOFA). La Minoterie du Faso est une Société d’Etat d’un capital social de 1 700 000 000 F CFA réparti en 170 000 actions d’une valeur nominale de 10 000 F CFA chacune. Dans la dynamique de consolider les acquis et de promouvoir une gouvernance plus agile et une gestion orientée vers la performance, il est envisagé l’augmentation de 10% du capital social de la MINOFA au moyen de l’émission de nouvelles actions au prix de cession de 70 000 F CFA. Cette augmentation permettra à la Société de bénéficier en plus de l’apport en capital de 188 890 000 F CFA, des gains nets d’impôt en prime d’émission de 1,020 milliards F CFA soit 1,133 milliards F CFA de gains bruts. Ces ressources serviront à financer les investissements stratégiques de la société tout en établissant un pacte d’actionnariat avec le privé. L’adoption de ce décret permet l’augmentation du capital social de la Minoterie du Faso. I.4. AU TITRE DU MINISTERE DE LA SECURITE Le Conseil a adopté un décret portant conditions et modalités d’avancement à titre exceptionnel au profit des personnels des forces de sécurité intérieure. Ce décret est une application de la loi d’habilitation n°020-2025/ALT du 22 décembre 2025 autorisant le Gouvernement à prendre des mesures dans le cadre des sujétions liées aux nécessités de la défense nationale. Il vise la mise en œuvre de mesures dérogatoires et exceptionnelles en matière de gestion des carrières au profit des forces de sécurité intérieure. Ces mesures concernent notamment l’avancement à titre exceptionnel, soit de grade en grade, soit avec accès à un corps immédiatement supérieur, en reconnaissance des faits d’éclat ou des services exceptionnels rendus à la Nation en temps de paix, de crise, de conflit armé ou au cours d’une mission spéciale. L’adoption de ce décret permet d’opérationnaliser les avancements à titre exceptionnel au profit des personnels des forces de sécurité intérieure. I.5. AU TITRE DU MINISTERE DE LA SANTE Le Conseil a adopté deux (02) rapports. Le premier rapport est relatif à un projet spécifique pour les travaux de construction, d’extension, d’équipement, de suivi architectural et de contrôle du Centre hospitalier régional universitaire (CHRU) de Dédougou. L’intégration du Centre hospitalier régional universitaire de Dédougou dans le Projet de construction et d’équipement de 09 Centres hospitaliers régionaux universitaires (PCE/CHRU) offre l’opportunité de valoriser les investissements déjà réalisés afin de porter sa capacité à 500 lits et 41 services spécialisés. Le CHRU de Dédougou sera doté d’équipements modernes à la hauteur d’un hôpital de niveau tertiaire. Le projet des travaux de construction, d’extension, d’équipement, de suivi architectural et de contrôle du Centre hospitalier régional universitaire (CHRU) de Dédougou intègre : le redimensionnement architectural, fonctionnel et médicotechnique de l’actuel CHR en construction ; la construction et l’équipement d’un centre de radiothérapie. Le coût global des travaux de construction, d’extension et d’équipement du CHRU de Dédougou est estimé à 69 500 000 000 F CFA Hors Taxe. Le suivi architectural et le contrôle des travaux de construction, d’extension et d’équipement du CHRU de Dédougou s’élèvent à 600 000 000 F CFA TTC. Le financement est assuré par le budget de l’Etat. Le second rapport est relatif à un projet de décret portant approbation des statuts particuliers du Centre hospitalier régional universitaire (CHRU) de Gaoua. L’adoption de ce décret permet de doter le Centre hospitalier régional universitaire de Gaoua de textes règlementaires en vue d’accomplir ses missions, conformément au décret n°2015-1624/PRES-TRANS/PM/MS/MEF du 28 décembre 2015 portant approbation des statuts particuliers des Centres hospitaliers universitaires du Burkina Faso. I.6. AU TITRE DU MINISTERE DE L’INDUSTRIE, DU COMMERCE ET DE L’ARTISANAT Le Conseil a adopté un rapport relatif à la réforme économique, institutionnelle et organisationnelle de la filière coton au Burkina Faso. La filière coton traverse des difficultés qui perdurent et affectent négativement ses performances à travers une baisse drastique de la production, un financement coûteux pour l’Etat, une transformation locale marginale et un cadre institutionnel à bout de souffle. Face à cette situation, le Gouvernement a engagé une réforme profonde de la filière. Cette réforme vise à faire passer la filière d’un système à dominante commerciale, centré sur l’exportation de fibre brute et dépendant des subventions, à une filière portée par la productivité, intégrée à la politique agricole nationale, recentrée sur une opération industrielle unique et tournée vers la transformation locale. La réforme se concrétise par l’adoption de trois décrets, à savoir : le décret portant dissolution de l’Association interprofessionnelle du coton du Burkina (AICB) ainsi que des organes de fonctionnement de l’Union nationale des producteurs du coton du Burkina (UNPCB) ; le décret portant transfert du volet production cotonnière dans la Zone SOFITEX et la Zone Est au ministère en charge de l’Agriculture ; le décret portant attribution à la Société burkinabè des fibres textiles du droit exclusif d’achat du coton graine dans la Zone Est. L’adoption de ce rapport permet une meilleure organisation de la filière coton au Burkina Faso. I.7. AU TITRE DU MINISTERE DE L’ENSEIGNEMENT SUPERIEUR, DE LA RECHERCHE ET DE L’INNOVATION Le Conseil a adopté un décret portant licenciement d’un Assistant à l’Université Thomas SANKARA (UTS). Le camarade Wendenmanegdé Yves Justin KINDA, Mle 380 899 W, Assistant en Droit à l’Unité de formation et de recherche en Sciences juridiques et politiques (UFR/SJP) de l’Université Thomas SANKARA est en situation d’abandon de poste depuis le 02 avril 2026. Malgré le communiqué de mise en demeure radiodiffusé, l’intéressé ne s’est pas présenté à son poste jusqu’à l’expiration du délai de dix (10) jours. Ce décret vise l’application du décret n°2015-1366/PRES-TRANS/PM/MESS/ MRSI/MEF/MFPTPS du 20 novembre 2015 portant modalités de mise en demeure des Enseignants-chercheurs, des Enseignants hospitalo-universitaires et Chercheurs en cas d’abandon de poste ou de refus de rejoindre le poste assigné. L’adoption de ce décret permet le licenciement de la Fonction publique du camarade Wendenmanegdé Yves Justin KINDA, Mle 380 899 W, Assistant en Droit à l’Université Thomas SANKARA, pour abandon de poste. II. COMMUNICATIONS ORALES II.1. Le ministre de la Famille et de la solidarité a fait au Conseil une communication relative au bilan des missions de visites gouvernementales effectuées auprès des Personnes déplacées internes (PDI) retournées dans leurs localités d’origine. Ces tournées se sont déroulées entre février et août 2026 et ont concerné 24 localités réparties dans 09 régions administratives du Burkina Faso. L’objectif de ces missions était de constater l’effectivité des retours des populations dans leurs localités d’origine, de leur apporter la solidarité agissante de l’Etat à travers des dotations concrètes et d’évaluer les besoins requis pour un relèvement communautaire durable. Au cours de ces missions, des dotations en assistance alimentaire, en équipements agro-pastoraux et de transformation, en infrastructures structurantes, en abris et en relogement ont été apportés aux communautés. Dans chaque localité visitée, le ministre chargé de la solidarité a transmis le message de soutien et de salutations fraternelles du Camarade Président du Faso, Chef de l’Etat. II.2. Le ministre des Sports, de la jeunesse et de l’emploi a fait au Conseil le compte rendu de l’organisation de la 37e édition du Tour cycliste international du Faso, déroulée du 30 octobre au 08 novembre 2026 au Burkina Faso. Cette édition a connu la participation de 14 équipes avec 80 cyclistes de 13 pays. Les cyclistes ont traversé 08 régions du Burkina Faso sur une distance totale de 2 392,53 km. Sur le plan sportif, la compétition s’est déroulée dans un excellent esprit avec un niveau technique très relevé. L’apothéose de cette 37e édition a été le triomphe du Burkinabè Paul DAUMONT qui a remporté brillamment le Maillot Jaune. L’édition 2026 du Tour cycliste international du Faso a connu une grande adhésion populaire dans toutes les localités traversées, traduisant ainsi l’importance de cet événement sportif majeur. III. NOMINATIONS III.1. NOMINATIONS DANS LES FONCTIONS INDIVIDUELLES A. AU TITRE DU MINISTERE DE LA GUERRE ET DE LA DEFENSE PATRIOTIQUE Le camarade Ali PORGO, Officier, est nommé Directeur général de l’Institut supérieur d’aéronautique de Bobo-Dioulasso. B. AU TITRE DU MINISTERE DE L’AGRICULTURE, DE L’EAU, DES RESSOURCES ANIMALES ET HALIEUTIQUES Le camarade Mahamadi OUEDRAOGO, Mle 113 381 R, Ingénieur d’élevage et de santé animale, 1re classe, 7e échelon, est nommé Secrétaire général de FASO KOSAM ; Le camarade Abidiasse YE, Mle 245 050 V, Ingénieur d’élevage, 2e classe, 2e échelon, est nommé Directeur régional de l’Agriculture, de l’eau, des ressources animales et halieutiques du Djôrô ; Le camarade Issa PABGO, Mle 232 029 P, Ingénieur d’agriculture, 1re classe, 5e échelon, est nommé Directeur régional de l’Agriculture, de l’eau, des ressources animales et halieutiques du Goulmou ; Le camarade Mandi SOMA, Mle 264 346 L, Ingénieur d’agriculture, 2e classe, 1er échelon, est nommé Directeur régional de l’Agriculture, de l’eau, des ressources animales et halieutiques du Liptako ; Le camarade Yéwaya Valentin OUANGRE, Mle 358 705 P, Ingénieur du génie rural, 1re classe, 2e échelon, est nommé Directeur provincial de l’Agriculture, de l’eau, des ressources animales et halieutiques du Bassitenga ; La camarade Ekoulou Anne TAPSOBA/KAN-OUAR, Mle 287 439 X, Ingénieur d’agriculture, 2e classe, 1er échelon, est nommée Directrice provinciale de l’Agriculture, de l’eau, des ressources animales et halieutiques du Bazèga ; Le camarade Alex Landry MILLOGO, Mle 372 724 M, Ingénieur d’agriculture, 1re classe, 3e échelon, est nommé Directeur provincial de l’Agriculture, de l’eau, des ressources animales et halieutiques du Ioba ; Le camarade Koradam Félix KOUENIA, Mle 332 747 V, Ingénieur d’agriculture, 1re classe, 5e échelon, est nommé Directeur provincial de l’Agriculture, de l’eau, des ressources animales et halieutiques du Nahouri ; Le camarade Daouda GUIGUEMDE, Mle 348 069 X, Ingénieur d’agriculture, 1re classe, 4e échelon, est nommé Directeur provincial de l’Agriculture, de l’eau, des ressources animales et halieutiques du Noumbiel ; Le camarade Désiré NABI, Mle 293 585 E, Ingénieur d’agriculture, 1re classe, 5e échelon, est nommé Directeur provincial de l’Agriculture, de l’eau, des ressources animales et halieutiques du Yagha ; Le camarade Sié Hermann POODA, Mle 206 990 U, Enseignant-chercheur, catégorie P2, grade initial, 4e échelon, est nommé Directeur de l’Ecole nationale de l’élevage et de la santé animale ; Le camarade Drissa CISSE, Mle 91 324 H, Maître-assistant, catégorie PA, grade intermédiaire, 3e échelon, est nommé Directeur de l’Ecole nationale de formation agricole (ENAFA) ; La camarade Aminata KABORE/KAFANDO, Mle 87 321 D, Conseiller d’élevage et de santé animale, 1re classe, 7e échelon, est nommée Directrice de l’Agence KOSAM du Centre ; Le camarade Sylvain Tonhouro ZONOU, Mle 217 497 Y, Ingénieur d’élevage, 1re classe, 5e échelon, est nommé Directeur de l’Agence KOSAM de l’Est. C. AU TITRE DU MINISTERE DE L’ECONOMIE ET DES FINANCES Le camarade Gislain William TOE, Mle 119 323 N, Administrateur des services financiers, 2e classe, 4e échelon, est nommé Directeur général de la Grande imprimerie du Faso ; Le camarade Karim LEGA, Mle 585 580 C, Contrôleur des impôts, 1re classe, 8e échelon, est nommé Directeur provincial des impôts du Lorum ; Le camarade Sado ILBOUDO, Mle 324 122 R, Conseiller en gestion des ressources humaines, 1re classe, 5e échelon, est nommé Directeur des ressources humaines ; Le camarade Amadé Moumouni SORO, Mle 208 006 Y, Inspecteur des impôts, 2e classe, 3e échelon, est nommé Directeur des Affaires domaniales et foncières ; Le camarade Dini Gilbert PEHAN, Mle 225 025 F, Inspecteur des impôts, 2e classe, 4e échelon, est nommé Directeur du Guichet unique du foncier N°2 ; Le camarade Issa GUIGUEMDE, Mle 111 083 L, Inspecteur des impôts, 2e classe, 4e échelon, est nommé Conseiller fiscal auprès de la SN CITEC ; Le camarade Adama BAMOGO, Mle 334 139 F, Administrateur des services financiers, 1re classe, 4e échelon, est nommé Comptable principal des matières du Centre national des arts, du spectacle et de l’audiovisuel (CENASA) ; Le camarade Harouna ZONGO, Mle 344 136 E, Contrôleur des services financiers, 1re classe, 4e échelon, est nommé Comptable principal des matières de l’Ecole normale supérieure (ENS) ; Le camarade Naboswendé David NAKOULIMA, Mle 280 827 N, Contrôleur des services financiers, 2e classe, 1er échelon, est nommé Comptable principal des matières de l’Agence de gestion des péages ; La camarade Pauline KOURAOGO, Mle 200 055 W, Contrôleur des services financiers, 1re classe, 6e échelon, est nommée Comptable principal des matières de la Cour de Cassation ; La camarade Djénéba Marthe OUATTARA, Mle 294 315 K, Inspecteur du Trésor, 1re classe, 4e échelon, est nommée Comptable principal des matières du ministère des Affaires étrangères ; Le camarade Charles KABORE, Mle 228 756 W, Contrôleur des services financiers, 2e classe, 3e échelon, est nommé Comptable principal des matières de l’Agence nationale de sécurité des systèmes d’information du Burkina Faso (ANSSI) ; Le camarade Mathieu BATIONO, Mle 53 559 G, Contrôleur du trésor, 2e classe, 7e échelon, est nommé Comptable principal des matières du Musée national ; Le camarade Adama SANKARA, Mle 119 423 X, Commissaire principal de police, 2e classe, 3e échelon, est nommé Comptable principal des matières de l’Office national de la sécurité routière (ONASER). D. AU TITRE DU MINISTERE DE LA SECURITE La camarade Fatoumata ZORE/OUEDRAOGO, Mle 239 810 N, Commissaire divisionnaire de police, 1re classe, 2e échelon, est nommée Inspecteur technique des services ; La camarade Antoinette GUIRO/OUEDRAOGO, Mle 46 078 S, Inspecteur général des eaux et forêts, 1re classe, 5e échelon, est nommée Inspecteur technique des services ; Le camarade Lassané SAWADOGO, Officier, est nommé Directeur administratif et financier de l’Office national de sécurisation des sites miniers (ONASSIM). E. AU TITRE DU MINISTERE DES AFFAIRES ETRANGERES La camarade Mireille Adeline SAMA/BICABA, Mle 92 325 R, Conseiller des affaires étrangères, 2e classe, 7e échelon, est nommée Ambassadeur Inspecteur technique des services. F. AU TITRE DU MINISTERE DE LA FAMILLE ET DE LA SOLIDARITE Le camarade Talato Alfred ILBOUDO, Mle 85 557 G, Administrateur des affaires sociales, 2e classe, 1er échelon, est nommé Chef de Département de la prévention de la radicalisation et de la lutte contre l’extrémisme violent ; Le camarade Oscar DEMBELE, Mle 85 579 U, Inspecteur d’éducation de jeunes enfants, 2e classe, 6e échelon, est nommé Chef de Département de la promotion de la cohésion sociale au Secrétariat technique de la Promotion de la paix et du vivre-ensemble ; La camarade Aminata NABALOUM/YOUMA, Mle 257 384 T, Administrateur des affaires sociales, 2e classe, 2e échelon, est nommée Chef de Département des études et de la planification. G. AU TITRE DU MINISTERE DE LA TRANSITION DIGITALE, DES POSTES ET DES COMMUNICATIONS ELECTRONIQUES Le camarade Alain Christian BAMOUNI, Mle 78 21 079 A (ARCEP), Administrateur des postes et services financiers, catégorie CS3, 6e échelon, est nommé Directeur général de LA POSTE Burkina Faso. III.2. NOMINATIONS DANS LES CONSEILS D’ADMINISTRATION Le Conseil a procédé à la nomination d’Administrateurs aux Conseils d’administration : de BIOTHIC INDUSTRIE SA et de YENNENGA HOLDING Burkina Faso SA au titre du ministère de l’Economie et des finances ; de l’Office national de la sécurité routière (ONASER) au titre du ministère de la Sécurité ; de la Radiodiffusion-Télévision du Burkina (RTB) et du Centre régional pour les arts vivants en Afrique (CERAV/Afrique) au titre du ministère de la Communication, de la culture, des arts et du tourisme ; du Centre hospitalier universitaire (CHU) de Pala, du Service d’aide médicale urgente (SAMU), du Centre hospitalier universitaire de Tengandogo (CHU-T), de l’Office de santé des travailleurs (OST), des Centres hospitaliers régionaux universitaires (CHRU) de Fada N’Gourma et de Ouahigouya au titre du ministère de la Santé ; de l’Agence nationale de sécurité des systèmes d’information (ANSSI) au titre du ministère de la Transition digitale, des postes et des communications électroniques ; de la Société nouvelle Compagnie industrielle de transformation et d’exploitation des cultures oléagineuses dénommée (SN-CITEC) au titre du ministère de l’Industrie, du commerce et de l’artisanat ; des Universités Yembila Abdoulaye TOGUYENI (UYAT) et Lédéa Bernard OUEDRAOGO (ULBO) au titre du ministère de l’Enseignement supérieur, de la recherche et de l’innovation. Le Conseil a également procédé à la nomination de Présidents aux Conseils d’administration de la Radiodiffusion-Télévision du Burkina (RTB), du Centre régional pour les arts vivants en Afrique (CERAV/Afrique), du Service d’aide médicale urgente (SAMU), des Centres hospitaliers régionaux universitaires (CHRU) de Fada N’Gourma et de Ouahigouya. A. MINISTERE DE L’ECONOMIE ET DES FINANCES Le Conseil a adopté deux (02) décrets. Le premier décret nomme le camarade Aboubacar Idrissa MAIGA, Mle 111 317 T, Conseiller des affaires économiques, Administrateur représentant l’Etat, au titre du ministère de l’Industrie, du commerce et de l’artisanat au Conseil d’administration de BIOTHIC INDUSTRIE SA pour un premier mandat de trois (03) ans. Le second décret nomme le camarade Denis OUEDRAOGO, Cadre supérieur d’assurance à la retraite, Administrateur indépendant au Conseil d’administration de YENNENGA HOLDING Burkina Faso SA pour un premier mandat de trois (03) ans. B. MINISTERE DE LA SECURITE Le Conseil a adopté deux (02) décrets. Le premier décret nomme le camarade Yaminidi Dramane DOUSSA, Logisticien en transport, Administrateur représentant l’Union des chauffeurs routiers du Burkina (UCRB) au Conseil d’administration de l’Office national de la sécurité routière (ONASER) pour un premier mandat de trois (03) ans. Le second décret renouvelle le mandat du camarade Paré Patrick Joseph Auguste Alassane GHILAT, Manager financier, Administrateur représentant l’Association professionnelle des sociétés d’assurance du Burkina (APSAB) au Conseil d’administration de l’Office national de la sécurité routière (ONASER) pour une dernière période de trois (03) ans. C. MINISTERE DE LA COMMUNICATION, DE LA CULTURE, DES ARTS ET DU TOURISME Le Conseil a adopté cinq (05) décrets. Le premier décret nomme les personnes ci-après, Administrateurs au Conseil d’administration de la Radiodiffusion-Télévision du Burkina (RTB) pour un premier mandat de trois (03) ans. ADMINISTRATEURS REPRESENTANT L’ETAT Au titre du ministère de la Communication, de la culture, des arts et du tourisme : Le camarade Harouna SANA, Mle 50 295 D, Conseiller en sciences et techniques de l’information et de la communication ; La camarade Awa COMPAORE, Mle 244 961 D, Conseiller en sciences et techniques de l’information et de la communication. Au titre du ministère des Serviteurs du Peuple : Le camarade Madi CONNOMBO, Mle 278 912 U, Conseiller en gestion des ressources humaines. ADMINISTRATEUR REPRESENTANT LA RADIODIFFUSION- TELEVISION DU BURKINA (RTB) Au titre du Syndicat des techniciens et ouvriers burkinabè (STOB/RTB) : Le camarade Modeste OUEDRAOGO, Mle 229 194 S, Assistant en sciences et techniques de l’information et de la communication. Le deuxième décret renouvelle le mandat de la camarade Mariam NAKANABO/KALANDJIBO, Mle 237 998 E, Conseiller en gestion des ressources humaines, Administrateur représentant l’Etat, au titre de la Primature au Conseil d’administration de la Radiodiffusion-Télévision du Burkina (RTB) pour une dernière période de trois (03) ans. Le troisième décret nomme le camarade Harouna SANA, Mle 50 295 D, Conseiller en sciences et techniques de l’information et de la communication, Président du Conseil d’administration de la Radiodiffusion-Télévision du Burkina (RTB) pour un premier mandat de trois (03) ans. Le quatrième décret renouvelle le mandat de la camarade Adama 1ère Jumelle SEGDA, Mle 45 501 V, Conseiller des affaires culturelles, Administrateur représentant l’Etat, au titre du ministère de la Communication, de la culture, des arts et du tourisme au Conseil d’administration du Centre régional pour les arts vivants en Afrique (CERAV/Afrique) pour une dernière période de trois (03) ans. Le cinquième décret renouvelle le mandat de la camarade Adama 1ère Jumelle SEGDA, Mle 45 501 V, Conseiller des affaires culturelles, Présidente du Conseil d’administration du Centre régional pour les arts vivants en Afrique (CERAV/Afrique) pour une dernière période de trois (03) ans. D. MINISTERE DE LA SANTE Le Conseil a adopté onze (11) décrets. Le premier décret nomme les personnes ci-après, Administrateurs au Conseil d’administration du Centre hospitalier universitaire de Pala (CHU-P) pour un premier mandat de trois (03) ans. ADMINISTRATEUR REPRESENTANT LA COMMISSION MEDICALE D’ETABLISSEMENT Le camarade Amidou SAWADOGO, Mle 335 316 B, Maître-assistant hospitalo-universitaire. ADMINISTRATEUR REPRESENTANT LES TRAVAILLEURS Le camarade Adama KABORE, Mle 117 415 L, Ingénieur en biologie médicale. ADMINISTRATEUR REPRESENTANT LES ASSOCIATIONS DES MALADES La camarade Assetou BAMBA, Coordonnatrice régionale des associations de malades du Guiriko. Le deuxième décret renouvelle le mandat des personnes ci-après, Administrateurs représentant l’Etat au Conseil d’administration du Service d’aide médicale urgente (SAMU) pour une dernière période de trois (03) ans. Au titre du ministère de la Santé : Le camarade Salif SANKARA, Mle 80 522 K, Médecin épidémiologiste ; Le camarade Papougnézambo BONKOUNGOU, Mle 42 817 L, Enseignant-chercheur. Le troisième décret renouvelle le mandat du camarade Salif SANKARA, Mle 80 522 K, Médecin épidémiologiste, Président du Conseil d’administration du Service d’aide médicale urgente (SAMU) pour une dernière période de trois (03) ans. Le quatrième décret renouvelle le mandat du camarade Issaka PAMTAM, Mle 53 487 R, Administrateur des affaires sociales, Administrateur représentant l’Etat, au titre du ministère de la Famille et de la solidarité au Conseil d’administration du Centre hospitalier universitaire de Tengandogo (CHU-T) pour une dernière période de trois (03) ans. Le cinquième décret nomme la camarade Alimatou ZONGO/KABORE, Mle 91 234 K, Administrateur des services financiers, Administrateur représentant l’Etat, au titre du ministère de l’Economie et des finances au Conseil d’administration de l’Office de santé des travailleurs (OST) pour un premier mandat de trois (03) ans, en remplacement de la camarade Sanata KONE. Le sixième décret renouvelle le mandat de la camarade Antoinette VALIAN/TOUGOUMA, Mle 49 172 N, Médecin pédiatre, Administrateur représentant l’Etat, au titre du ministère de la Santé au Conseil d’administration de l’Office de santé des travailleurs (OST) pour une dernière période de trois (03) ans. Le septième décret nomme le camarade Roger Rakiswendé OUEDRAOGO, Mle 212 435 E, Conseiller en gestion des ressources humaines, Administrateur représentant l’Etat, au titre du ministère des Serviteurs du Peuple au Conseil d’administration du Centre hospitalier régional universitaire (CHRU) de Fada N’Gourma pour un premier mandat de trois (03) ans, en remplacement du camarade Yiépa Jean-Marie BAZI. Le huitième décret renouvelle le mandat du camarade Mahamady Pamiki Yaba YARBANGA, Mle 206 891 U, Médecin spécialiste de santé publique, Administrateur représentant l’Etat, au titre du ministère de la Santé au Conseil d’administration du Centre hospitalier régional universitaire (CHRU) de Fada N’Gourma pour une dernière période de trois (03) ans. Le neuvième décret renouvelle le mandat du camarade Mahamady Pamiki Yaba YARBANGA, Mle 206 891 U, Médecin spécialiste de santé publique, Président du Conseil d’administration du Centre hospitalier régional universitaire (CHRU) de Fada N’Gourma pour une dernière période de trois (03) ans. Le dixième décret renouvelle le mandat du camarade Zakaria Hounténi TOGUYENI, Mle 111 279 P, Médecin de santé publique, Administrateur représentant l’Etat, au titre du ministère de la Santé au Conseil d’administration du Centre hospitalier régional universitaire de Ouahigouya (CHRU-OHG) pour une dernière période de trois (03) ans. Le onzième décret renouvelle le mandat du camarade Zakaria Hounténi TOGUYENI, Mle 111 279 P, Médecin de santé publique, Président du Conseil d’administration du Centre hospitalier régional universitaire de Ouahigouya (CHRU-OHG) pour une dernière période de trois (03) ans. E. MINISTERE DE LA TRANSITION DIGITALE, DES POSTES ET DES COMMUNICATIONS ELECTRONIQUES Le Conseil a adopté un décret portant nomination du camarade Bakouli Blaise BAZIE, Mle 130 343 Y, Magistrat, Administrateur représentant l’Etat, au titre du ministère de la Justice au Conseil d’administration de l’Agence nationale de sécurité des systèmes d’information (ANSSI) pour un premier mandat de trois (03) ans. F. MINISTERE DE L’INDUSTRIE, DU COMMERCE ET DE L’ARTISANAT Le Conseil a adopté un décret portant nomination du camarade Jean Michel KIEMTORE, Mle 111 314 A, Conseiller des affaires économiques, Administrateur représentant l’Etat, au titre du ministère de l’Industrie, du commerce et de l’artisanat au Conseil d’administration de la Société nouvelle Compagnie industrielle de transformation et d’exploitation des cultures oléagineuses dénommée (SN-CITEC) pour un premier mandat de trois (03) ans. G. MINISTERE DE L’ENSEIGNEMENT SUPERIEUR, DE LA RECHERCHE ET DE L’INNOVATION Le Conseil a adopté trois (03) décrets. Le premier décret nomme les personnes ci-après, Administrateurs au Conseil d’administration de l’Université Yembila Abdoulaye TOGUYENI (UYAT) pour un premier mandat de trois (03) ans. ADMINISTRATEUR REPRESENTANT LE CONSEIL REGIONAL DU GOULMOU Le camarade Bernard KOMBERE, Mle 324 182 A, Administrateur civil, en remplacement du camarade Idrissa Pascal TIENDREBEOGO. ADMINISTRATEUR REPRESENTANT LES SYNDICATS DES ENSEIGNANTS-CHERCHEURS Le camarade Bernard DRABO, Mle 363 181 Z, Enseignant-chercheur, en remplacement du camarade Wiya Ismail KEITA. ADMINISTRATEUR REPRESENTANT LE PERSONNEL ADMINISTRATIF, TECHNIQUE, OUVRIER ET DE SOUTIEN (ATOS) Le camarade Rayangnewendé Denis ILBOUDO, Mle 42 40 400 K, Technicien supérieur de laboratoire, en remplacement du camarade Bouraïma KIRAKOYA. Le deuxième décret nomme le camarade Samba Robert ROUAMBA, Mle 257 150 B, Administrateur des services financiers, Administrateur représentant l’Etat, au titre du ministère de l’Economie et des finances au Conseil d’administration de l’Université Lédéa Bernard OUEDRAOGO (ULBO) pour un premier mandat de trois (03) ans, en remplacement de la camarade Fanta Maïmouna KAFANDO. Le troisième décret renouvelle le mandat du camarade Naboosba SAWADOGO, Mle 237 982 P, Conseiller en gestion des ressources humaines, Administrateur représentant l’Etat, au titre du ministère des Serviteurs du Peuple au Conseil d’administration de l’Université Lédéa Bernard OUEDRAOGO (ULBO) pour une dernière période de trois (03) ans. Le Porte-parole du Gouvernement, le Ministre des Serviteurs du Peuple assurant l’intérim Mathias TRAORE Officier de l’Ordre de l’Etalon Minute.bf",
-      "_source": "Minute BF",
-      "_sourceId": "rss_minute_bf",
+      "title": "CEDEAO : L’institution régionale fragilisée par des arriérés de près de 900 millions de dollars",
+      "link": "https://netafrique.net/cedeao-linstitution-regionale-fragilisee-par-des-arrieres-de-pres-de-900-millions-de-dollars/",
+      "pubDate": "2026-12-04T19:17:26.000Z",
+      "description": "La Communauté économique des États de l’Afrique de l’Ouest (CEDEAO) fait face à d’importantes difficultés financières. Selon son président de la Commission, le général Birame Diop, les arriérés de prélèvements communautaires atteignent près de 873 millions de dollars. Une situation qui intervient dans un contexte de fragilisation institutionnelle et de défis sécuritaires grandissants en Afrique de l’Ouest. La CEDEAO traverse une période de fortes tensions financières. L’organisation régionale cumule près de 873 millions de dollars d’arriérés au titre du prélèvement communautaire, une ressource essentielle au financement de ses institutions et de ses programmes. Ce montant a été communiqué le 30 novembre 2026 à Abuja, au Nigeria, par le président de la Commission, le général Birame Diop, lors de la présentation du plan stratégique 2026-2030 et du rapport général 2026 devant le Parlement communautaire. D'après les explications du responsable, ces impayés résultent notamment du non-respect persistant, par certains États membres, de leurs obligations financières. Or, le prélèvement communautaire représente habituellement plus de 85 % des ressources budgétaires de l'organisation. Pour l'exercice 2026, les recettes attendues de cette contribution ne couvriraient que 47,6 % du budget approuvé, selon les données présentées à Abuja. Cette situation fait peser des incertitudes sur la capacité de l'institution à assurer son fonctionnement et à financer ses différents programmes, notamment dans les domaines de l'intégration économique, du développement et de la sécurité régionale. Le retrait de trois pays accentue les difficultés À ces contraintes financières s'ajoute la nouvelle configuration institutionnelle de la CEDEAO depuis le retrait du Burkina Faso, du Mali et du Niger, devenu effectif en janvier 2025. L'organisation est ainsi passée de 15 à 12 États membres, avec une réduction de sa base de financement. Le départ des trois pays sahéliens a également entraîné des ajustements administratifs, notamment la réorganisation de certaines structures, le transfert de bureaux et d'actifs ainsi que des changements dans les effectifs de l'organisation. Des défis sécuritaires et humanitaires persistants La fragilité financière intervient alors que l'Afrique de l'Ouest reste confrontée à des menaces sécuritaires importantes. Le général Birame Diop a notamment alerté sur la progression de la menace terroriste vers les pays côtiers, au-delà des zones sahéliennes déjà affectées par l'insécurité. Le rapport fait également état d'une situation humanitaire préoccupante. Environ 50,2 millions de personnes dans les pays concernés par l'évaluation auraient été confrontées à une insécurité alimentaire aiguë durant la période de soudure de 2026. À cela s'ajoutent la persistance des violences terroristes et la faiblesse des échanges commerciaux intracommunautaires, estimés à environ 13 % du commerce total. À la recherche de nouvelles ressources Face à ces difficultés, la nouvelle équipe dirigeante entend renforcer le recouvrement des contributions impayées et diversifier les sources de financement. Parmi les pistes évoquées figurent les partenariats avec le secteur privé, la mobilisation des ressources de la diaspora et le recours aux financements verts. La préparation du budget 2027 constitue également une étape importante pour apprécier la capacité de l'organisation à rétablir l'équilibre de ses ressources et à maintenir ses engagements régionaux. Malgré ces contraintes, le président de la Commission a décrit une Communauté « résiliente mais fragile », soulignant que la croissance économique régionale demeure supérieure aux moyennes africaine et mondiale, tandis que l'inflation est en recul. Le défi pour la CEDEAO sera désormais de transformer ces constats en mesures concrètes afin de préserver ses capacités opérationnelles, particulièrement dans un contexte où les enjeux de sécurité, de coopération et d'intégration régionale restent majeurs. L’article CEDEAO : L'institution régionale fragilisée par des arriérés de près de 900 millions de dollars est apparu en premier sur NetAfrique.net .",
+      "_source": "Net Afrique (BF)",
+      "_sourceId": "rss_netafrique",
       "_sourceCat": "bf_local",
       "_sourceBloc": "bf_local",
       "_sourceVerified": false,
@@ -936,12 +904,12 @@
       "_desk": "A1"
     },
     {
-      "title": "Nuit du mérite de l’industrie burkinabè : Alia Industrie décroche l’Étalon d’Or",
-      "link": "https://leconomistedufaso.com/2026/12/04/nuit-du-merite-de-lindustrie-burkinabe-alia-industrie-decroche-letalon-dor/",
-      "pubDate": "2026-12-04T11:46:20.000Z",
-      "description": "• Distinguée par sa contribution au dynamisme du tissu industriel • Elle est suivie de Inno Faso SA et de la SN-Citec • Le Complexe « Fassi » décroche le prix du président du Faso L a Maison de la culture de Bobo-Dioulasso a abrité, dans la soirée du 1 er décembre 2026, la Nuit du mérite de l’industrie burkinabè. Cette cérémonie de distinction des entreprises et des acteurs qui contribuent au dynamisme du tissu industriel national s’est tenue sous la présidence du Camarade Serge Poda, ministre en charge du commerce, dans le cadre de la 7 e édition de la Semaine de l’industrie burkinabè. Camarade Serge Poda, ministre du Commerce, prononçant le discours de clôture Placée sous le signe de l’excellence, la soirée a été marquée par la récompense de plusieurs entreprises et personnalités pour leurs performances et leur contribution au développement industriel du Burkina. Six trophées, dont quatre Etalons, un trophée d’honneur et le prix spécial du président du Faso ont été décernés aux entreprises et personnalités qui se sont illustrées le plus durant cette année. Ainsi, dans la catégorie du Prix « Étalon de l’industrie burkinabè », Alia Industrie s’est hissée sur la plus haute marche du podium en remportant l’Étalon d’Or. Elle est suivie de Inno Faso SA, qui décroche l’Étalon d’argent, tandis que SN-Citec repart avec l’Étalon de Bronze. La Rizerie Nebnooma SARL a, pour sa part, remporté le Prix du « Jeune entrepreneur innovant dans la transformation industrielle des matières premières locales ». Le Trophée d’honneur a été décerné à la Camarade Adeline Nibenwon Somda, Directrice générale de SN Anatrans SA. Comme innovation majeure de cette édition, le Prix spécial du président du Faso a été décerné au Camarade Mady Sawadogo, Président-Directeur général du Complexe industriel de détergent Fassi. Des attestations de reconnaissance et de remerciements ont également été remises aux sponsors, partenaires et acteurs industriels pour leur contribution à la réussite de la manifestation. 3- Photo de famille avec les lauréats. La marraine de la cérémonie, Masso So/ Traoré, Directrice générale de Burkina Cajou SA, a dans son intervention, exprimé d’abord sa fierté d’avoir été associée à cette initiative, tout en soulignant la responsabilité qu’implique un tel engagement. Elle a ensuite traduit ses félicitations aux lauréats tout en les exhortant à maintenir le cap et à prendre ces distinctions comme une invite à mieux faire. Pour elle, le mérite dans l’industrie ne se décrète pas, mais se mesure à travers des résultats concrets. « Il se mesure en nombre de matières premières transformées, en nombre d’emplois créés et en produits finis qui portent fièrement la mention “Fabriqué au Burkina Faso” », a-t-elle déclaré. Réaffirmant sa disponibilité à accompagner le secteur industriel, la marraine a exprimé sa volonté de mettre son expérience et celle des entreprises au service du développement d’une offre locale d’emballages et de la formation des jeunes aux métiers de l’agro-industrie. Elle a également invité tous les acteurs à persévérer et à donner le meilleur d’eux-mêmes dans leurs activités. Des lauréats distingués, à l’issue d’une sélection rigoureuse Présentant le processus de sélection, le président du jury a indiqué que deux catégories étaient ouvertes à la compétition : le Prix Étalon de l’industrie burkinabè, destiné à récompenser les performances des entreprises industrielles, et le Prix du jeune entrepreneur innovant dans la transformation industrielle des matières premières locales, qui vise à valoriser la relève entrepreneuriale. Au total, quinze dossiers ont été enregistrés à la clôture des candidatures, dont dix dans la catégorie Étalon et cinq dans celle du jeune entrepreneur innovant. L’évaluation s’est déroulée en trois étapes, selon le président. La première a consisté à examiner la recevabilité des candidatures et la conformité des pièces fournies. La deuxième a porté sur l’évaluation et la notation des dossiers. Dans la catégorie Étalon, l’accent a été mis, notamment, sur la transformation locale des matières premières et la création d’emplois, particulièrement au profit des jeunes et des femmes. Pour la catégorie du jeune entrepreneur innovant, l’innovation a constitué le principal critère d’appréciation. La troisième étape a été consacrée aux visites de terrain, afin de confronter les déclarations contenues dans les dossiers aux réalités des entreprises candidates. C’est au terme de ce processus que les entreprises distinguées ont été retenues dans les différentes catégories. Prenant la parole au nom du Premier ministre, le ministre en charge du commerce, le Camarade Serge Poda, a rappelé que l’industrialisation du Burkina Faso ne saurait être la seule affaire du gouvernement. Elle constitue, selon lui, une responsabilité collective qui engage l’ensemble des forces productives de la Nation. Il a ainsi souligné que la Nuit du mérite allait au-delà de la simple remise de distinctions, puisqu’elle consacre des valeurs essentielles au développement industriel, notamment le travail bien fait, l’innovation, la performance, la rigueur dans la gestion et la recherche permanente de la qualité. Pour le ministre, « ces récompenses traduisent la volonté des autorités de promouvoir une véritable culture de l’excellence et de favoriser l’émergence d’une nouvelle génération d’entrepreneurs capables de relever les défis de l’industrialisation ». Il a invité les lauréats à devenir des modèles pour leurs pairs et à considérer ces distinctions comme une motivation supplémentaire pour aller plus loin dans la recherche de la performance et de l’excellence. Enfin, le ministre a félicité l’ensemble des entreprises et des candidats ayant pris part à la compétition, rappelant qu’au-delà du palmarès, chacun contribue, à sa manière, à écrire une nouvelle page de l’histoire industrielle du Burkina Faso. ALIA Industrie, Inno Faso et la SN-CITEC : trois fleurons industriels à l’honneur B asée à Ouagadougou, ALIA INDUSTRIE, spécialisée dans la transformation du maïs local en farine, semoule et gritz, s’est hissée au sommet du mérite industriel burkinabè en décrochant l’Étalon d’or 2026 à la 7 e SIB. Officiellement lancée en 2019, sous l’impulsion d’Euloge Tapsoba, l’entreprise dispose d’une capacité de production annoncée de 120 tonnes par jour. À travers la valorisation des matières premières agricoles nationales, elle contribue au développement de l’industrie agroalimentaire locale. Ses produits, certifiés conformes aux normes burkinabè (NBF), témoignent de son engagement en faveur de la qualité. L’ouverture d’une deuxième unité de transformation vient renforcer ses capacités de production. Déjà distinguée par l’Étalon d’argent en 2024, ALIA INDUSTRIE confirme ainsi sa progression en s’adjugeant la distinction suprême de l’édition 2026. L’Étalon d’argent 2026 est revenu à Inno Faso SA, une entreprise agroalimentaire burkinabè fondée en 2011 et membre du réseau PlumpyField. Spécialisée dans la fabrication de produits nutritionnels destinés à la prévention et au traitement de la malnutrition, notamment chez les nourrissons et les jeunes enfants, elle œuvre à répondre aux besoins nationaux en solutions nutritionnelles sûres et de qualité. Grâce à des produits tels que PlumpyNut, PlumpyMum et Plumpy’Sup, l’entreprise s’est progressivement imposée comme un acteur majeur de la nutrition au Burkina Faso et dans la sous-région. Son engagement en faveur de la qualité et de la performance lui a déjà valu plusieurs distinctions, dont le Prix d’Excellence, catégorie B, le Prix burkinabè de la Qualité en 2021, ainsi que le Prix d’Excellence en matière de productivité, décerné la même année par l’Association burkinabè pour le management de la qualité (ABMAQ). Quant à la Société Nouvelle Compagnie industrielle de transformation et d’exploitation des cultures oléagineuses (SN-CITEC), elle s’est adjugé l’Étalon de bronze à cette 7 e édition de la SIB. Doyenne des unités industrielles du Burkina Faso, cette entreprise spécialisée dans la transformation des oléagineux produit, notamment, de l’huile alimentaire de coton et de soja, des tourteaux, ainsi que des aliments pour bétail à base de graines de coton. Déjà sacrée Étalon d’or en 2024 et désignée Personnalité de l’année par L’Économiste du Faso la même année, la société poursuit son parcours dans un contexte de transformation de sa gouvernance. Nationalisée en novembre 2025, la SN-CITEC est entrée dans une nouvelle phase de son développement, avec la préservation de 200 emplois permanents et de plus de 400 emplois occasionnels, tout en engageant des efforts pour améliorer sa gouvernance interne et sécuriser son approvisionnement en matières premières. Cette dynamique se traduit par une progression notable de ses performances industrielles. Au premier semestre 2026, son huilerie a fonctionné durant 156 jours, contre 53 jours à la même période en 2025. Elle a ainsi transformé 48 000 tonnes de graines et produit près de 8.000 tonnes d’huile raffinée, soit environ 8,4 millions de litres. Pour consolider cette relance, quatre projets structurants sont engagés : la modernisation de la savonnerie, le développement de la production de beurre de karité et d’huile d’arachide, le renforcement des capacités de conditionnement des huiles, ainsi que la relance de la production de pâte d’arachide. À travers ces distinctions, la Nuit du mérite de l›industrie burkinabè met en lumière des entreprises qui, chacune dans son domaine, contribuent à la transformation des ressources locales, à la création de richesses et au renforcement du tissu industriel national. ALIA Industrie, Inno Faso et la SN-CITEC : trois fleurons industriels à l’honneur B asée à Ouagadougou, ALIA INDUSTRIE, spécialisée dans la transformation du maïs local en farine, semoule et gritz, s’est hissée au sommet du mérite industriel burkinabè en décrochant l’Étalon d’or 2026 à la 7 e SIB. Officiellement lancée en 2019, sous l’impulsion d’Euloge Tapsoba, l’entreprise dispose d’une capacité de production annoncée de 120 tonnes par jour. À travers la valorisation des matières premières agricoles nationales, elle contribue au développement de l’industrie agroalimentaire locale. Ses produits, certifiés conformes aux normes burkinabè (NBF), témoignent de son engagement en faveur de la qualité. L’ouverture d’une deuxième unité de transformation vient renforcer ses capacités de production. Déjà distinguée par l’Étalon d’argent en 2024, ALIA INDUSTRIE confirme ainsi sa progression en s’adjugeant la distinction suprême de l’édition 2026. L’Étalon d’argent 2026 est revenu à Inno Faso SA, une entreprise agroalimentaire burkinabè fondée en 2011 et membre du réseau PlumpyField. Spécialisée dans la fabrication de produits nutritionnels destinés à la prévention et au traitement de la malnutrition, notamment chez les nourrissons et les jeunes enfants, elle œuvre à répondre aux besoins nationaux en solutions nutritionnelles sûres et de qualité. Grâce à des produits tels que PlumpyNut, PlumpyMum et Plumpy’Sup, l’entreprise s’est progressivement imposée comme un acteur majeur de la nutrition au Burkina Faso et dans la sous-région. Son engagement en faveur de la qualité et de la performance lui a déjà valu plusieurs distinctions, dont le Prix d’Excellence, catégorie B, le Prix burkinabè de la Qualité en 2021, ainsi que le Prix d’Excellence en matière de productivité, décerné la même année par l’Association burkinabè pour le management de la qualité (ABMAQ). Quant à la Société Nouvelle Compagnie industrielle de transformation et d’exploitation des cultures oléagineuses (SN-CITEC), elle s’est adjugé l’Étalon de bronze à cette 7 e édition de la SIB. Doyenne des unités industrielles du Burkina Faso, cette entreprise spécialisée dans la transformation des oléagineux produit, notamment, de l’huile alimentaire de coton et de soja, des tourteaux, ainsi que des aliments pour bétail à base de graines de coton. Déjà sacrée Étalon d’or en 2024 et désignée Personnalité de l’année par L’Économiste du Faso la même année, la société poursuit son parcours dans un contexte de transformation de sa gouvernance. Nationalisée en novembre 2025, la SN-CITEC est entrée dans une nouvelle phase de son développement, avec la préservation de 200 emplois permanents et de plus de 400 emplois occasionnels, tout en engageant des efforts pour améliorer sa gouvernance interne et sécuriser son approvisionnement en matières premières. Cette dynamique se traduit par une progression notable de ses performances industrielles. Au premier semestre 2026, son huilerie a fonctionné durant 156 jours, contre 53 jours à la même période en 2025. Elle a ainsi transformé 48 000 tonnes de graines et produit près de 8.000 tonnes d’huile raffinée, soit environ 8,4 millions de litres. Pour consolider cette relance, quatre projets structurants sont engagés : la modernisation de la savonnerie, le développement de la production de beurre de karité et d’huile d’arachide, le renforcement des capacités de conditionnement des huiles, ainsi que la relance de la production de pâte d’arachide. À travers ces distinctions, la Nuit du mérite de l›industrie burkinabè met en lumière des entreprises qui, chacune dans son domaine, contribuent à la transformation des ressources locales, à la création de richesses et au renforcement du tissu industriel national. Palmarès officiel de la nuit du mérite de l’industrie burkinabè C atégorie Etalon d’Or de l’industrie burkinabè : L’Étalon d’Or de l’industrie burkinabè : ALIA INDUSTRIE L’Étalon d’argent de l’industrie burkinabè : INNO FASO SA L’Étalon de bronze de l’industrie burkinabè : SN-CITEC Catégorie Jeune entrepreneur innovant dans la transformation industrielle : La Rizerie NEBNOOMA. The post Nuit du mérite de l’industrie burkinabè : Alia Industrie décroche l’Étalon d’Or appeared first on L'economiste du faso .",
-      "_source": "L'Économiste du Faso",
-      "_sourceId": "rss_eco_faso",
+      "title": "Cérémonial militaire au Burkina : Le gouvernement adopte un règlement unique",
+      "link": "https://netafrique.net/ceremonial-militaire-au-burkina-le-gouvernement-adopte-un-reglement-unique/",
+      "pubDate": "2026-12-04T19:15:47.000Z",
+      "description": "Le gouvernement burkinabè entend harmoniser les pratiques cérémonielles au sein des Forces armées nationales et des forces paramilitaires. Un décret adopté le 3 décembre 2026 fixe désormais un cadre commun pour l'organisation et le déroulement des cérémonies militaires. Le Burkina Faso franchit une nouvelle étape dans l'harmonisation de ses pratiques militaires et paramilitaires. Réuni le jeudi 3 décembre 2026, le Conseil des ministres a adopté un décret portant règlement unique de cérémonial militaire. Jusqu'à présent, le pays ne disposait pas d'un texte réglementaire unique applicable à l'ensemble des Forces armées nationales et des forces paramilitaires. Cette absence de cadre commun favorisait une diversité de pratiques dans l'organisation des prises d'armes, des défilés, des honneurs rendus aux autorités et aux emblèmes, ainsi que dans la conduite des cérémonies militaires particulières. Le nouveau décret vise à corriger cette situation en instituant un référentiel commun destiné à encadrer l'ensemble de ces manifestations officielles. Le ministre chargé des Armées au cœur du dispositif Parmi les principales innovations figure la consécration du ministre chargé des Armées comme dépositaire du cérémonial militaire. Il devient ainsi le garant de son unité et de la conformité des pratiques cérémonielles. Le texte prévoit également que toute adaptation du cérémonial militaire propre aux forces paramilitaires soit soumise à l'avis conforme de ce ministre. D'autres dispositions portent sur la clarification des droits aux honneurs militaires et paramilitaires, ainsi que sur leurs modalités d'exécution. Le décret codifie également les règles relatives à l'organisation et au commandement des cérémonies réunissant plusieurs composantes des forces de défense et de sécurité. Les défilés aériens et les cérémonies particulières également encadrés Le nouveau dispositif réglementaire introduit par ailleurs un encadrement spécifique des défilés aériens. Il formalise également les rites, les formules et les usages observés lors des cérémonies militaires particulières. À travers cette réforme, les autorités burkinabè entendent instaurer un cadre réglementaire commun, cohérent et durable, tout en préservant les traditions militaires et les spécificités propres aux différentes forces du pays. L'application de ce règlement devrait ainsi contribuer à renforcer l'unité des pratiques cérémonielles et la coordination entre les Forces armées nationales et les forces paramilitaires. L’article Cérémonial militaire au Burkina : Le gouvernement adopte un règlement unique est apparu en premier sur NetAfrique.net .",
+      "_source": "Net Afrique (BF)",
+      "_sourceId": "rss_netafrique",
       "_sourceCat": "bf_local",
       "_sourceBloc": "bf_local",
       "_sourceVerified": false,
@@ -958,29 +926,30 @@
       "_evidence": {
         "label": "Corrobore",
         "color": "#22c55e",
-        "rating": "B2"
+        "rating": "F2"
       },
-      "_rating": "B2",
-      "_score": 123,
+      "_rating": "F2",
+      "_score": 127,
       "_zone": 1,
-      "_theme": "E",
+      "_theme": "S",
       "_zoneShort": "1. Sahel & AO franco.",
       "_relevance": "A",
       "_desk": "A1"
     },
     {
-      "title": "Conseil constitutionnel : 21 membres du CSM et de l’ARCOD prêtent serment",
-      "link": "https://www.sidwaya.info/2026/12/04/conseil-constitutionnel-21-membres-du-csm-et-de-larcod-pretent-serment/",
-      "pubDate": "2026-12-04T15:22:28.000Z",
-      "description": "Le conseil constitutionnel a tenu une Audience solennelle de prestation de serment, vendredi 4 décembre 2026 à Ouagadougou. Au total, dix membres du conseil supérieur de la magistrature et onze membres de l’autorité de régulation de la communication et du traitement des données à caractère personnel ont prêté serment devant le conseil constitutionnel, vendredi 4 décembre 2026, à Ouagadougou. En qualité de président et de conseillers, ils ont juré de remplir leurs différentes fonctions et missions en toute intégrité, impartialité, indépendance, dans la rigueur de la loi et de garder le secret des délibérations au cours de cette cérémonie d’audience solennelle. Selon le président du conseil constitutionnel, Barthélémy Kéré, la cérémonie du jour ne constitue pas une simple formalité précédant leur entrée en fonction, mais un acte solennel par lequel ils affirment publiquement leur disponibilité à exercer les responsabilités qui leur sont confiées dans le respect de la loi avec loyauté et sens du devoir. « Le serment vous engage personnellement. Il vous lie à la parole donnée, à l'institution que vous êtes appelés à servir et au-delà de tout à la nation », a déclaré le président du conseil constitutionnel. Il a fait savoir que la compétence est indispensable mais elle ne suffit pas. Il a ajouté qu’elle doit s'accompagner de l'intégrité et s'exercer avec impartialité. Il exhorte les récipiendaires à faire preuve de disponibilité, de rigueur, de courage et de discernement, à préserver la dignité de leurs institutions, et à cultiver l'esprit de collégialité et le respect mutuel. Le conseil constitutionnel forme, a-t-il dit, le vœu que leur engagement se traduise tout au cours de leurs mandats par une contribution effective au renforcement de leurs institutions. Le président du conseil constitutionnel, Barthélémy Kéré leur souhaite plein succès dans l'accomplissement des hautes missions qui viennent de leur être confiées. A l’issue de son serment en qualité de président de l’Autorité de régulation de la communication et du traitement des données à caractère personnel (ARCOD), Wendinougdi Louis Modeste Ouédraogo a confié que cet engagement appelle davantage les membres de l’institution à leurs responsabilités dans l’accomplissement de leurs missions. Pour lui, cet acte marque également l’opérationnalisation de l’ARCOD après la nomination de ses membres. « C’est donc dire que l’ARCOD peut prendre rapidement en charge ses missions », a-t-il déclaré. Selon son président, la priorité de l’ARCOD est la réorganisation des services, en tenant compte des compétences et des ressources mises à sa disposition. Avec l’accompagnement du gouvernement, l’institution s’attachera à traiter l’ensemble des dossiers que ce soit de l’ex-CSC ou CSI. Tout en réaffirmant leur plein engagement à accomplir leur mission en toute indépendance et impartialité, de façon loyale et digne, et surtout dans le respect de l’intérêt général, le président a exprimé sa reconnaissance au camarade capitaine Ibrahim Traoré, Président du Faso, pour la confiance accordée à l’équipe et particulièrement à sa personne en tant que président, ainsi qu’à tous les membres de l’ARCOD. Il a également tenu à remercier le camarade Premier ministre et l’ensemble du gouvernement du Burkina Faso. Pingdebwoaga Urielle Lauryn KABORÉ",
-      "_source": "Sidwaya",
-      "_sourceId": "rss_sidwaya",
+      "title": "Hommage à Thomas Sankara : Le CHU de Tengandogo apporte une contribution de plus de 17 millions FCFA à l’initiative « Ma brique pour Sankara »",
+      "link": "https://netafrique.net/hommage-a-thomas-sankara-le-chu-de-tengandogo-apporte-une-contribution-de-plus-de-17-millions-fcfa-a-linitiative-ma-brique-pour-sankara/",
+      "pubDate": "2026-12-04T19:20:49.000Z",
+      "description": "À l’occasion du 14ᵉ cérémonial d’hommage militaire au père de la Révolution d’août 1983, le Centre hospitalier universitaire de Tengandogo a réaffirmé son engagement en faveur de la préservation de la mémoire de Thomas Sankara et du développement d’un système de santé accessible à tous. Le Centre hospitalier universitaire de Tengandogo (CHU-T) a pris part, jeudi 3 décembre 2026, au 14ᵉ cérémonial d’hommage militaire organisé au Mémorial Thomas Sankara, à Ouagadougou. Conduite par son directeur général, Lin Somda, la délégation de l’établissement hospitalier s’est mobilisée aux côtés du ministère de la Santé pour honorer la mémoire du capitaine Isidore Thomas Sankara et de ses douze compagnons. Présidée par le ministre de la Santé, Dr Robert Lucien Jean-Claude Kargougou, la cérémonie s’est déroulée autour du thème « Sankara vit toujours ». Elle a débuté par les honneurs militaires rendus par le groupement d’escorte et d’honneurs de la Gendarmerie nationale. Institué chaque premier jeudi du mois à l’initiative du président du Faso, le capitaine Ibrahim Traoré, ce rendez-vous mensuel vise à entretenir la mémoire de l’ancien chef de l’État et à rappeler les idéaux associés à la Révolution d’août 1983. Cette 14ᵉ édition a également été l’occasion de mettre en perspective l’héritage de Thomas Sankara avec les ambitions actuelles du secteur sanitaire burkinabè, notamment en matière d’accès aux soins, de justice sociale et de souveraineté nationale. À ce titre, les progrès enregistrés dans le domaine de la transplantation rénale, auxquels le CHU de Tengandogo contribue, ont été mis en avant. Les projets de renforcement des effectifs médicaux ont également été évoqués comme des leviers pour améliorer l’offre de soins au profit des populations. Au-delà de sa participation à la cérémonie, la famille sanitaire a posé un acte de solidarité en apportant une contribution de 17 150 000 FCFA à l’initiative « Ma brique pour Sankara », destinée à soutenir la dynamique de valorisation du Mémorial Thomas Sankara. Par cette mobilisation, la direction générale et le personnel du CHU de Tengandogo réaffirment leur volonté de contribuer à la construction d'un système de santé public souverain, performant et accessible à l'ensemble des Burkinabè. Benoît Nabi L’article Hommage à Thomas Sankara : Le CHU de Tengandogo apporte une contribution de plus de 17 millions FCFA à l’initiative « Ma brique pour Sankara » est apparu en premier sur NetAfrique.net .",
+      "_source": "Net Afrique (BF)",
+      "_sourceId": "rss_netafrique",
       "_sourceCat": "bf_local",
       "_sourceBloc": "bf_local",
       "_sourceVerified": false,
       "_tags": [
         "economic",
         "diplomatic",
+        "military",
         "political"
       ],
       "_majors": [],
@@ -990,23 +959,55 @@
       "_evidence": {
         "label": "Corrobore",
         "color": "#22c55e",
-        "rating": "C1"
+        "rating": "F2"
       },
-      "_rating": "C1",
+      "_rating": "F2",
+      "_score": 115,
+      "_zone": 8,
+      "_theme": "S",
+      "_zoneShort": "8. Moyen-Orient",
+      "_relevance": "A",
+      "_desk": "A5"
+    },
+    {
+      "title": "Burkina Faso : Elsi dédicace son premier album « Christ mon sauveur »",
+      "link": "https://faso7.com/2026/12/04/burkina-faso-elsi-dedicace-son-premier-album-christ-mon-sauveur/",
+      "pubDate": "2026-12-04T18:27:21.000Z",
+      "description": "L’artiste chanteuse burkinabè Elsi a présenté son premier mini-album intitulé « Christ mon sauveur », le 3 décembre 2026, à l’espace culturel Noom Naaba, à Ouagadougou. Composée de quatre titres et d’un remix, cette œuvre est interprétée en français et en mooré. À travers cette production, l’artiste entend promouvoir la culture burkinabè et transmettre la parole de Dieu. De son vrai nom Yelsidnoma Haoua Yaméogo, Elsi concrétise ainsi un rêve qu’elle nourrit depuis son enfance. Après trois années de travail en studio, elle fait son entrée dans l’univers musical avec un opus qui met en avant la foi et les valeurs sociales. Passionnée de musique depuis son plus jeune âge, la chanteuse a fait ses premières expériences artistiques à travers le théâtre et le ballet à l’école. Elle a également développé son talent au sein de la chorale de son église. L’album aborde plusieurs thématiques, notamment l’amour de Dieu, la louange, le mariage, la paix et la cohésion sociale. Pour porter ces différents messages, l’artiste a fait le choix de mélanger les sonorités traditionnelles burkinabè et les rythmes modernes. « Pour ce premier album, j’interpelle le public à croire en Dieu et à lui faire confiance. Je l’invite également à acheter l’œuvre, car elle est pleine de conseils et de sagesse qui donnent matière à réfléchir » , a expliqué Elsi. La cérémonie de dédicace a réuni des mélomanes venus découvrir cette nouvelle production. Les premiers retours ont été encourageants. Certains participants ont notamment salué la qualité des chansons et les messages véhiculés dans l’œuvre. Commercialisé au prix de 5 000 F CFA, « Christ mon sauveur » marque le début de l’aventure musicale d’Elsi. Pour la suite de sa carrière, l’artiste compte sur le soutien du public afin de poursuivre ses productions et de faire connaître davantage sa musique au Burkina Faso et au-delà des frontières. Amadou Tamboura (Stagiaire) Faso7 L’article Burkina Faso : Elsi dédicace son premier album « Christ mon sauveur » est apparu en premier sur Faso7 .",
+      "_source": "Faso7",
+      "_sourceId": "rss_faso7",
+      "_sourceCat": "bf_local",
+      "_sourceBloc": "bf_local",
+      "_sourceVerified": false,
+      "_tags": [
+        "economic",
+        "diplomatic",
+        "military"
+      ],
+      "_majors": [],
+      "_bf": true,
+      "_aes": true,
+      "_agentGenerated": true,
+      "_evidence": {
+        "label": "Corrobore",
+        "color": "#22c55e",
+        "rating": "F2"
+      },
+      "_rating": "F2",
       "_score": 115,
       "_zone": 1,
-      "_theme": "P",
+      "_theme": "L",
       "_zoneShort": "1. Sahel & AO franco.",
       "_relevance": "A",
       "_desk": "A1"
     },
     {
-      "title": "Lutte contre le sida : Le Burkina Faso mise sur l’accès aux soins pour éliminer l’épidémie d’ici 2030",
-      "link": "https://faso7.com/2026/12/04/lutte-contre-le-sida-le-burkina-faso-mise-sur-lacces-aux-soins-pour-eliminer-lepidemie-dici-2030/",
-      "pubDate": "2026-12-04T15:13:38.000Z",
-      "description": "Le Burkina Faso a commémoré, ce 4 décembre 2026, en différé, à Ouagadougou, la Journée mondiale de lutte contre le sida sous le thème « Mettre fin au sida commencera par l’accès ». Organisée habituellement le 1er décembre à travers le monde, la cérémonie nationale a permis de dresser un bilan, de tracer des perspectives multisectorielles et de saluer la mobilisation des acteurs de terrain ainsi que des partenaires techniques et financiers. S’exprimant au nom du président du Faso, le Capitaine Ibrahim Traoré, le ministre de la Santé, Dr Lucien Kargougou, a rappelé que l’épidémie demeure de type mixte au Burkina Faso, avec une prévalence de 0,5 % en population générale, selon le rapport 2025 du Programme commun des Nations unies sur le VIH/sida (ONUSIDA). Tout en saluant des acquis jugés satisfaisants, le ministre de la Santé a souligné que plusieurs défis persistent. Il s’agit notamment d’intensifier la prévention combinée, d’assurer la disponibilité continue des intrants, d’améliorer la prise en charge pédiatrique et de renforcer l’accompagnement communautaire, en particulier au profit des groupes vulnérables. Pour atteindre l’objectif d’élimination de l’épidémie d’ici 2030, il a insisté sur la nécessité de traduire l’existence des services en un accès effectif, continu et exempt de stigmatisation et de discrimination. En marge de la commémoration, une campagne de dépistage volontaire est organisée afin de faciliter l’entrée dans le parcours de soins. Journée mondiale de lutte contre le sida : Le Burkina Faso réaffirme son cap vers l’élimination d’ici 2030 -©Faso7 ​« Tous unis dans la paix et la complémentarité, je reste convaincu que le Burkina Faso sera au rendez-vous de l’élimination du sida à l’horizon 2030. Ensemble, poursuivons nos efforts pour un Burkina Faso où chaque personne, sans discrimination ni stigmatisation, peut accéder aux services de prévention, de dépistage, de traitement et de prise en charge du VIH », a-t-il déclaré. De son côté, le secrétaire permanent du Conseil national de lutte contre le sida et les infections sexuellement transmissibles (SP/CNLS-IST), Dr Seydou Ouattara, a salué l’implication du gouvernement, des partenaires techniques et financiers, des organisations communautaires, des associations et des personnes vivant avec le VIH. Il a insisté sur la nécessité de garantir à tous l’accès au dépistage et aux traitements tout en combattant la stigmatisation. « Il faut saluer l’engagement de l’ensemble des acteurs dans cette lutte, qui a permis d’enregistrer les résultats que nous connaissons aujourd’hui » , a-t-il souligné. Cette cérémonie a été marquée par la remise de distinctions honorifiques, au nom du président du Faso -©Faso7 A noter que cette cérémonie a été marquée par la remise de trophées, d’attestations ainsi que de distinctions honorifiques, au nom du président du Faso, à seize récipiendaires. Ceux-ci ont été élevés aux rangs d’officier de l’Ordre de l’Étalon, de chevalier de l’Ordre de l’Étalon, de chevalier de l’Ordre du Mérite burkinabè, d’officier de l’Ordre du Mérite de la santé et de l’action sociale avec agrafe Santé, ainsi que de chevalier de l’Ordre du Mérite de la santé et de l’action sociale avec agrafe Santé. ​Lazard KOLA Faso7 L’article Lutte contre le sida : Le Burkina Faso mise sur l’accès aux soins pour éliminer l’épidémie d’ici 2030 est apparu en premier sur Faso7 .",
-      "_source": "Faso7",
-      "_sourceId": "rss_faso7",
+      "title": "Burkina : Le CCVA célèbre 40 ans d’existence et mise sur la modernisation pour mieux servir les usagers",
+      "link": "https://www.minute.bf/burkina-le-ccva-celebre-40-ans-dexistence-et-mise-sur-la-modernisation-pour-mieux-servir-les-usagers/",
+      "pubDate": "2026-12-04T17:57:47.000Z",
+      "description": "Le Centre de contrôle des véhicules automobiles (CCVA) a clôturé, le jeudi 3 décembre 2026 à Ouagadougou, les activités marquant son 40e anniversaire. À travers une activité sportive réunissant agents, responsables et anciens dirigeants, l'institution a dressé le bilan de quatre décennies de service et annoncé plusieurs projets pour faire face aux défis technologiques et renforcer sa proximité avec les usagers. Les rideaux sont retombés sur la célébration du quarantième anniversaire du Centre de contrôle des véhicules automobiles (CCVA). Pour marquer la fin de ses quatre décennies au service du contrôle automobile au Burkina Faso, l'institution a réuni son personnel autour d'un cross populaire d'environ 2 km dans les environs de la Patte d'Oie, suivi d'une séance d'aérobic et d'étirements. Une initiative qui s'inscrit dans une dynamique de cohésion et de bien-être au sein de l'établissement. Bernard Béba, PCA du CCVA, a salué l'engagement de l'institution depuis ces 40 dernières années Pour le président du conseil d'administration (PCA), Bernard Bêba, cet anniversaire est l'occasion de faire le bilan du chemin parcouru. « Nous n'avons pas voulu laisser ces 40 ans passer inaperçus, sans nous remémorer tout le trajet que le CCVA a dû parcourir », a-t-il expliqué. Cette halte rétrospective vise également à identifier les difficultés rencontrées et à dégager des perspectives pour améliorer les prestations offertes aux populations. Évoquant les défis actuels, Bernard Bêba a insisté sur la nécessité de s'adapter aux évolutions technologiques du secteur automobile. Il a notamment cité l'apparition des véhicules hybrides et entièrement électriques, qui impose une adaptation des équipements et des compétences de l'institution. « Nous devons travailler à nous adapter à l'évolution technologique », a-t-il souligné, ajoutant que l'ambition est de faire du CCVA « un centre de contrôle de référence dans la sous-région ». Ahmed Diallo, DG du CCVA saluant les sacrifices des devanciers et des agents de l'institution Dans cette perspective, l'institution entend renforcer sa proximité avec les usagers à travers la construction de nouvelles stations. Selon le PCA, la première pierre d'une station a été posée à Bassinko afin de désengorger les installations existantes. Il a indiqué que la station siège accueille quotidiennement entre 800 et 900 véhicules, contre 200 à 300 pour celle de Kossodo. Une autre station est prévue à Gaoua, où la pose de la première pierre est annoncée pour le 8 décembre 2026. Elle devrait faciliter l'accès aux prestations du CCVA pour les populations de la région du Djôrô et des provinces environnantes. À ces projets s'ajoute l'acquisition envisagée de stations mobiles, qui permettront aux équipes de se rapprocher davantage des usagers dans les localités éloignées. « Les stations fixes, c'est bien, mais aujourd'hui, il y a des stations mobiles qui nous permettent de nous déplacer assez aisément pour parcourir les petites localités », a précisé Bernard Béba. Le sport comme facteur de bien-être Pour le directeur général du CCVA, Ahmed Barry, cette activité sportive répond à un double objectif : promouvoir la santé des travailleurs et renforcer la cohésion entre les collaborateurs. « Le sport est utile pour tout le monde. Très souvent, on aime le répéter : un esprit sain dans un corps sain », a-t-il déclaré. Selon lui, la pratique sportive contribue à maintenir les agents en bonne condition physique et à favoriser leur efficacité dans l'accomplissement de leurs missions. Mahamadou Diallo ancien DG, du CCVA exprimant sa gratitude pour la reconnaissance des efforts des devanciers La fin de la commémoration a également été marquée par une reconnaissance à l'endroit des anciens responsables et agents ayant contribué au développement du CCVA. Ahmed Barry a expliqué que cette initiative vise à saluer l'engagement de ceux qui ont consacré une partie de leur carrière à l'institution. « C'était l'occasion pour nous aussi de leur rendre un petit hommage, vu le service qu'ils ont rendu au CCVA et qu'ils continuent parfois de rendre », a-t-il indiqué. Le DG a également salué la mobilisation du personnel autour de cette célébration, qui a permis aux travailleurs de partager un moment de convivialité en dehors du cadre professionnel habituel.Un hommage aux anciens dirigeants et travailleurs. Pour le PCA Bernard Béba, cette célébration doit aussi être perçue comme un passage de témoin entre les générations. Il a exprimé le souhait de voir les acquis actuels consolidés au cours des prochaines décennies. « On espère que, dans 10, 20 ans, les choses seront nettement meilleures qu'aujourd'hui et que d'autres personnes viendront célébrer ce que nous faisons aujourd'hui », a-t-il souhaité. Parmi les anciens responsables honorés figure Mamadou Diallo, ancien DG du CCVA. Il a exprimé sa reconnaissance à la direction générale et à l'ensemble du personnel pour cette marque de considération envers les pionniers qui ont contribué à la construction de l'institution. « Nous sommes satisfaits et heureux de constater que le CCVA est en train de grandir, de s'épanouir », a-t-il confié. Tout en saluant le chemin parcouru, il a réaffirmé sa disponibilité à accompagner l'équipe dirigeante par ses conseils et ses avis, chaque fois que le besoin se fera sentir. Sous sa responsabilité, plusieurs initiatives ont été développées pour diversifier les prestations du Centre, au-delà de sa mission principale de visite technique des véhicules. Il a cité notamment la création de l'expertise automobile et industrielle, du diagnostic automobile ainsi que de la réception technique des véhicules. Séance d'aérobic Par cette activité sportive, le CCVA a ainsi valorisé son parcours, renforcé la solidarité entre ses acteurs et posé les jalons d'une institution davantage modernisée et proche des usagers. Notons que l'association Zéro Goutte de Sang sur la Route a vu ses efforts salués par le CCVA pour son combat en faveur de la sécurité routière. Elle a reçu un don de 40 casques. Lire aussi : Sécurité routière: Le CCVA innove avec un nouveau certificat de visite technique sur PVC Jean-François SOMÉ Minute.bf",
+      "_source": "Minute BF",
+      "_sourceId": "rss_minute_bf",
       "_sourceCat": "bf_local",
       "_sourceBloc": "bf_local",
       "_sourceVerified": false,
@@ -1028,16 +1029,16 @@
       "_rating": "F2",
       "_score": 115,
       "_zone": 1,
-      "_theme": "H",
+      "_theme": "D",
       "_zoneShort": "1. Sahel & AO franco.",
       "_relevance": "A",
       "_desk": "A1"
     },
     {
-      "title": "Burkina: 21 responsables du CSM et de l’ARCOD prêtent serment devant le Conseil constitutionnel",
-      "link": "https://www.wakatsera.com/burkina-21-responsables-du-csm-et-de-larcod-pretent-serment-devant-le-conseil-constitutionnel/",
-      "pubDate": "2026-12-04T15:07:37.000Z",
-      "description": "Le Conseil constitutionnel a reçu, ce vendredi 4 décembre 2026, à Ouagadougou, le serment de 21 membres du Conseil supérieur de la magistrature (CSM) et de l’Autorité de régulation de la communication et du traitement des données à caractère personnel (ARCOD). À travers cette audience solennelle, ces responsables ont officiellement pris l’engagement d'exercer leurs fonctions dans le respect des exigences d’intégrité, d’indépendance, d’impartialité et de responsabilité. Vingt et une personnalités appelées à servir au sein de deux importantes institutions nationales ont sacrifié, ce vendredi 4 décembre 2026, à la formalité du serment devant le Conseil constitutionnel. L'audience solennelle, tenue dans la salle d'audience de l'institution à Ouagadougou, a concerné dix membres du Conseil supérieur de la magistrature (CSM) et onze membres de l'Autorité de régulation de la communication et du traitement des données à caractère personnel (ARCOD). Des membres du Conseil constitutionnel Cette cérémonie s'est tenue conformément à l'ordonnance n°2026-06/CC/CAB du 26 novembre 2026, signée par le président du Conseil constitutionnel, Maître Barthélémy Kéré. Elle marque une étape importante dans l'entrée en fonction des membres concernés, désormais investis de responsabilités majeures dans leurs domaines respectifs. Pour le compte du CSM, les dix personnalités concernées sont Arsène Francis Sanou, Pinguédewendé Désiré Sawadogo, Djénéba Ki/Dicko, Hamadé Badini, Amadou Kantagba, Naamwinbèguré Constantin Somé, Lamoussa Pascal Zombré, Capitaine Lévis Compaoré, Geoffroy Yogo et Marcel Zongo. Les membres du CSM invités à la prestation du serment Appelés individuellement devant les membres du Conseil constitutionnel, ils ont prononcé le serment qui les engage à exercer leurs responsabilités avec probité et dans le respect des règles qui encadrent leurs fonctions: «Je jure de bien et fidèlement remplir mes missions, en toute intégrité, impartialité, indépendance, dans la rigueur de la loi et de garder le secret des délibérations». Au terme de cette prestation, le président du Conseil constitutionnel, Maître Barthélémy Kéré les a renvoyés à leurs missions, tout en insistant sur la portée de leurs engagements. Il les a notamment exhortés au respect scrupuleux des dispositions réglementaires, rappelant la place centrale du CSM dans le fonctionnement de l'appareil judiciaire. Le président du Conseil constitutionnel, Maître Barthélémy Kéré «Vous êtes appelés à contribuer à la consolidation d'une magistrature compétente, intègre, responsable et attachée aux valeurs de justice. Dans l'accomplissement de vos missions, gardez à l'esprit que la confiance des justiciables repose autant sur la qualité des décisions rendues que sur l'exemplarité de l'institution et de ses acteurs. Le secret des délibérations, que vous avez expressément juré de garder, participe de cette exigence de sérénité, de liberté de discussion et de responsabilité», a souligné Maître Barthélémy Kéré. L'ARCOD face aux exigences de la régulation La seconde partie de l'audience a été consacrée aux onze membres de l'ARCOD, constitués de son président et de ses dix conseillers. Il s'agit de Wendingoudi Louis Modeste Ouédraogo, Lassané Ouédraogo, Issa Laknapin Alexandre Zou, Toussira Myriam Corine Sanou, Wendouaga Serge Parfait Compaoré, Issaka Yves Ouédraogo, Salif Sanfo, Étienne Zida, Amidou Kabré, Hawa Welhoré Ségué Beré et Yaya Bocoum. Les membres de l'ARCOD prêtant serment À leur tour, les membres de cette autorité de régulation ont prêté serment, chacun selon l'ordre établi, en s'engageant à respecter les principes fondamentaux attachés à leur fonction: «Je jure solennellement de bien et fidèlement remplir ma fonction de membre de l'Autorité de régulation de la communication et du traitement des données à caractère personnel, en toute indépendance et impartialité,de façon digne et loyale et de garder le secret des délibérations». S'adressant à ces nouveaux responsables, Maître Barthélémy Kéré a particulièrement insisté sur les défis liés à la régulation de la communication et à la protection des données personnelles. Dans un contexte national marqué par les enjeux croissants autour des médias et de l'information, il les a appelés à faire preuve de professionnalisme et à se conformer aux exigences éthiques et déontologiques. Le ministre de la justice, Edasso Rodrigues Bayala et certains membres de l'appareil judiciaire assistant à la cérémonie «Dans l'exercice de vos attributions, il vous faudra concilier les impératifs de régulation de la communication et les exigences de protection des données à caractère personnel. Cette responsabilité appelle à une connaissance approfondie des textes, une capacité d'adaptation aux évolutions technologiques et une vigilance constante face aux pratiques susceptibles de porter atteinte aux droits et aux intérêts légitimes des personnes. Ces exigences supposent que vos appréciations soient fondées sur le droit et les faits, et non sur des considérations personnelles, des intérêts particuliers ou des pressions extérieures», a martelé Maître Kéré. Le président de l'ARCOD, Wendingoudi Louis Modeste Ouédraogo À la sortie de la salle d'audience, le président de l'ARCOD, Wendingoudi Louis Modeste Ouédraogo, s'est exprimé devant les journalistes sur les défis qui attendent sa nouvelle équipe. Conscient de l'ampleur de la responsabilité qui leur incombe, il a assuré que lui et ses collaborateurs mettront tout en œuvre pour mener à bien la mission qui leur est confiée. Le public présent à l'audience Au-delà de la solennité de la cérémonie, cette prestation de serment place ainsi les 21 responsables devant leurs obligations institutionnelles. Entre exigence de justice, encadrement de la communication et protection des droits des citoyens, leurs engagements respectifs seront désormais appréciés à l'aune de leur capacité à traduire ces principes en actes. Par Valentin SOMANDE L’article Burkina: 21 responsables du CSM et de l’ARCOD prêtent serment devant le Conseil constitutionnel est apparu en premier sur Wakat Séra .",
+      "title": "Burkina: le nouvel ambassadeur de la Guinée, Ansoumane Camara présente ses lettres de créance au capitaine Traoré",
+      "link": "https://www.wakatsera.com/burkina-le-nouvel-ambassadeur-de-la-guinee-ansoumane-camara-presente-ses-lettres-de-creance-au-capitaine-traore/",
+      "pubDate": "2026-12-04T16:59:51.000Z",
+      "description": "(Ouagadougou, 4 décembre 2026). Le Président du Faso, Chef de l’État, le Camarade Capitaine Ibrahim TRAORÉ, a reçu, en fin de matinée, les lettres de créance de Son Excellence Monsieur Ansoumane CAMARA, Ambassadeur extraordinaire et plénipotentiaire de la République de Guinée auprès du Burkina Faso avec résidence Bamako au Mali. Le diplomate guinéen est entré dans l’administration publique guinéenne en 1987, précisément dans la Police, où il gravira les échelons pour se hisser au grade d’Inspecteur Général de Police. S.E.M. Ansoumane CAMARA représente également son pays au Mali depuis le 20 août 2025. La coopération entre notre pays et la République de Guinée est marquée par la signature d’importants accords et surtout d’un accord-cadre de coopération signé le 24 janvier 2011. Elle couvre, les domaines des sports, de la jeunesse, de l’économie, des sciences et techniques, du tourisme, de la culture, de l’artisanat, de la sécurité, du commerce, du transport et de l’éducation. Direction de la communication de la Présidence du Faso L’article Burkina: le nouvel ambassadeur de la Guinée, Ansoumane Camara présente ses lettres de créance au capitaine Traoré est apparu en premier sur Wakat Séra .",
       "_source": "Wakat Séra",
       "_sourceId": "rss_wakatsera",
       "_sourceCat": "bf_local",
@@ -1060,20 +1061,20 @@
       "_rating": "C1",
       "_score": 115,
       "_zone": 1,
-      "_theme": "P",
+      "_theme": "D",
       "_zoneShort": "1. Sahel & AO franco.",
       "_relevance": "A",
       "_desk": "A1"
     },
     {
-      "title": "Burkina Faso : l’ambassadeur Ansoumane Camara présente ses lettres de créance au président Ibrahim Traoré",
-      "link": "https://guineenews.org/2026/12/04/burkina-faso-lambassadeur-ansoumane-camara-presente-ses-lettres-de-creance-au-president-ibrahim-traore/",
-      "pubDate": "2026-12-04T14:57:02.000Z",
-      "description": "Le nouvel ambassadeur extraordinaire et plénipotentiaire de la Guinée auprès du Burkina Faso, Ansoumane Camara “Bafoe”, a présenté ses lettres de créance, ce vendredi 4 décembre 2026, au président burkinabè, le capitaine Ibrahim Traoré, à Ouagadougou. Le diplomate guinéen, qui a pour résidence à Bamako, représente également la Guinée auprès de la République du Mali depuis le 20 août 2025. Issu de l’administration policière guinéenne, Ansoumane Camara a entamé sa carrière en 1987. Il a progressivement gravi les échelons de la hiérarchie policière jusqu’au grade d’inspecteur général de police, avant d’embrasser une carrière diplomatique. Selon la Direction de la Communication de la Présidence du Faso, son accréditation auprès du Burkina Faso s’inscrit dans le cadre des relations de coopération entre les deux pays, régies notamment par un accord-cadre signé le 24 janvier 2011. La coopération bilatérale couvre plusieurs domaines, dont la sécurité, l’économie, le commerce, les transports, l’éducation, la jeunesse, les sports, la culture, le tourisme, l’artisanat ainsi que les sciences et techniques.",
-      "_source": "Guineenews",
-      "_sourceId": "rss_guineenews",
-      "_sourceCat": "ouest_afr",
-      "_sourceBloc": "afrique",
+      "title": "Renforcement des liens entre Kigali et Ouagadougou",
+      "link": "https://www.wakatsera.com/renforcement-des-liens-entre-kigali-et-ouagadougou/",
+      "pubDate": "2026-12-04T16:20:05.000Z",
+      "description": "(Ouagadougou, 4 décembre 2026). Le Président du Faso, Chef de l’État, le Camarade Capitaine Ibrahim TRAORÉ, a reçu les lettres de créance de S.E.M. Moses RUGEMA, Ambassadeur extraordinaire et plénipotentiaire de la République du Rwanda auprès du Burkina Faso, avec résidence Abuja au Nigeria. Diplômé en Diplomatie et Relations internationales, S.E.M. Moses RUGEMA a rejoint le Ministère chargé des Affaires étrangères rwandais en 2004. Il a occupé le poste de Chef du Protocole d’État de la Présidence de la République entre 2020-2025 et a servi dans plusieurs représentations et instances internationales à Londres, à New York et à Genève. Les relations diplomatiques, établies le 7 septembre 2004, comptent un protocole d’accord de coopération. Plusieurs accords et mémorandums d’entente sont en négociation dans les domaines de l’agriculture, de l’industrie, des services, du numérique, de la formation professionnelle et de la santé. Direction de la communication de la Présidence du Faso L’article Renforcement des liens entre Kigali et Ouagadougou est apparu en premier sur Wakat Séra .",
+      "_source": "Wakat Séra",
+      "_sourceId": "rss_wakatsera",
+      "_sourceCat": "bf_local",
+      "_sourceBloc": "bf_local",
       "_sourceVerified": false,
       "_tags": [
         "economic",
@@ -1087,9 +1088,9 @@
       "_evidence": {
         "label": "Corrobore",
         "color": "#22c55e",
-        "rating": "F1"
+        "rating": "C2"
       },
-      "_rating": "F1",
+      "_rating": "C2",
       "_score": 115,
       "_zone": 1,
       "_theme": "D",
@@ -1098,10 +1099,10 @@
       "_desk": "A1"
     },
     {
-      "title": "Présentation de lettres de créance : S.E.M. Moses RUGEMA, renforcer les liens entre Kigali et Ouagadougou",
-      "link": "https://www.sidwaya.info/2026/12/04/presentation-de-lettres-de-creance-s-e-m-moses-rugema-renforcer-les-liens-entre-kigali-et-ouagadougou/",
-      "pubDate": "2026-12-04T12:33:52.000Z",
-      "description": "Le Président du Faso, Chef de l’État, le Camarade Capitaine Ibrahim TRAORÉ, a reçu ce vendredi 4 décembre 2026, les lettres de créance de S.E.M. Moses RUGEMA, Ambassadeur extraordinaire et plénipotentiaire de la République du Rwanda auprès du Burkina Faso, avec résidence Abuja au Nigeria. Diplômé en Diplomatie et Relations internationales, S.E.M. Moses RUGEMA a rejoint le Ministère chargé des Affaires étrangères rwandais en 2004. Il a occupé le poste de Chef du Protocole d’État de la Présidence de la République entre 2020-2025 et a servi dans plusieurs représentations et instances internationales à Londres, à New York et à Genève. Les relations diplomatiques, établies le 7 septembre 2004, comptent un protocole d’accord de coopération. Plusieurs accords et mémorandums d’entente sont en négociation dans les domaines de l’agriculture, de l’industrie, des services, du numérique, de la formation professionnelle et de la santé. Direction de la communication de la Présidence du Faso",
+      "title": "Conseil constitutionnel : 21 membres du CSM et de l’ARCOD prêtent serment",
+      "link": "https://www.sidwaya.info/2026/12/04/conseil-constitutionnel-21-membres-du-csm-et-de-larcod-pretent-serment/",
+      "pubDate": "2026-12-04T15:22:28.000Z",
+      "description": "Le conseil constitutionnel a tenu une Audience solennelle de prestation de serment, vendredi 4 décembre 2026 à Ouagadougou. Au total, dix membres du conseil supérieur de la magistrature et onze membres de l’autorité de régulation de la communication et du traitement des données à caractère personnel ont prêté serment devant le conseil constitutionnel, vendredi 4 décembre 2026, à Ouagadougou. En qualité de président et de conseillers, ils ont juré de remplir leurs différentes fonctions et missions en toute intégrité, impartialité, indépendance, dans la rigueur de la loi et de garder le secret des délibérations au cours de cette cérémonie d’audience solennelle. Selon le président du conseil constitutionnel, Barthélémy Kéré, la cérémonie du jour ne constitue pas une simple formalité précédant leur entrée en fonction, mais un acte solennel par lequel ils affirment publiquement leur disponibilité à exercer les responsabilités qui leur sont confiées dans le respect de la loi avec loyauté et sens du devoir. « Le serment vous engage personnellement. Il vous lie à la parole donnée, à l'institution que vous êtes appelés à servir et au-delà de tout à la nation », a déclaré le président du conseil constitutionnel. Il a fait savoir que la compétence est indispensable mais elle ne suffit pas. Il a ajouté qu’elle doit s'accompagner de l'intégrité et s'exercer avec impartialité. Il exhorte les récipiendaires à faire preuve de disponibilité, de rigueur, de courage et de discernement, à préserver la dignité de leurs institutions, et à cultiver l'esprit de collégialité et le respect mutuel. Le conseil constitutionnel forme, a-t-il dit, le vœu que leur engagement se traduise tout au cours de leurs mandats par une contribution effective au renforcement de leurs institutions. Le président du conseil constitutionnel, Barthélémy Kéré leur souhaite plein succès dans l'accomplissement des hautes missions qui viennent de leur être confiées. A l’issue de sa serment en qualité de président de l’Autorité de régulation de la communication et du traitement des données à caractère personnel (ARCOD), Wendinougdi Louis Modeste Ouédraogo a confié que cet engagement appelle davantage les membres de l’institution à leurs responsabilités dans l’accomplissement de leurs missions. Pour lui, cet acte marque également l’opérationnalisation de l’ARCOD après la nomination de ses membres. « C’est donc dire que l’ARCOD peut prendre rapidement en charge ses missions », a-t-il déclaré. Selon son président, la priorité de l’ARCOD est la réorganisation des services, en tenant compte des compétences et des ressources mises à sa disposition. Avec l’accompagnement du gouvernement, l’institution s’attachera à traiter l’ensemble des dossiers que ce soit de l’ex-CSC ou CSI. Tout en réaffirmant leur plein engagement à accomplir leur mission en toute indépendance et impartialité, de façon loyale et digne, et surtout dans le respect de l’intérêt général, le président a exprimé sa reconnaissance au camarade capitaine Ibrahim Traoré, Président du Faso, pour la confiance accordée à l’équipe et particulièrement à sa personne en tant que président, ainsi qu’à tous les membres de l’ARCOD. Il a également tenu à remercier le camarade Premier ministre et l’ensemble du gouvernement du Burkina Faso. Pingdebwoaga Urielle Lauryn KABORÉ",
       "_source": "Sidwaya",
       "_sourceId": "rss_sidwaya",
       "_sourceCat": "bf_local",
@@ -1124,13 +1125,93 @@
       "_rating": "C1",
       "_score": 115,
       "_zone": 1,
-      "_theme": "D",
+      "_theme": "P",
       "_zoneShort": "1. Sahel & AO franco.",
       "_relevance": "A",
       "_desk": "A1"
     }
   ],
   "alerts": [
+    {
+      "title": "Macron, Burnham's Plans for Russia Can Result in Catastrophe for Europe - Israeli Expert",
+      "link": "https://sputnikglobe.com/20261204/macron-burnhams-plans-for-russia-can-result-in-catastrophe-for-europe-israeli-expert-1125190795.html",
+      "source": "RIA Novosti (EN)",
+      "date": "2026-12-04T19:20:33.000Z",
+      "rating": "D4",
+      "evidence": "Narrative a corroborer",
+      "level": "info",
+      "bf": false,
+      "majors": [
+        {
+          "type": "crise",
+          "keyword": "catastrophe"
+        }
+      ]
+    },
+    {
+      "title": "Israeli fire kills child, wounds 3 Palestinians in Gaza despite ceasefire",
+      "link": "https://www.aa.com.tr/en/middle-east/israeli-fire-kills-child-wounds-3-palestinians-in-gaza-despite-ceasefire/4148333",
+      "source": "Anadolu Agency (Turquie)",
+      "date": "2026-12-04T18:48:38.000Z",
+      "rating": "F2",
+      "evidence": "Corrobore",
+      "level": "high",
+      "bf": false,
+      "majors": [
+        {
+          "type": "diplo_majeur",
+          "keyword": "ceasefire"
+        }
+      ]
+    },
+    {
+      "title": "Israeli aggression and winter floods turn Gaza displacement camps into disaster zones",
+      "link": "https://www.tehrantimes.com/news/532812/Israeli-aggression-and-winter-floods-turn-Gaza-displacement-camps",
+      "source": "Tehran Times",
+      "date": "2026-12-04T17:52:47.000Z",
+      "rating": "F2",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": false,
+      "majors": [
+        {
+          "type": "crise",
+          "keyword": "disaster"
+        }
+      ]
+    },
+    {
+      "title": "L’effondrement du pont Lowale complique les déplacements et freine le commerce au Sankuru",
+      "link": "https://www.radiookapi.net/2026/12/04/actualite/societe/leffondrement-du-pont-lowale-complique-les-deplacements-et-freine-le",
+      "source": "Radio Okapi (RDC)",
+      "date": "2026-12-04T17:11:46.000Z",
+      "rating": "F2",
+      "evidence": "Corrobore",
+      "level": "critical",
+      "bf": false,
+      "majors": [
+        {
+          "type": "rupture",
+          "keyword": "effondrement"
+        }
+      ]
+    },
+    {
+      "title": "NATO AWACS aircraft conducts further reconnaissance along Polish-Ukrainian border",
+      "link": "https://tass.com/world/2229881",
+      "source": "TASS (Russie, EN)",
+      "date": "2026-12-04T16:44:30.000Z",
+      "rating": "D4",
+      "evidence": "Narrative a corroborer",
+      "level": "info",
+      "bf": false,
+      "majors": [
+        {
+          "type": "diplo_majeur",
+          "keyword": "reconnaissance"
+        }
+      ]
+    },
     {
       "title": "«On n’a pas d’autre moyen d’action que le blocus»: à Paris, la mobilisation lycéenne s’enlise",
       "link": "https://www.mediapart.fr/journal/france/041226/n-pas-d-autre-moyen-d-action-que-le-blocus-paris-la-mobilisation-lyceenne-s-enlise",
@@ -1164,22 +1245,6 @@
       ]
     },
     {
-      "title": "Sommet adopt IA: l'Europe face à la domination américaine et chinoise",
-      "link": "https://www.france24.com/fr/vid%C3%A9o/20261204-sommet-adopt-ia-l-europe-face-%C3%A0-la-domination-am%C3%A9ricaine-et-chinoise",
-      "source": "France 24",
-      "date": "2026-12-04T13:30:14.000Z",
-      "rating": "C2",
-      "evidence": "Corrobore",
-      "level": "high",
-      "bf": false,
-      "majors": [
-        {
-          "type": "diplo_majeur",
-          "keyword": "sommet"
-        }
-      ]
-    },
-    {
       "title": "Mali: à Tonka sous blocus jihadiste, au moins 19 civils tués par le Jnim et par l'armée",
       "link": "https://www.rfi.fr/fr/afrique/20261204-mali-%C3%A0-tonka-sous-blocus-jihadiste-au-moins-19-civils-tu%C3%A9s-par-le-jnim-et-par-l-arm%C3%A9e",
       "source": "RFI Afrique",
@@ -1194,64 +1259,48 @@
           "keyword": "blocus"
         }
       ]
-    },
-    {
-      "title": "Génocide des Rohingya : en Birmanie, nouvelle manifestation nationaliste contre le verdict de la CIJ",
-      "link": "https://www.lemonde.fr/international/article/2026/12/04/genocide-des-rohingya-en-birmanie-nouvelle-manifestation-nationaliste-contre-le-verdict-de-la-cij_6818226_3210.html",
-      "source": "Le Monde International",
-      "date": "2026-12-04T11:28:45.000Z",
-      "rating": "B2",
-      "evidence": "Corrobore",
-      "level": "critical",
-      "bf": false,
-      "majors": [
-        {
-          "type": "rupture",
-          "keyword": "génocide"
-        }
-      ]
     }
   ],
   "narrativesByBloc": [
     [
       "afrique",
-      206
+      221
     ],
     [
       "occident_fr",
-      104
+      114
     ],
     [
       "occident_us",
-      99
+      109
     ],
     [
       "autre",
-      99
+      82
     ],
     [
       "golfe_mo",
-      79
-    ],
-    [
-      "turquie",
-      60
+      80
     ],
     [
       "russie",
-      53
+      63
+    ],
+    [
+      "turquie",
+      42
     ],
     [
       "bf_local",
-      38
+      40
     ],
     [
       "sahel",
-      32
+      28
     ],
     [
       "chine",
-      30
+      21
     ]
   ],
   "desks": [
@@ -1259,52 +1308,52 @@
       "id": "A1",
       "name": "A1 — Cœur AES",
       "transverse": false,
-      "count": 115,
+      "count": 123,
       "top": [
         {
-          "title": "Sahel : pourquoi neuf pays européens veulent renouer avec l’AES, contre l’avis de Paris",
-          "link": "https://www.jeuneafrique.com/1868187/politique/sahel-pourquoi-neuf-pays-europeens-veulent-renouer-avec-laes-contre-lavis-de-paris/",
-          "source": "Jeune Afrique",
+          "title": "CEDEAO : L’institution régionale fragilisée par des arriérés de près de 900 millions de dollars",
+          "link": "https://netafrique.net/cedeao-linstitution-regionale-fragilisee-par-des-arrieres-de-pres-de-900-millions-de-dollars/",
+          "source": "Net Afrique (BF)",
+          "zone": "1. Sahel & AO franco.",
+          "theme": "E",
+          "relevance": "A",
+          "rating": "F2"
+        },
+        {
+          "title": "Cérémonial militaire au Burkina : Le gouvernement adopte un règlement unique",
+          "link": "https://netafrique.net/ceremonial-militaire-au-burkina-le-gouvernement-adopte-un-reglement-unique/",
+          "source": "Net Afrique (BF)",
+          "zone": "1. Sahel & AO franco.",
+          "theme": "S",
+          "relevance": "A",
+          "rating": "F2"
+        },
+        {
+          "title": "Burkina Faso : Elsi dédicace son premier album « Christ mon sauveur »",
+          "link": "https://faso7.com/2026/12/04/burkina-faso-elsi-dedicace-son-premier-album-christ-mon-sauveur/",
+          "source": "Faso7",
+          "zone": "1. Sahel & AO franco.",
+          "theme": "L",
+          "relevance": "A",
+          "rating": "F2"
+        },
+        {
+          "title": "Burkina : Le CCVA célèbre 40 ans d’existence et mise sur la modernisation pour mieux servir les usagers",
+          "link": "https://www.minute.bf/burkina-le-ccva-celebre-40-ans-dexistence-et-mise-sur-la-modernisation-pour-mieux-servir-les-usagers/",
+          "source": "Minute BF",
           "zone": "1. Sahel & AO franco.",
           "theme": "D",
           "relevance": "A",
-          "rating": "B2"
-        },
-        {
-          "title": "Burkina : Compte-rendu du conseil des ministres du jeudi 03 décembre 2026",
-          "link": "https://www.minute.bf/burkina-compte-rendu-du-conseil-des-ministres-du-jeudi-03-decembre-2026/",
-          "source": "Minute BF",
-          "zone": "1. Sahel & AO franco.",
-          "theme": "E",
-          "relevance": "A",
           "rating": "F2"
         },
         {
-          "title": "Nuit du mérite de l’industrie burkinabè : Alia Industrie décroche l’Étalon d’Or",
-          "link": "https://leconomistedufaso.com/2026/12/04/nuit-du-merite-de-lindustrie-burkinabe-alia-industrie-decroche-letalon-dor/",
-          "source": "L'Économiste du Faso",
+          "title": "Burkina: le nouvel ambassadeur de la Guinée, Ansoumane Camara présente ses lettres de créance au capitaine Traoré",
+          "link": "https://www.wakatsera.com/burkina-le-nouvel-ambassadeur-de-la-guinee-ansoumane-camara-presente-ses-lettres-de-creance-au-capitaine-traore/",
+          "source": "Wakat Séra",
           "zone": "1. Sahel & AO franco.",
-          "theme": "E",
-          "relevance": "A",
-          "rating": "B2"
-        },
-        {
-          "title": "Conseil constitutionnel : 21 membres du CSM et de l’ARCOD prêtent serment",
-          "link": "https://www.sidwaya.info/2026/12/04/conseil-constitutionnel-21-membres-du-csm-et-de-larcod-pretent-serment/",
-          "source": "Sidwaya",
-          "zone": "1. Sahel & AO franco.",
-          "theme": "P",
+          "theme": "D",
           "relevance": "A",
           "rating": "C1"
-        },
-        {
-          "title": "Lutte contre le sida : Le Burkina Faso mise sur l’accès aux soins pour éliminer l’épidémie d’ici 2030",
-          "link": "https://faso7.com/2026/12/04/lutte-contre-le-sida-le-burkina-faso-mise-sur-lacces-aux-soins-pour-eliminer-lepidemie-dici-2030/",
-          "source": "Faso7",
-          "zone": "1. Sahel & AO franco.",
-          "theme": "H",
-          "relevance": "A",
-          "rating": "F2"
         }
       ]
     },
@@ -1312,11 +1361,11 @@
       "id": "A2",
       "name": "A2 — Façade & corridors",
       "transverse": false,
-      "count": 65,
+      "count": 69,
       "top": [
         {
-          "title": "2027 Polls: INEC deploys ballot papers in 9 states",
-          "link": "https://www.vanguardngr.com/2026/12/2027-polls-inec-deploys-ballot-papers-in-9-states/",
+          "title": "APM campaign office attacked in Ibadan, four security operatives injured",
+          "link": "https://www.vanguardngr.com/2026/12/apm-campaign-office-attacked-in-ibadan-four-security-operatives-injured/",
           "source": "Vanguard (Nigeria)",
           "zone": "2. AO anglo. & côtière",
           "theme": "P",
@@ -1324,22 +1373,13 @@
           "rating": "F2"
         },
         {
-          "title": "COAS warns Officers against partisan politics",
-          "link": "https://www.vanguardngr.com/2026/12/coas-warns-officers-against-partisan-politics/",
+          "title": "2027: Afenifere dismisses opposition coalition as belated, unrealistic",
+          "link": "https://www.vanguardngr.com/2026/12/2027-afenifere-dismisses-opposition-coalition-as-belated-unrealistic/",
           "source": "Vanguard (Nigeria)",
           "zone": "2. AO anglo. & côtière",
           "theme": "P",
           "relevance": "A",
-          "rating": "F2"
-        },
-        {
-          "title": "Alleged IVF Fraud: AGF withdraws charge against Abuja Doctor, 2 others",
-          "link": "https://www.vanguardngr.com/2026/12/alleged-ivf-fraud-agf-withdraws-charge-against-abuja-doctor-2-others/",
-          "source": "Vanguard (Nigeria)",
-          "zone": "2. AO anglo. & côtière",
-          "theme": "J",
-          "relevance": "A",
-          "rating": "F2"
+          "rating": "A2"
         },
         {
           "title": "Anambra govt condemns assault on female teacher, vows justice",
@@ -1351,11 +1391,20 @@
           "rating": "F2"
         },
         {
-          "title": "Navy lieutenant, two others killed in Lake Chad ambush",
-          "link": "https://www.premiumtimesng.com/news/top-news/930120-navy-lieutenant-two-others-killed-in-lake-chad-ambush.html",
-          "source": "Premium Times (Nigeria)",
+          "title": "Obasanjo can endorse Obi; he has no right to disparage others – Dele Momodu",
+          "link": "https://www.vanguardngr.com/2026/12/obasanjo-can-endorse-obi-he-has-no-right-to-disparage-others-dele-momodu/",
+          "source": "Vanguard (Nigeria)",
           "zone": "2. AO anglo. & côtière",
-          "theme": "S",
+          "theme": "P",
+          "relevance": "A",
+          "rating": "F2"
+        },
+        {
+          "title": "NPP celebrates farmers, urges government to prioritise agriculture",
+          "link": "https://www.myjoyonline.com/npp-celebrates-farmers-urges-government-to-prioritise-agriculture/",
+          "source": "MyJoyOnline (Ghana)",
+          "zone": "2. AO anglo. & côtière",
+          "theme": "P",
           "relevance": "A",
           "rating": "F2"
         }
@@ -1365,16 +1414,25 @@
       "id": "A3",
       "name": "A3 — Afrique élargie",
       "transverse": false,
-      "count": 29,
+      "count": 30,
       "top": [
         {
-          "title": "Est de la RDC : un an après l’accord de Washington, la paix piétine alors que les combats se rapprochent de la ville d’Uvira",
-          "link": "https://www.lemonde.fr/afrique/article/2026/12/04/est-de-la-rdc-un-an-apres-l-accord-de-washington-la-paix-pietine-alors-que-les-combats-se-rapprochent-de-la-ville-d-uvira_6818220_3212.html",
-          "source": "Le Monde International",
+          "title": "RSF advance on Damazin prompts military troop surge, worsening seasonal diseases hit Darfur and Kordofan, Burhan tries to steady rocky economic ship, UAE’s quad exit sign of escalation in war?",
+          "link": "https://www.madamasr.com/en/2026/12/04/news/u/rsf-advance-on-damazin-prompts-military-troop-surge-worsening-seasonal-diseases-hit-darfur-and-kordofan-burhan-tries-to-steady-rocky-economic-ship-uaes-quad-exit-sign-of-escalation-in-war/",
+          "source": "Mada Masr (Égypte)",
+          "zone": "5. Corne de l’Afrique",
+          "theme": "E",
+          "relevance": "A",
+          "rating": "F2"
+        },
+        {
+          "title": "Kinshasa accuse Kigali de soutenir une nouvelle offensive du M23 au Sud-Kivu",
+          "link": "https://www.wakatsera.com/kinshasa-accuse-kigali-de-soutenir-une-nouvelle-offensive-du-m23-au-sud-kivu/",
+          "source": "Wakat Séra",
           "zone": "4. Grands Lacs",
-          "theme": null,
-          "relevance": ".",
-          "rating": "B2"
+          "theme": "S",
+          "relevance": "A",
+          "rating": "C2"
         },
         {
           "title": "Insuffisance rénale : le Gabon prépare les bases de la transplantation rénale",
@@ -1386,31 +1444,22 @@
           "rating": "F2"
         },
         {
-          "title": "Cameroun : 54 candidats sanctionnés pour fraude aux examens officiels de la session 2026",
-          "link": "https://fr.journalducameroun.com/cameroun-54-candidats-sanctionnes-pour-fraude-aux-examens-officiels-de-la-session-2026/",
-          "source": "Journal du Cameroun",
-          "zone": "3. Afrique centrale",
-          "theme": "D",
-          "relevance": "A",
-          "rating": "F2"
-        },
-        {
-          "title": "L'An 1 des accords de Washington: la RDC condamne une nouvelle offensive rwandaise au Sud-Kivu et appelle à une action internationale décisive",
-          "link": "https://actualite.cd/2026/12/04/lan-1-des-accords-de-washington-la-rdc-condamne-une-nouvelle-offensive-rwandaise-au-sud",
-          "source": "ActualitéCD (RDC)",
+          "title": "Qui sont les gagnants et les perdants une année après l’entérinement de l’accord de paix de Washington entre la RDC et le Rwanda ?",
+          "link": "https://www.radiookapi.net/2026/12/04/emissions/regard-sur-lactualite-de-la-semaine/qui-sont-les-gagnants-et-les-perdants-une",
+          "source": "Radio Okapi (RDC)",
           "zone": "4. Grands Lacs",
-          "theme": "S",
-          "relevance": "A",
-          "rating": "F2"
-        },
-        {
-          "title": "Scission de la SEEG : le 31 décembre 2026, une échéance encore loin d’être acquise",
-          "link": "https://www.gabonreview.com/scission-de-la-seeg-le-31-decembre-2026-une-echeance-encore-loin-detre-acquise/",
-          "source": "Gabon Review",
-          "zone": "3. Afrique centrale",
           "theme": "P",
           "relevance": "A",
           "rating": "A2"
+        },
+        {
+          "title": "«Partout où je regardais, je voyais mes enfants morts» : dans la région soudanaise du Nil Bleu, les civils fuient les drones tueurs des rebelles",
+          "link": "https://www.lefigaro.fr/international/partout-ou-je-regardais-je-voyais-mes-enfants-morts-dans-la-region-soudanaise-du-nil-bleu-les-civils-fuient-les-drones-tueurs-des-rebelles-20261204",
+          "source": "Le Figaro International",
+          "zone": "5. Corne de l’Afrique",
+          "theme": "S",
+          "relevance": "A",
+          "rating": "C2"
         }
       ]
     },
@@ -1418,33 +1467,42 @@
       "id": "A4",
       "name": "A4 — Maghreb & Méditerranée",
       "transverse": false,
-      "count": 25,
+      "count": 22,
       "top": [
         {
-          "title": "RICF 2026: le Pr Lahcen Belyamani reçoit deux distinctions françaises",
-          "link": "https://fr.hespress.com/499073-ricf-2026-le-pr-lahcen-belyamani-recoit-deux-distinctions-francaises.html",
+          "title": "Algérie – France : comment Marine Le Pen préparerait une éventuelle rencontre avec Tebboune",
+          "link": "https://www.tsa-algerie.com/algerie-france-comment-marine-le-pen-preparerait-une-eventuelle-rencontre-avec-tebboune/",
+          "source": "TSA — Tout sur l'Algérie",
+          "zone": "7. Maghreb & Afr. Nord",
+          "theme": "P",
+          "relevance": "A",
+          "rating": "F2"
+        },
+        {
+          "title": "CAN beach-soccer: le Maroc se qualifie pour la finale et décroche son billet pour le Mondial 2027",
+          "link": "https://fr.hespress.com/499239-beach-soccer-le-maroc-se-qualifie-pour-la-finale-de-la-can.html",
           "source": "Hespress (Maroc, FR)",
           "zone": "7. Maghreb & Afr. Nord",
-          "theme": "D",
+          "theme": "P",
           "relevance": "A",
           "rating": "F2"
         },
         {
-          "title": "Tunisie | Le mouvement Echaâb rejette le projet de loi de finances 2027",
-          "link": "https://kapitalis.com/tunisie/2026/12/04/tunisie-le-mouvement-echaab-rejette-le-projet-de-loi-de-finances-2027/",
-          "source": "Kapitalis (Tunisie)",
+          "title": "Industrie automobile : comment le Maroc a construit son écosystème pour prendre le virage de l'électrique",
+          "link": "https://fr.hespress.com/499080-industrie-automobile-comment-le-maroc-a-construit-son-ecosysteme-pour-prendre-le-virage-de-lelectrique.html",
+          "source": "Hespress (Maroc, FR)",
           "zone": "7. Maghreb & Afr. Nord",
           "theme": "E",
           "relevance": "A",
           "rating": "F2"
         },
         {
-          "title": "Gouvernance bancaire en Tunisie | Entre solidarité corporatiste et exigence de traçabilité",
-          "link": "https://kapitalis.com/tunisie/2026/12/04/gouvernance-bancaire-en-tunisie-entre-solidarite-corporatiste-et-exigence-de-tracabilite/",
-          "source": "Kapitalis (Tunisie)",
+          "title": "Manchester City : Ayyoub Bouaddi sacré joueur du mois",
+          "link": "https://fr.hespress.com/499221-manchester-city-ayyoub-bouaddi-sacre-joueur-du-mois.html",
+          "source": "Hespress (Maroc, FR)",
           "zone": "7. Maghreb & Afr. Nord",
-          "theme": "E",
-          "relevance": "A",
+          "theme": null,
+          "relevance": ".",
           "rating": "F2"
         },
         {
@@ -1455,15 +1513,6 @@
           "theme": "E",
           "relevance": "A",
           "rating": "A2"
-        },
-        {
-          "title": "MINURSO : Omar Hilale dévoile les mesures engagées par le Maroc pour gérer l’après-mission",
-          "link": "https://fr.hespress.com/499183-minurso-omar-hilale-devoile-les-mesures-engagees-par-le-maroc-pour-gerer-lapres-mission.html",
-          "source": "Hespress (Maroc, FR)",
-          "zone": "7. Maghreb & Afr. Nord",
-          "theme": "D",
-          "relevance": "A",
-          "rating": "A2"
         }
       ]
     },
@@ -1471,8 +1520,17 @@
       "id": "A5",
       "name": "A5 — Moyen-Orient & influences",
       "transverse": false,
-      "count": 71,
+      "count": 85,
       "top": [
+        {
+          "title": "Hommage à Thomas Sankara : Le CHU de Tengandogo apporte une contribution de plus de 17 millions FCFA à l’initiative « Ma brique pour Sankara »",
+          "link": "https://netafrique.net/hommage-a-thomas-sankara-le-chu-de-tengandogo-apporte-une-contribution-de-plus-de-17-millions-fcfa-a-linitiative-ma-brique-pour-sankara/",
+          "source": "Net Afrique (BF)",
+          "zone": "8. Moyen-Orient",
+          "theme": "S",
+          "relevance": "A",
+          "rating": "F2"
+        },
         {
           "title": "The Western media of malice and the real axis of menace",
           "link": "https://www.scmp.com/opinion/world-opinion/article/3376576/western-media-malice-and-real-axis-menace",
@@ -1483,40 +1541,31 @@
           "rating": "F2"
         },
         {
-          "title": "Emilie König, de propagandiste du jihad à revenante",
-          "link": "https://www.france24.com/fr/%C3%A9missions/actuelles/20261204-emilie-k%C3%B6nig-de-propagandiste-du-jihad-%C3%A0-revenante",
-          "source": "France 24",
+          "title": "Israeli fire kills child, wounds 3 Palestinians in Gaza despite ceasefire",
+          "link": "https://www.aa.com.tr/en/middle-east/israeli-fire-kills-child-wounds-3-palestinians-in-gaza-despite-ceasefire/4148333",
+          "source": "Anadolu Agency (Turquie)",
           "zone": "8. Moyen-Orient",
-          "theme": "S",
-          "relevance": "A",
-          "rating": "A2"
-        },
-        {
-          "title": "oPt: Humanitarian Situation Report | 3 December 2026",
-          "link": "https://reliefweb.int/report/occupied-palestinian-territory/opt-humanitarian-situation-report-3-december-2026",
-          "source": "ReliefWeb",
-          "zone": "8. Moyen-Orient",
-          "theme": "S",
-          "relevance": "A",
+          "theme": null,
+          "relevance": ".",
           "rating": "F2"
         },
         {
-          "title": "Un cerveau des attaques chimiques de 2013 en Syrie placé en détention en France",
-          "link": "https://www.lemonde.fr/international/article/2026/12/04/un-cerveau-des-attaques-chimiques-de-2013-en-syrie-place-en-detention-en-france_6818218_3210.html",
-          "source": "Le Monde International",
+          "title": "Israeli aggression and winter floods turn Gaza displacement camps into disaster zones",
+          "link": "https://www.tehrantimes.com/news/532812/Israeli-aggression-and-winter-floods-turn-Gaza-displacement-camps",
+          "source": "Tehran Times",
+          "zone": "8. Moyen-Orient",
+          "theme": null,
+          "relevance": ".",
+          "rating": "F2"
+        },
+        {
+          "title": "Etats-Unis : Nidal Hasan sera fusillé samedi, une première exécution de ce type dans le pays depuis la Seconde Guerre mondiale",
+          "link": "https://www.liberation.fr/international/amerique/etats-unis-nidal-hassan-sera-fusille-samedi-une-premiere-execution-de-ce-type-dans-le-pays-depuis-la-seconde-guerre-mondiale-20261203_GGLVL5FDGJF35HPPFQAMQCQEZE/",
+          "source": "Libération International",
           "zone": "8. Moyen-Orient",
           "theme": "S",
           "relevance": "A",
-          "rating": "B2"
-        },
-        {
-          "title": "Trump says renewed Israeli strikes on Iran 'make sense' as Tehran vows to keep Hormuz closed",
-          "link": "https://www.jpost.com/middle-east/iran-news/article-917124",
-          "source": "Jerusalem Post",
-          "zone": "8. Moyen-Orient",
-          "theme": "M",
-          "relevance": "A",
-          "rating": "F2"
+          "rating": "C2"
         }
       ]
     },
@@ -1524,17 +1573,8 @@
       "id": "A6",
       "name": "A6 — Desk transverse (puissances & institutions)",
       "transverse": true,
-      "count": 161,
+      "count": 187,
       "top": [
-        {
-          "title": "World: FAO's Global Emergency and Resilience Appeal 2027: Reducing humanitarian need",
-          "link": "https://reliefweb.int/report/world/faos-global-emergency-and-resilience-appeal-2027-reducing-humanitarian-need",
-          "source": "ReliefWeb",
-          "zone": "6. Afrique australe",
-          "theme": "E",
-          "relevance": "A",
-          "rating": "F2"
-        },
         {
           "title": "Génocide des Rohingya : « Pour la Cour internationale de justice, une menace armée ou terroriste “n’exclut pas” l’intention génocidaire »",
           "link": "https://www.lemonde.fr/idees/article/2026/12/04/genocide-des-rohingya-pour-la-cour-internationale-de-justice-une-menace-armee-ou-terroriste-n-exclut-pas-l-intention-genocidaire_6818257_3232.html",
@@ -1545,31 +1585,40 @@
           "rating": "B2"
         },
         {
-          "title": "Sommet adopt IA: l'Europe face à la domination américaine et chinoise",
-          "link": "https://www.france24.com/fr/vid%C3%A9o/20261204-sommet-adopt-ia-l-europe-face-%C3%A0-la-domination-am%C3%A9ricaine-et-chinoise",
-          "source": "France 24",
-          "zone": "9. Europe occidentale",
-          "theme": "D",
-          "relevance": "A",
-          "rating": "C2"
+          "title": "Trump adviser-turned-critic John Bolton gets six months in prison in classified documents case",
+          "link": "https://www.dawn.com/news/2049029/trump-adviser-turned-critic-john-bolton-gets-six-months-in-prison-in-classified-documents-case",
+          "source": "Dawn (Pakistan)",
+          "zone": "16. Amérique du Nord",
+          "theme": "P",
+          "relevance": "L",
+          "rating": "F1"
         },
         {
-          "title": "IA : \"Ne soyons pas éblouis par la course à la superintelligence\"",
-          "link": "https://www.france24.com/fr/%C3%A9missions/tech-24/20261204-adopt-ai-l-europe-se-r%C3%A9veille",
+          "title": "20 ans de France 24 : dans les coulisses des Observateurs",
+          "link": "https://www.france24.com/fr/%C3%A9missions/les-observateurs/20261204-20-ans-de-france-24-dans-les-coulisses-des-observateurs",
           "source": "France 24",
           "zone": "9. Europe occidentale",
-          "theme": "T",
+          "theme": "J",
           "relevance": "A",
           "rating": "A2"
         },
         {
-          "title": "ICC urged to issue arrest warrants for Trump and Rubio over Gaza and sanctions against international",
-          "link": "https://www.tehrantimes.com/news/532798/ICC-urged-to-issue-arrest-warrants-for-Trump-and-Rubio-over-Gaza",
-          "source": "Tehran Times",
-          "zone": "16. Amérique du Nord",
+          "title": "EN DIRECT, guerre en Ukraine : Paris et Londres appellent la Russie à s’engager sérieusement dans les négociations de paix, tandis que Moscou les menace de représailles",
+          "link": "https://www.lemonde.fr/international/live/2026/12/04/en-direct-guerre-en-ukraine-paris-et-londres-appellent-la-russie-a-s-engager-serieusement-dans-les-negociations-de-paix-tandis-que-moscou-les-menace-de-represailles_6816226_3210.html",
+          "source": "Le Monde International",
+          "zone": "10. Europe orient. & Balkans",
           "theme": "D",
           "relevance": "A",
-          "rating": "A1"
+          "rating": "B2"
+        },
+        {
+          "title": "À partir d’un faux grossier, Moscou accuse la France et le Royaume-Uni de vouloir prolonger la guerre en Ukraine",
+          "link": "https://legrandcontinent.eu/fr/2026/12/04/a-partir-dun-faux-grossier-moscou-accuse-la-france-et-le-royaume-uni-de-vouloir-prolonger-la-guerre-en-ukraine/",
+          "source": "Le Grand Continent",
+          "zone": "9. Europe occidentale",
+          "theme": "S",
+          "relevance": "L",
+          "rating": "A2"
         }
       ]
     }
@@ -1583,43 +1632,48 @@
   ],
   "mail": {
     "sent": false,
-    "reason": "EMAIL_TO missing"
+    "reason": "disabled"
   },
   "agentLog": [
     {
-      "at": "2026-12-04T15:48:12.948Z",
+      "at": "2026-12-04T20:49:41.926Z",
       "agent": "Agent Orchestrateur",
       "message": "Demarrage profile=broad"
     },
     {
-      "at": "2026-12-04T15:48:12.955Z",
+      "at": "2026-12-04T20:49:41.934Z",
       "agent": "Agent Sources",
       "message": "170/170 sources selectionnees"
     },
     {
-      "at": "2026-12-04T15:48:40.995Z",
+      "at": "2026-12-04T20:50:06.360Z",
       "agent": "Agent Collecte RSS",
-      "message": "103/170 flux OK, 1909 articles"
+      "message": "104/170 flux OK, 1922 articles"
     },
     {
-      "at": "2026-12-04T15:48:44.076Z",
+      "at": "2026-12-04T20:50:09.361Z",
       "agent": "Agent Preuves",
       "message": "800 articles dedoubles et enrichis"
     },
     {
-      "at": "2026-12-04T15:48:44.382Z",
+      "at": "2026-12-04T20:50:09.671Z",
       "agent": "Agent Methodo",
       "message": "Etiquetage zone/thematique + routage desks applique"
     },
     {
-      "at": "2026-12-04T15:48:44.388Z",
+      "at": "2026-12-04T20:50:09.677Z",
       "agent": "Agent Brief BF/AES",
-      "message": "8 developpements, 5 alertes"
+      "message": "8 developpements, 8 alertes"
     },
     {
-      "at": "2026-12-04T15:48:44.388Z",
+      "at": "2026-12-04T20:50:09.677Z",
       "agent": "Agent Email",
-      "message": "Email non envoye: EMAIL_TO missing"
+      "message": "Envoi email ignore (SEND_EMAIL=false)"
+    },
+    {
+      "at": "2026-12-04T20:50:09.677Z",
+      "agent": "Agent Email",
+      "message": "Email non envoye: disabled"
     }
   ]
 }
