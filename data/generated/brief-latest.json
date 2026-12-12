@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-11T23:29:37.933Z",
+  "generatedAt": "2026-12-12T00:22:28.824Z",
   "windowHours": 24,
   "sourceHealth": {
     "total": 170,
-    "ok": 105,
-    "failed": 65,
-    "articles": 1956,
+    "ok": 104,
+    "failed": 66,
+    "articles": 1936,
     "okSources": [
       {
         "id": "rss_lefaso",
@@ -131,11 +131,6 @@
         "id": "rss_guineenews",
         "name": "Guineenews",
         "count": 30
-      },
-      {
-        "id": "rss_mediaguinee",
-        "name": "Mediaguinee",
-        "count": 20
       },
       {
         "id": "rss_premiumng",
@@ -640,6 +635,11 @@
         "error": "HTTP 500"
       },
       {
+        "id": "rss_mediaguinee",
+        "name": "Mediaguinee",
+        "error": "fetch failed"
+      },
+      {
         "id": "rss_saharang",
         "name": "Sahara Reporters (Nigeria)",
         "error": "HTTP 403"
@@ -863,10 +863,10 @@
   },
   "stats": {
     "articles": 800,
-    "bfAes": 48,
-    "alerts": 17,
+    "bfAes": 51,
+    "alerts": 16,
     "criticalAlerts": 0,
-    "sourcesDistinct": 75
+    "sourcesDistinct": 74
   },
   "topDevelopments": [
     {
@@ -1094,9 +1094,9 @@
       "_evidence": {
         "label": "Corrobore",
         "color": "#22c55e",
-        "rating": "B2"
+        "rating": "B1"
       },
-      "_rating": "B2",
+      "_rating": "B1",
       "_score": 115,
       "_zone": 1,
       "_theme": "S",
@@ -1139,6 +1139,22 @@
     }
   ],
   "alerts": [
+    {
+      "title": "Trump, Putin and Zelenskyy agree to Ukraine ‘holiday ceasefire’",
+      "link": "https://www.ft.com/content/1f659276-6b8d-47a9-8eab-72d02a3b3b73?syn-25a6b1a6=1",
+      "source": "Financial Times World",
+      "date": "2026-12-11T23:30:33.000Z",
+      "rating": "B1",
+      "evidence": "Corrobore",
+      "level": "high",
+      "bf": false,
+      "majors": [
+        {
+          "type": "diplo_majeur",
+          "keyword": "ceasefire"
+        }
+      ]
+    },
     {
       "title": "Russian presidential envoy hails proposed holiday ceasefire, prisoner swap",
       "link": "https://tass.com/politics/2233967",
@@ -1224,22 +1240,6 @@
       "link": "https://www.washingtonpost.com/world/2026/12/11/russia-agrees-holiday-ceasefire-ukraine-after-trump-putin-call/",
       "source": "Washington Post World",
       "date": "2026-12-11T20:43:54.000Z",
-      "rating": "B1",
-      "evidence": "Corrobore",
-      "level": "high",
-      "bf": false,
-      "majors": [
-        {
-          "type": "diplo_majeur",
-          "keyword": "ceasefire"
-        }
-      ]
-    },
-    {
-      "title": "Trump, Putin and Zelenskyy agree to Ukraine ‘holiday ceasefire’",
-      "link": "https://www.ft.com/content/1f659276-6b8d-47a9-8eab-72d02a3b3b73?syn-25a6b1a6=1",
-      "source": "Financial Times World",
-      "date": "2026-12-11T20:24:53.000Z",
       "rating": "B1",
       "evidence": "Corrobore",
       "level": "high",
@@ -1348,22 +1348,6 @@
       ]
     },
     {
-      "title": "Putin, Zelensky agree to Trump-proposed holiday ceasefire in Ukraine after calls with US officials",
-      "link": "https://www.jpost.com/international/article-917886",
-      "source": "Jerusalem Post",
-      "date": "2026-12-11T17:48:52.000Z",
-      "rating": "F1",
-      "evidence": "Corrobore",
-      "level": "high",
-      "bf": false,
-      "majors": [
-        {
-          "type": "diplo_majeur",
-          "keyword": "ceasefire"
-        }
-      ]
-    },
-    {
       "title": "Trump, Putin agree on ceasefire in Ukraine from December 31 to January 2",
       "link": "https://tass.com/politics/2233881",
       "source": "TASS (Russie, EN)",
@@ -1415,23 +1399,23 @@
   "narrativesByBloc": [
     [
       "afrique",
-      243
+      231
     ],
     [
       "occident_fr",
-      125
+      126
     ],
     [
       "occident_us",
-      116
+      118
     ],
     [
       "autre",
-      80
+      83
     ],
     [
       "golfe_mo",
-      74
+      76
     ],
     [
       "russie",
@@ -1447,11 +1431,11 @@
     ],
     [
       "bf_local",
-      19
+      21
     ],
     [
       "chine",
-      17
+      19
     ]
   ],
   "desks": [
@@ -1459,7 +1443,7 @@
       "id": "A1",
       "name": "A1 — Cœur AES",
       "transverse": false,
-      "count": 122,
+      "count": 111,
       "top": [
         {
           "title": "11-Décembre 2026 :146 personnes reçoivent la reconnaissance de la nation dans le Nando",
@@ -1512,7 +1496,7 @@
       "id": "A2",
       "name": "A2 — Façade & corridors",
       "transverse": false,
-      "count": 61,
+      "count": 65,
       "top": [
         {
           "title": "Pétrole : une délégation d’investisseurs de la diaspora vise des blocs pétroliers et le gazoduc transsaharien…",
@@ -1533,17 +1517,17 @@
           "rating": "F2"
         },
         {
-          "title": "Abuja airport: Airline alleges passenger blocked staff, attempted to pull equipment",
-          "link": "https://www.vanguardngr.com/2026/12/abuja-airport-airline-alleges-passenger-blocked-staff-attempted-to-pull-equipment/",
+          "title": "Oshiomhole’s Mouth! By Emmanuel Aziken",
+          "link": "https://www.vanguardngr.com/2026/12/oshiomholes-mouth-by-emmanuel-aziken/",
           "source": "Vanguard (Nigeria)",
           "zone": "2. AO anglo. & côtière",
-          "theme": "J",
+          "theme": "P",
           "relevance": "A",
           "rating": "F2"
         },
         {
-          "title": "Four customs officers feared dead as gunmen attack Yobe community",
-          "link": "https://www.vanguardngr.com/2026/12/four-customs-officers-feared-dead-as-gunmen-attack-yobe-community/",
+          "title": "Plateau: I saw terrorists shoot pregnant woman in the stomach, burn women, children alive — Survivor",
+          "link": "https://www.vanguardngr.com/2026/12/plateau-i-saw-terrorists-shoot-pregnant-woman-in-the-stomach-burn-women-children-alive-survivor/",
           "source": "Vanguard (Nigeria)",
           "zone": "2. AO anglo. & côtière",
           "theme": "S",
@@ -1551,13 +1535,13 @@
           "rating": "F2"
         },
         {
-          "title": "Police arraign Lagos hairstylist, woman for assault of 22-year-old",
-          "link": "https://www.premiumtimesng.com/news/top-news/931868-police-arraign-lagos-hairstylist-woman-for-assault-of-22-year-old.html",
-          "source": "Premium Times (Nigeria)",
+          "title": "Miami Ad Truck: APC accuses Atiku of ‘attacking Nigeria’; ‘Tinubu is not Nigeria,’ ADC fires back",
+          "link": "https://www.vanguardngr.com/2026/12/miami-ad-truck-apc-accuses-atiku-of-attacking-nigeria-adc-fires-back-says-tinubu-is-not-nigeria/",
+          "source": "Vanguard (Nigeria)",
           "zone": "2. AO anglo. & côtière",
-          "theme": null,
-          "relevance": ".",
-          "rating": "F1"
+          "theme": "P",
+          "relevance": "A",
+          "rating": "F2"
         }
       ]
     },
@@ -1671,7 +1655,7 @@
       "id": "A5",
       "name": "A5 — Moyen-Orient & influences",
       "transverse": false,
-      "count": 96,
+      "count": 98,
       "top": [
         {
           "title": "Gouvernement Eisenkot : trois figures d'origine marocaine au sommet du pouvoir",
@@ -1724,7 +1708,7 @@
       "id": "A6",
       "name": "A6 — Desk transverse (puissances & institutions)",
       "transverse": true,
-      "count": 176,
+      "count": 178,
       "top": [
         {
           "title": "\"Une chance pour arrêter la guerre\" : Zelensky soutient le projet de cessez-le-feu pour les fêtes",
@@ -1782,48 +1766,43 @@
   ],
   "mail": {
     "sent": false,
-    "reason": "disabled"
+    "reason": "EMAIL_TO missing"
   },
   "agentLog": [
     {
-      "at": "2026-12-11T23:29:06.744Z",
+      "at": "2026-12-12T00:21:58.927Z",
       "agent": "Agent Orchestrateur",
       "message": "Demarrage profile=broad"
     },
     {
-      "at": "2026-12-11T23:29:06.751Z",
+      "at": "2026-12-12T00:21:58.934Z",
       "agent": "Agent Sources",
       "message": "170/170 sources selectionnees"
     },
     {
-      "at": "2026-12-11T23:29:34.529Z",
+      "at": "2026-12-12T00:22:25.459Z",
       "agent": "Agent Collecte RSS",
-      "message": "105/170 flux OK, 1956 articles"
+      "message": "104/170 flux OK, 1936 articles"
     },
     {
-      "at": "2026-12-11T23:29:37.579Z",
+      "at": "2026-12-12T00:22:28.500Z",
       "agent": "Agent Preuves",
       "message": "800 articles dedoubles et enrichis"
     },
     {
-      "at": "2026-12-11T23:29:37.930Z",
+      "at": "2026-12-12T00:22:28.821Z",
       "agent": "Agent Methodo",
       "message": "Etiquetage zone/thematique + routage desks applique"
     },
     {
-      "at": "2026-12-11T23:29:37.935Z",
+      "at": "2026-12-12T00:22:28.826Z",
       "agent": "Agent Brief BF/AES",
-      "message": "8 developpements, 17 alertes"
+      "message": "8 developpements, 16 alertes"
     },
     {
-      "at": "2026-12-11T23:29:37.935Z",
+      "at": "2026-12-12T00:22:28.827Z",
       "agent": "Agent Email",
-      "message": "Envoi email ignore (SEND_EMAIL=false)"
-    },
-    {
-      "at": "2026-12-11T23:29:37.935Z",
-      "agent": "Agent Email",
-      "message": "Email non envoye: disabled"
+      "message": "Email non envoye: EMAIL_TO missing"
     }
   ]
 }
