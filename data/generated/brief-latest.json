@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-19T21:17:49.484Z",
+  "generatedAt": "2026-12-19T23:55:27.852Z",
   "windowHours": 24,
   "sourceHealth": {
     "total": 170,
     "ok": 104,
     "failed": 66,
-    "articles": 1925,
+    "articles": 1924,
     "okSources": [
       {
         "id": "rss_lefaso",
@@ -20,6 +20,11 @@
       {
         "id": "rss_sidwaya",
         "name": "Sidwaya",
+        "count": 10
+      },
+      {
+        "id": "rss_wakatsera",
+        "name": "Wakat Séra",
         "count": 10
       },
       {
@@ -116,11 +121,6 @@
         "id": "rss_beninwebtv",
         "name": "Bénin Web TV",
         "count": 30
-      },
-      {
-        "id": "rss_atop",
-        "name": "ATOP (Togo)",
-        "count": 12
       },
       {
         "id": "rss_guineenews",
@@ -350,7 +350,7 @@
       {
         "id": "rss_wapo",
         "name": "Washington Post World",
-        "count": 10
+        "count": 9
       },
       {
         "id": "rss_fp",
@@ -450,7 +450,7 @@
       {
         "id": "rss_jpost",
         "name": "Jerusalem Post",
-        "count": 24
+        "count": 26
       },
       {
         "id": "rss_dailysabah",
@@ -533,11 +533,6 @@
         "id": "rss_aib",
         "name": "AIB — Agence Information BF",
         "error": "fetch failed"
-      },
-      {
-        "id": "rss_wakatsera",
-        "name": "Wakat Séra",
-        "error": "This operation was aborted"
       },
       {
         "id": "rss_omega",
@@ -640,6 +635,11 @@
         "error": "HTTP 500"
       },
       {
+        "id": "rss_atop",
+        "name": "ATOP (Togo)",
+        "error": "HTTP 500"
+      },
+      {
         "id": "rss_saharang",
         "name": "Sahara Reporters (Nigeria)",
         "error": "HTTP 403"
@@ -652,7 +652,7 @@
       {
         "id": "rss_7sur7",
         "name": "7sur7.cd (RDC)",
-        "error": "This operation was aborted"
+        "error": "HTTP 404"
       },
       {
         "id": "rss_adiac",
@@ -863,10 +863,10 @@
   },
   "stats": {
     "articles": 800,
-    "bfAes": 51,
-    "alerts": 11,
-    "criticalAlerts": 5,
-    "sourcesDistinct": 65
+    "bfAes": 53,
+    "alerts": 9,
+    "criticalAlerts": 3,
+    "sourcesDistinct": 64
   },
   "topDevelopments": [
     {
@@ -1280,60 +1280,28 @@
           "keyword": "catastrophe"
         }
       ]
-    },
-    {
-      "title": "Fiji extends state of disaster as El Niño fuels severe drought",
-      "link": "https://www.bbc.co.uk/news/articles/cknv4v5pg1leo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "date": "2026-12-19T04:47:47.000Z",
-      "rating": "B2",
-      "evidence": "Corrobore",
-      "level": "critical",
-      "bf": false,
-      "majors": [
-        {
-          "type": "crise",
-          "keyword": "disaster"
-        }
-      ]
-    },
-    {
-      "title": "‘World cannot silently accept’ U.S. blockade against Cuba: Cuban envoy",
-      "link": "https://www.thehindu.com/news/international/world-cannot-silently-accept-us-blockade-against-cuba-cuban-envoy/article71832665.ece",
-      "source": "The Hindu (Inde)",
-      "date": "2026-12-19T04:43:30.000Z",
-      "rating": "F2",
-      "evidence": "Corrobore",
-      "level": "critical",
-      "bf": false,
-      "majors": [
-        {
-          "type": "rupture",
-          "keyword": "blockade"
-        }
-      ]
     }
   ],
   "narrativesByBloc": [
     [
       "afrique",
-      234
+      228
     ],
     [
       "occident_fr",
-      128
+      115
     ],
     [
       "autre",
-      99
-    ],
-    [
-      "occident_us",
-      80
+      100
     ],
     [
       "golfe_mo",
-      80
+      87
+    ],
+    [
+      "occident_us",
+      84
     ],
     [
       "russie",
@@ -1344,16 +1312,16 @@
       46
     ],
     [
+      "sahel",
+      32
+    ],
+    [
       "chine",
       30
     ],
     [
       "bf_local",
-      28
-    ],
-    [
-      "sahel",
-      27
+      30
     ]
   ],
   "desks": [
@@ -1361,7 +1329,7 @@
       "id": "A1",
       "name": "A1 — Cœur AES",
       "transverse": false,
-      "count": 114,
+      "count": 118,
       "top": [
         {
           "title": "Semaine sur l'esclavage et la traite des Noirs : Un devoir de vérité envers l'histoire africaine",
@@ -1414,7 +1382,7 @@
       "id": "A2",
       "name": "A2 — Façade & corridors",
       "transverse": false,
-      "count": 68,
+      "count": 70,
       "top": [
         {
           "title": "‎Monnaie unique de la CEDEAO : L'ECO pourrait devenir une unité de compte régionale dès 2027",
@@ -1520,8 +1488,26 @@
       "id": "A4",
       "name": "A4 — Maghreb & Méditerranée",
       "transverse": false,
-      "count": 24,
+      "count": 25,
       "top": [
+        {
+          "title": "Ligue des champions CAF : le Horoya AC coule face au Maghreb AS Fès",
+          "link": "https://mediaguinee.com/2026/12/ligue-des-champions-caf-le-horoya-ac-coule-face-au-maghreb-as-fes/",
+          "source": "Mediaguinee",
+          "zone": "7. Maghreb & Afr. Nord",
+          "theme": "H",
+          "relevance": "A",
+          "rating": "F2"
+        },
+        {
+          "title": "Maintien de la paix : le Maroc forme des cadres militaires et sécuritaires de 13 pays à Rabat",
+          "link": "https://fr.hespress.com/501133-maintien-de-la-paix-le-maroc-forme-des-cadres-militaires-et-securitaires-de-13-pays-a-rabat.html",
+          "source": "Hespress (Maroc, FR)",
+          "zone": "7. Maghreb & Afr. Nord",
+          "theme": "S",
+          "relevance": "A",
+          "rating": "F2"
+        },
         {
           "title": "Entre garde partagée et cohésion familiale, une alliance associative interpelle les artisans de la Moudawana",
           "link": "https://fr.hespress.com/500950-entre-garde-partagee-et-cohesion-familiale-une-alliance-associative-interpelle-les-artisans-de-la-moudawana.html",
@@ -1548,24 +1534,6 @@
           "theme": "S",
           "relevance": "A",
           "rating": "F2"
-        },
-        {
-          "title": "Farid Chaal : le geste héroïque du gardien du CRB qui sauve la vie à un joueur congolais",
-          "link": "https://www.tsa-algerie.com/farid-chaal-le-geste-heroique-du-gardien-du-crb-qui-sauve-la-vie-a-un-joueur-congolais/",
-          "source": "TSA — Tout sur l'Algérie",
-          "zone": "7. Maghreb & Afr. Nord",
-          "theme": "H",
-          "relevance": "A",
-          "rating": "F1"
-        },
-        {
-          "title": "Maroc-Espagne : un gouvernement Feijóo pourrait durcir le ton sans changer de cap",
-          "link": "https://fr.hespress.com/501034-maroc-espagne-un-gouvernement-feijoo-pourrait-durcir-le-ton-sans-changer-de-cap.html",
-          "source": "Hespress (Maroc, FR)",
-          "zone": "7. Maghreb & Afr. Nord",
-          "theme": "P",
-          "relevance": "A",
-          "rating": "F2"
         }
       ]
     },
@@ -1573,7 +1541,7 @@
       "id": "A5",
       "name": "A5 — Moyen-Orient & influences",
       "transverse": false,
-      "count": 106,
+      "count": 109,
       "top": [
         {
           "title": "Gaza : le Hamas accuse Gadi Eisenkot de ne pas tenir ses engagements sur le cessez-le-feu",
@@ -1626,7 +1594,7 @@
       "id": "A6",
       "name": "A6 — Desk transverse (puissances & institutions)",
       "transverse": true,
-      "count": 165,
+      "count": 162,
       "top": [
         {
           "title": "Accès aux soins de santé : Le Premier ministre inaugure le Centre hospitalier régional de Manga",
@@ -1647,15 +1615,6 @@
           "rating": "C2"
         },
         {
-          "title": "Le vrai visage de la présence russe en Afrique",
-          "link": "https://kapitalis.com/tunisie/2026/12/19/le-vrai-visage-de-la-presence-russe-en-afrique/",
-          "source": "Kapitalis (Tunisie)",
-          "zone": "10. Europe orient. & Balkans",
-          "theme": "S",
-          "relevance": "A",
-          "rating": "F2"
-        },
-        {
           "title": "EN DIRECT, guerre en Ukraine : après l’attaque de navires marchands en mer Noire, l’UE prépare un « protocole d’urgence »",
           "link": "https://www.lemonde.fr/international/live/2026/12/19/en-direct-guerre-en-ukraine-apres-l-attaque-de-navires-marchands-en-mer-noire-l-ue-prepare-un-protocole-d-urgence_6821338_3210.html",
           "source": "Le Monde International",
@@ -1672,6 +1631,15 @@
           "theme": "P",
           "relevance": "L",
           "rating": "A2"
+        },
+        {
+          "title": "Melania Trump demands apology from lawmaker over Epstein comments",
+          "link": "https://www.vanguardngr.com/2026/12/melania-trump-demands-apology-from-lawmaker-over-epstein-comments/",
+          "source": "Vanguard (Nigeria)",
+          "zone": "16. Amérique du Nord",
+          "theme": "P",
+          "relevance": "L",
+          "rating": "F1"
         }
       ]
     }
@@ -1689,42 +1657,42 @@
   },
   "agentLog": [
     {
-      "at": "2026-12-19T21:17:11.929Z",
+      "at": "2026-12-19T23:54:59.486Z",
       "agent": "Agent Orchestrateur",
       "message": "Demarrage profile=broad"
     },
     {
-      "at": "2026-12-19T21:17:11.934Z",
+      "at": "2026-12-19T23:54:59.493Z",
       "agent": "Agent Sources",
       "message": "170/170 sources selectionnees"
     },
     {
-      "at": "2026-12-19T21:17:47.242Z",
+      "at": "2026-12-19T23:55:24.348Z",
       "agent": "Agent Collecte RSS",
-      "message": "104/170 flux OK, 1925 articles"
+      "message": "104/170 flux OK, 1924 articles"
     },
     {
-      "at": "2026-12-19T21:17:49.216Z",
+      "at": "2026-12-19T23:55:27.483Z",
       "agent": "Agent Preuves",
       "message": "800 articles dedoubles et enrichis"
     },
     {
-      "at": "2026-12-19T21:17:49.482Z",
+      "at": "2026-12-19T23:55:27.849Z",
       "agent": "Agent Methodo",
       "message": "Etiquetage zone/thematique + routage desks applique"
     },
     {
-      "at": "2026-12-19T21:17:49.486Z",
+      "at": "2026-12-19T23:55:27.854Z",
       "agent": "Agent Brief BF/AES",
-      "message": "8 developpements, 11 alertes"
+      "message": "8 developpements, 9 alertes"
     },
     {
-      "at": "2026-12-19T21:17:49.486Z",
+      "at": "2026-12-19T23:55:27.855Z",
       "agent": "Agent Email",
       "message": "Envoi email ignore (SEND_EMAIL=false)"
     },
     {
-      "at": "2026-12-19T21:17:49.486Z",
+      "at": "2026-12-19T23:55:27.855Z",
       "agent": "Agent Email",
       "message": "Email non envoye: disabled"
     }
