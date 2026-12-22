@@ -3,6 +3,7 @@
    Exécuté par GitHub Actions toutes les trois heures environ. Il lit les flux,
    applique les règles de noyau.js (les mêmes que celles du site) et écrit :
      data/generated/veille.json          les dépêches des 7 derniers jours
+     data/generated/accueil.json         l'extrait léger qui ouvre le site sans attendre la liste entière
      data/generated/stats-history.json   les statistiques, jour par jour
      data/generated/memoire-agent.json   les articles déjà comptés (pour ne jamais compter deux fois)
    Il n'écrit AUCUNE analyse : il relève, date, classe et compte.
@@ -157,10 +158,12 @@ async function envoyer(html) {
 /* ---------- Écriture : un article ou un jour par ligne, pour que l'historique du dépôt reste léger ---------- */
 const lignes = l => '[\n' + l.map(x => JSON.stringify(x)).join(',\n') + '\n]';
 const parCle = o => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}';
-export function mettreEnForme(r) {
+export function mettreEnForme(r, GW) {
   const parJour = {}; Object.entries(r.vus).forEach(([k, j]) => { (parJour[j] = parJour[j] || []).push(k); });
+  const liste = v => `{"genere":${JSON.stringify(v.genere)},"sources":${JSON.stringify(v.sources)},"items":${lignes(v.items)}}\n`;
   return {
-    'veille.json': `{"genere":${JSON.stringify(r.veille.genere)},"sources":${JSON.stringify(r.veille.sources)},"items":${lignes(r.veille.items)}}\n`,
+    'veille.json': liste(r.veille),
+    'accueil.json': liste(GW.accueil(r.veille)),
     'stats-history.json': `{"genere":${JSON.stringify(r.stats.genere)},"ruptures":${JSON.stringify(r.stats.ruptures)},"jours":${parCle(r.stats.jours)},"sources":${parCle(r.stats.sources)}}\n`,
     'memoire-agent.json': parCle(Object.fromEntries(Object.entries(parJour).sort().map(([j, l]) => [j, l.join('')]))) + '\n'
   };
@@ -181,7 +184,7 @@ async function principal() {
   if (t.faits) GW.reordonner(r, sources, maintenant);
   console.log(`Articles nouveaux : ${r.bilan.nouveaux} (dont ${r.bilan.sansDate} sans date). Dépêches conservées : ${r.bilan.archives}. Titres traduits : ${t.faits} sur ${t.demandes}${t.souci ? ` (incident : ${t.souci})` : ''}.`);
   await fs.mkdir(SORTIE, { recursive: true });
-  for (const [nom, contenu] of Object.entries(mettreEnForme(r))) await fs.writeFile(path.join(SORTIE, nom), contenu, 'utf8');
+  for (const [nom, contenu] of Object.entries(mettreEnForme(r, GW))) await fs.writeFile(path.join(SORTIE, nom), contenu, 'utf8');
   // Le courriel vient après l'écriture : s'il échoue, la veille est tout de même publiée.
   try { console.log('Courriel : ' + await envoyer(courriel(r.veille, GW, sources))); } catch (e) { console.log('Courriel : échec — ' + e.message); }
 }

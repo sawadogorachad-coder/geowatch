@@ -588,6 +588,17 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     };
   }
 
+  /* Extrait qui ouvre le site sans attendre la liste entière : toutes les alertes de la semaine,
+     l'AES des deux derniers jours et les faits les plus repris. Mêmes dépêches, mêmes groupes : l'accueil ne change pas. */
+  function accueil(veille) {
+    const fin = Date.parse(veille.genere), G = {}, estAES = it => a(it.p, ...AES) || it.c.includes('c_aes'); veille.items.forEach(it => { const k = it.k || it.id; (G[k] = G[k] || []).push(it); });
+    const L = Object.values(G).map(l => ({ l, ms: Math.max(...l.map(it => Date.parse(it.d))), n: new Set(l.map(it => it.s)).size })), age = g => (fin - g.ms) / HEURE;
+    const forts = L.filter(g => g.l.some(it => it.l) || age(g) <= 50 && g.l.some(estAES)), pris = new Set(forts);
+    const repris = L.filter(g => !pris.has(g) && age(g) <= 40 && g.n >= 3).sort((x, y) => y.n - x.n || y.ms - x.ms).slice(0, 15), ids = new Set();
+    forts.concat(repris).forEach(g => g.l.forEach(it => ids.add(it.id)));
+    return { genere: veille.genere, sources: veille.sources, items: veille.items.filter(it => ids.has(it.id)).map(it => { if (!it.r || estAES(it)) return it; const c = Object.assign({}, it); delete c.r; return c; }) };
+  }
+
   /* ---------- LECTURE STATISTIQUE ---------- */
   const somme = (jours, liste, f) => liste.reduce((s, j) => s + (jours[j] ? f(jours[j]) || 0 : 0), 0);
   function periode(jours, fin, n) { const out = []; const base = Date.parse(fin + 'T00:00Z'); for (let i = n - 1; i >= 0; i--) out.push(jourDe(base - i * JOUR)); return out; }
@@ -595,7 +606,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   racine.GW = {
     JOUR, HEURE, norm, mots, compte, present, PAYS, LISTE_PAYS, ZONES, ZONE, THEMES, THEME, COLONNES, MATRICE, pertinence,
     DESKS, deskDeZone, BLOCS, CONFLITS, CONFLIT, AES, VOISINS, TYPES, TYPE, analyser, empreinte, grouper, proximite, niveau,
-    cle, jourDe, lireDate, propre, sansTitre, passage, reordonner, somme, periode,
+    cle, jourDe, lireDate, propre, sansTitre, passage, reordonner, accueil, somme, periode,
     NIVEAUX: { 3: 'Critique', 2: 'Élevée', 1: 'À suivre' }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -37,14 +37,27 @@
   Object.assign(A, { $, esc, lien, i, nb, jourCourt, jourLong, dateFr, heure, quand, maj, pluriel, titre, nomSource, nomPays, annoncer, niv, vide, telecharger, memo, typo });
 
   /* ---------- DONNÉES ---------- */
-  async function json(nom) { const r = await fetch('data/generated/' + nom, { cache: 'no-cache' }); if (!r.ok) throw new Error(nom + ' : ' + r.status); return r.json(); }
+  const avance = window.GW_AVANCE || {};
+  async function json(nom) { const p = avance[nom]; delete avance[nom]; const r = p && await p || await fetch('data/generated/' + nom, { cache: 'no-cache' }); if (!r.ok) throw new Error(nom + ' : ' + r.status); return r.json(); }
   async function charger() {
     const [v, s, d] = await Promise.allSettled([json('veille.json'), json('stats-history.json'), json('dossiers.json')]);
-    if (v.status === 'fulfilled') { A.veille = v.value; A.veille.items.forEach(x => { x.ms = Date.parse(x.d); }); A.groupes = grouper(A.veille.items); }
+    if (v.status === 'fulfilled') { poser(v.value); A.partiel = false; }
     if (s.status === 'fulfilled') A.stats = s.value;
     if (d.status === 'fulfilled') A.dossiers = d.value;
     A.controle = Date.now();
   }
+  function poser(v) { v.items.forEach(x => { x.ms = Date.parse(x.d); }); A.veille = v; A.groupes = grouper(v.items); }
+  /* À l'ouverture, un extrait léger suffit à l'accueil et aux alertes ; la liste entière, six fois plus lourde, arrive ensuite.
+     A.entiere se résout quand elle est là ; si elle ne vient pas, A.partiel reste vrai et les pages concernées le disent. */
+  A.entiere = Promise.resolve();
+  async function ouvrir() {
+    const [a, s, d] = await Promise.allSettled([json('accueil.json'), json('stats-history.json'), json('dossiers.json')]);
+    if (s.status === 'fulfilled') A.stats = s.value; if (d.status === 'fulfilled') A.dossiers = d.value; A.controle = Date.now();
+    if (a.status !== 'fulfilled') { try { poser(await json('veille.json')); } catch (e) { console.error(e); } return; }
+    poser(a.value); A.partiel = true;
+    A.entiere = json('veille.json').catch(() => new Promise(r => setTimeout(r, 4000)).then(() => json('veille.json'))).then(v => { if (A.partiel) { poser(v); A.partiel = false; } }).catch(e => { console.error(e); A.panne = true; });
+  }
+  const enAttente = () => A.panne ? 'La liste complète des dépêches n’a pas pu être chargée. Vérifie la connexion, puis recharge la page.' : 'Chargement de toutes les dépêches…';
   /* Une ligne par fait : la dépêche la plus sûre représente les autres. */
   const rangCote = c => 'EDCBA'.indexOf(c);
   function grouper(items) {
@@ -162,7 +175,7 @@
     const poids = g => (g.tete.c.includes('c_aes') ? 3 : 0) + Math.min(g.n, 5) + g.l * 2 - (mnt - g.ms) / HEURE / 8;
     const aes = rec(48).filter(g => !pris.has(g) && estAES(g.tete)).sort((a, b) => poids(b) - poids(a)).slice(0, 11); aes.forEach(g => pris.add(g));
     const monde = rec(36).filter(g => !pris.has(g) && g.n >= 3 && !estAES(g.tete)).sort((a, b) => b.n - a.n).slice(0, 9);
-    const s = A.synthese(), neufs = A.avant ? A.groupes.filter(g => g.ms > A.avant && estAES(g.tete)).length : 0;
+    const s = A.synthese(), neufs = () => { const n = A.avant ? A.groupes.filter(g => g.ms > A.avant && estAES(g.tete)).length : 0; return n ? `${pluriel(n, 'fait nouveau concerne', 'faits nouveaux concernent')} l’AES depuis ta dernière visite.` : ''; };
     const J = A.stats && A.stats.jours, theatres = J ? GW.CONFLITS.map(c => [c, GW.somme(J, semaine(), d => d.c[c.id])]).sort((a, b) => b[1] - a[1]) : [];
     const partie = (h, p, corps) => `<section class="partie"><header><h2>${h}</h2>${p ? `<p>${p}</p>` : ''}</header><div>${corps}</div></section>`;
     v.innerHTML = `<h1 class="hors-vue">Situation du ${jourLong(Date.now())}</h1><section class="scene" aria-label="Alertes et conflits suivis">
@@ -170,11 +183,12 @@
         <div><div class="fil-tete"><h2>Alertes sur 48 heures</h2>${alertes.length > 1 ? `<button type="button" id="b-pause"></button>` : ''}<a href="#/alertes">Toute la semaine</a></div><ol class="fil">${alertes.map((g, k) => `<li><button type="button" data-k="${k}"><i class="n n${g.l}"></i><span>${esc(nomLieu(g.tete))}</span><span>${esc(titre(g.tete))}</span></button></li>`).join('')}</ol></div></div>
       <a class="suite" href="#suite">Priorités, AES et monde</a>
       <div class="sc-d"><h2>Conflits, articles en 7 jours</h2><ul class="theatres">${theatres.map(([c, n]) => `<li><button type="button" data-c="${c.id}" aria-pressed="false"><span>${esc(c.court)}</span><b>${nb(n)}</b></button></li>`).join('')}</ul><div class="sujet" id="sujet"></div></div></section>
-      <div class="parties"><section class="partie"><header><h2>${maj(jourLong(Date.now()))}</h2>${neufs ? `<p>${pluriel(neufs, 'fait nouveau concerne', 'faits nouveaux concernent')} l’AES depuis ta dernière visite.</p>` : ''}</header><p class="enonce">${enonce()}</p></section>`
+      <div class="parties"><section class="partie"><header><h2>${maj(jourLong(Date.now()))}</h2><p id="neufs">${A.partiel ? '' : neufs()}</p></header><p class="enonce">${enonce()}</p></section>`
       + partie('Priorités de la semaine', A.dossiers ? `Synthèse rédigée le ${dateFr(A.dossiers.generatedAt)}.` : '', !s ? vide('La synthèse n’est pas disponible.') : s.brut ? `<p>${esc(s.brut)}</p>` : `<ol class="priorites">${s.pri.map(p => `<li>${couper(p)}</li>`).join('')}</ol><div class="annexes">${s.vigilance ? `<details><summary>Points de vigilance</summary><div class="texte petit">${A.enListe(s.vigilance)}</div></details>` : ''}${s.croise ? `<details><summary>Effet croisé pour l’AES</summary><p class="petit">${esc(maj(s.croise))}</p></details>` : ''}</div>`)
       + partie('Burkina Faso et AES', 'Relevé automatique des dernières 48 heures. <a href="#/depeches?sujet=aes">Toutes les dépêches</a>', `<div class="deux">${liste(aes, {}, 'Aucune dépêche relevée sur les dernières 48 heures.')}</div>`)
       + partie('Ce dont parlent le plus de sources, hors AES', 'Relevé automatique des dernières 36 heures.', `<div class="deux">${liste(monde, { court: 1 }, 'Aucun fait n’est repris par au moins trois sources.')}</div>`) + '</div>';
     v.querySelector('.suite').onclick = e => { e.preventDefault(); v.querySelector('.parties').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+    if (A.partiel) A.entiere.then(() => { const z = $('#neufs'); if (z && !A.partiel) z.textContent = neufs(); });
     scene(v, alertes);
   } };
   /* Le relevé de la veille, dit en une phrase plutôt qu'en tuiles. */
@@ -284,7 +298,7 @@
       + `<div class="grille g21"><div class="pile"><article class="bloc texte">${d ? `<h2>${esc(d.titre)}</h2><p class="petit">Dossier rédigé le ${dateFr(d.maj)}. Niveau de confiance : ${esc(d.confiance)}.</p>
         <h3>Situation</h3>${A.enListe(d.situation)}<h3>Causes</h3><p>${esc(d.causes)}</p><h3>Conséquences pour l’AES</h3><p>${esc(d.consequencesAES)}</p><h3>Scénarios</h3>${ul(d.scenarios)}<h3>À surveiller</h3>${ul(d.surveiller)}<h3>Acteurs</h3>${ul(d.acteurs)}<h3>Sources du dossier</h3>${ul(d.sources)}` : vide(A.dossiers ? 'Ce dossier n’a pas encore été rédigé.' : 'Le dossier n’a pas pu être chargé.')}</article></div>
       <div class="pile"><section class="bloc"><header><h2>Couverture</h2><span class="petit">14 derniers jours</span></header>${A.stats ? `${A.courbette(s, 260, 54) || vide('Aucun article relevé.')}<p class="petit">${pluriel(n7, 'article', 'articles')} sur sept jours, contre ${nb(n0)} la semaine précédente. Ce volume mesure l’attention des médias, pas l’intensité du conflit.</p>` : vide('Les statistiques n’ont pas pu être chargées.')}</section>
-      <section class="bloc"><header><h2>Dernières dépêches</h2><a href="#/depeches?sujet=${id}">Toutes</a></header>${liste(l.slice(0, 8), { court: 1 }, 'Aucune dépêche sur sept jours.')}</section>
+      <section class="bloc"><header><h2>Dernières dépêches</h2><a href="#/depeches?sujet=${id}">Toutes</a></header><div id="d-depeches" data-id="${id}">${A.partiel ? vide(enAttente()) : liste(l.slice(0, 8), { court: 1 }, 'Aucune dépêche sur sept jours.')}</div></section>
       <section class="bloc"><h2>Repères</h2>${F.cle ? `<p class="petit" style="margin:6px 0 10px">${esc(F.cle)}</p>` : ''}<ul class="frise">${(F.dates || []).slice().reverse().map(([j, t]) => `<li><time>${j.split('-').reverse().join('/')}</time><span>${esc(t)}</span></li>`).join('')}</ul></section>
       ${F.questions ? `<section class="bloc"><h2>Questions à garder en tête</h2><div class="texte petit">${ul(F.questions)}</div></section>` : ''}</div></div>`;
   }
@@ -316,10 +330,11 @@
     else s += vus.slice(0, cadre === 'monde' ? 16 : 40).map(p => nom(p, 0)).join('');
     el.innerHTML = `<svg viewBox="${X} ${Y} ${W} ${H}" class="fond" role="img" aria-label="Carte, ${C[0]}" style="--trait-carte:${.7 * u}px">${s}</svg><div class="pied-carte${cadre === 'monde' ? ' large' : ''}">${mode === 'pays' ? `<div class="echelle"><span>Moins de 5</span>${[1, 2, 3, 4, 5, 6].map(k => `<i style="background:var(--q${k})"></i>`).join('')}<span>400 articles et plus</span></div>` : ''}<p class="petit discret">Fond : Natural Earth. Tracés très simplifiés, sans valeur de position sur les frontières ni sur les territoires contestés.</p></div>`;
     const detail = id => {
-      const z = $('#c-detail'), p = l.find(x => x.id === id); el.querySelectorAll('.p').forEach(e => e.classList.toggle('choisi', e.dataset.id === id));
+      const z = $('#c-detail'), p = l.find(x => x.id === id); z.dataset.id = id || ''; el.querySelectorAll('.p').forEach(e => e.classList.toggle('choisi', e.dataset.id === id));
       if (!p) { z.innerHTML = `<h2>${cadre === 'monde' ? 'Les plus cités' : 'Les plus cités sur cette carte'}</h2><table style="margin-top:6px"><tbody>${vus.slice(0, 12).map(x => `<tr><td><button type="button" class="btn nu" data-d="${x.id}">${esc(x.nom)}</button></td><td class="n">${nb(x.n)}</td></tr>`).join('')}</tbody></table>`; z.querySelectorAll('[data-d]').forEach(b => b.onclick = () => detail(b.dataset.d)); return; }
+      if (A.partiel && !A.panne) A.entiere.then(() => { if (z.isConnected && z.dataset.id === id) detail(id); });
       const g = A.groupes.filter(x => mode === 'pays' ? x.tete.p.includes(id) : x.tete.c.includes(id)).sort((a, b) => b.l - a.l || b.n - a.n || b.ms - a.ms).slice(0, 5);
-      z.innerHTML = `<header><h2>${esc(p.nom)}</h2><a href="${mode === 'pays' ? '#/depeches?sujet=p' + id : '#/dossiers/' + id}">${mode === 'pays' ? 'Toutes les dépêches' : 'Ouvrir le dossier'}</a></header><p class="petit">${pluriel(p.n, 'article', 'articles')} en sept jours.</p>${liste(g, { court: 1 }, 'Aucune dépêche conservée.')}<button type="button" class="btn nu" id="c-retour">Revenir au classement</button>`; $('#c-retour').onclick = () => detail(null);
+      z.innerHTML = `<header><h2>${esc(p.nom)}</h2><a href="${mode === 'pays' ? '#/depeches?sujet=p' + id : '#/dossiers/' + id}">${mode === 'pays' ? 'Toutes les dépêches' : 'Ouvrir le dossier'}</a></header><p class="petit">${pluriel(p.n, 'article', 'articles')} en sept jours.</p>${A.partiel ? vide(enAttente()) : liste(g, { court: 1 }, 'Aucune dépêche conservée.')}<button type="button" class="btn nu" id="c-retour">Revenir au classement</button>`; $('#c-retour').onclick = () => detail(null);
     };
     el.onclick = e => { const p = e.target.closest('[data-id]'); if (p) detail(p.dataset.id); }; el.onkeydown = e => { const p = e.target.closest('[data-id]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); detail(p.dataset.id); } }; detail(null);
   } };
@@ -350,7 +365,7 @@
     // Une page en panne ne doit jamais emporter les autres.
     const rate = e => { console.error(e); if (courante !== P) return; v.innerHTML = A.entete(P.titre, '', '') + `<div class="avis grave">Cette page n’a pas pu s’afficher (${esc(e.message)}). Les autres restent utilisables.</div>`; };
     // Sans données, on affiche l'erreur seule : écrire « aucune alerte » serait faux.
-    try { const r = !A.veille && ['', 'alertes', 'depeches', 'livrables'].includes(p) ? void (v.innerHTML = A.entete(P.titre, '', '')) : P.rendre(v, arg, q); if (r && r.then) r.then(() => typo(v), rate); typo(v); const h = v.querySelector('.entete h1'); if (h) h.classList.toggle('long', h.textContent.length > 34); } catch (e) { rate(e); }
+    try { const r = !A.veille && ['', 'alertes', 'depeches', 'livrables'].includes(p) ? void (v.innerHTML = A.entete(P.titre, '', '')) : A.partiel && ['depeches', 'livrables'].includes(p) ? void (v.innerHTML = A.entete(P.titre, '', '') + `<div>${vide(enAttente())}</div>`) : P.rendre(v, arg, q); if (r && r.then) r.then(() => typo(v), rate); typo(v); const h = v.querySelector('.entete h1'); if (h) h.classList.toggle('long', h.textContent.length > 34); } catch (e) { rate(e); }
     if (!A.veille) v.insertAdjacentHTML(['', 'alertes', 'depeches', 'livrables'].includes(p) ? 'beforeend' : 'afterbegin', `<div class="avis grave" role="alert">${location.protocol === 'file:' ? 'Un double-clic sur le fichier ne suffit pas : le navigateur interdit alors la lecture des données. Ouvre GéoWatch par son adresse en ligne.' : 'La veille n’a pas pu être chargée. Vérifie la connexion, puis recharge la page.'}</div>`);
     if (!garder) { scrollTo(0, 0); v.focus({ preventScroll: true }); }
     if (p === 'dossiers' && GW.CONFLIT[arg]) A.viser(arg); else if (p && !garder && O.pret()) O.repos(-1.5, 12.3); poserGlobe();   // sans sujet précis, le globe revient sur le Burkina Faso
@@ -386,7 +401,8 @@
     let ecran = null;   // sur papier, toujours le fond clair
     addEventListener('beforeprint', () => { ecran = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'clair'; });
     addEventListener('afterprint', () => { if (ecran) document.documentElement.dataset.theme = ecran; ecran = null; });
-    const fond = chargerMonde(); await charger(); visite(); fraicheur(); pastille(); afficher(true);
+    const fond = chargerMonde(); await ouvrir(); visite(); fraicheur(); pastille(); afficher(true);
+    if (A.partiel) A.entiere.then(() => { fraicheur(); pastille(); const { p, arg } = lireAdresse(), z = $('#d-depeches'); if (['depeches', 'livrables'].includes(p)) afficher(true); else if (z && p === 'dossiers') { z.innerHTML = A.partiel ? vide(enAttente()) : liste(A.groupes.filter(g => g.tete.c.includes(arg)).slice(0, 8), { court: 1 }, 'Aucune dépêche sur sept jours.'); typo(z); } });
     /* Le globe s'ajoute dès que son fond est prêt ; sans lui, le site reste entier. */
     fond.then(m => { if (!m) return; const t = $('#globe'); O.installer(t, m); chargerGlobe(); O.surPointe = (b, x, y) => b ? bulle(b, x, y) : masquerBulle(); poserGlobe(true); O.poser({}, false); const { p, arg } = lireAdresse(), c = document.querySelector('.fil [aria-current]'); if (p === '' && c) { const j = $('.sc-g').classList.contains('lit'); c.click(); if (j && $('#b-pause')) $('#b-pause').click(); } else if (p === 'dossiers' && GW.CONFLIT[arg]) A.viser(arg); else O.repos(-1.5, 12.3); }).catch(e => console.error(e));
     let vise = '', tv; const suivre = e => { const z = e.target.closest && e.target.closest('[data-v]'); if (!z || !large() || z.dataset.v === vise) return; clearTimeout(tv); tv = setTimeout(() => { vise = z.dataset.v; A.viser(vise); }, 130); }; document.addEventListener('pointerover', suivre); document.addEventListener('focusin', suivre);
