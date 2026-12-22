@@ -1,607 +1,189 @@
+/* ==========================================================================
+   GéoWatch — AGENT DE COLLECTE
+   Exécuté par GitHub Actions toutes les trois heures environ. Il lit les flux,
+   applique les règles de noyau.js (les mêmes que celles du site) et écrit :
+     data/generated/veille.json          les dépêches des 7 derniers jours
+     data/generated/stats-history.json   les statistiques, jour par jour
+     data/generated/memoire-agent.json   les articles déjà comptés (pour ne jamais compter deux fois)
+   Il n'écrit AUCUNE analyse : il relève, date, classe et compte.
+   Les dossiers rédigés (dossiers.json) sont produits ailleurs ; il n'y touche pas.
+   ========================================================================== */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
 
-const ROOT = process.cwd();
-const OUT_DIR = path.join(ROOT, 'data', 'generated');
+const RACINE = process.cwd();
+const SORTIE = path.join(RACINE, 'data', 'generated');
+const EN_MEME_TEMPS = 12, DELAI = 25000, PAR_FLUX = 40;
+const TRADUIRE_MAX = Number(process.env.TRADUIRE_MAX || 500);
+const UA = 'Mozilla/5.0 (compatible; GeoWatch-Agent/4.0)';
 
-const args = new Map();
-for (let i = 2; i < process.argv.length; i++) {
-  const a = process.argv[i];
-  if (!a.startsWith('--')) continue;
-  const key = a.slice(2);
-  const next = process.argv[i + 1];
-  if (!next || next.startsWith('--')) args.set(key, true);
-  else { args.set(key, next); i++; }
+/* ---------- Règles partagées avec le site ---------- */
+async function charger() {
+  const bac = { window: {} }; vm.createContext(bac);
+  for (const f of ['noyau.js', 'sources.js']) vm.runInContext(await fs.readFile(path.join(RACINE, f), 'utf8'), bac, { filename: f });
+  return { GW: bac.window.GW, sources: bac.window.GW_SOURCES };
+}
+async function lire(nom, defaut) {
+  let texte; try { texte = await fs.readFile(path.join(SORTIE, nom), 'utf8'); } catch { return defaut; }
+  // Un fichier présent mais illisible arrête tout : mieux vaut un passage manqué qu'un historique effacé.
+  try { return JSON.parse(texte); } catch { throw new Error(nom + ' est illisible : passage annulé pour ne pas perdre l’historique.'); }
 }
 
-const CONFIG = {
-  profile: String(args.get('profile') || process.env.GEOWATCH_PROFILE || 'broad'),
-  hours: Number(args.get('hours') || process.env.GEOWATCH_HOURS || 24),
-  limitSources: Number(args.get('limit') || process.env.GEOWATCH_LIMIT || 0),
-  concurrency: Number(args.get('concurrency') || process.env.GEOWATCH_CONCURRENCY || 8),
-  sendEmail: args.has('send-email') || /^true$/i.test(process.env.SEND_EMAIL || ''),
-  write: !args.has('no-write'),
-  maxArticles: Number(process.env.GEOWATCH_MAX_ARTICLES || 800)
-};
-
-const log = [];
-function agentLog(agent, message, extra = {}) {
-  const row = { at: new Date().toISOString(), agent, message, ...extra };
-  log.push(row);
-  console.log(`[${agent}] ${message}`);
+/* ---------- Lecture des flux ---------- */
+const ENTITES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', laquo: '«', raquo: '»', hellip: '…', ndash: '–', mdash: '—', euro: '€', deg: '°',
+  eacute: 'é', egrave: 'è', ecirc: 'ê', euml: 'ë', agrave: 'à', acirc: 'â', auml: 'ä', aacute: 'á', ccedil: 'ç', ugrave: 'ù', ucirc: 'û', uuml: 'ü', uacute: 'ú', ocirc: 'ô', ouml: 'ö', oacute: 'ó', icirc: 'î', iuml: 'ï', iacute: 'í', ntilde: 'ñ', oelig: 'œ', aelig: 'æ', atilde: 'ã', otilde: 'õ', oslash: 'ø', szlig: 'ß' };
+const caractere = n => { try { return String.fromCodePoint(n); } catch { return ''; } };
+function decoder(s) {
+  return s.replace(/&#x([0-9a-f]+);/gi, (_, n) => caractere(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => caractere(+n))
+    .replace(/&([a-z]+);/gi, (tout, n) => { const c = ENTITES[n] ?? ENTITES[n.toLowerCase()]; return c === undefined ? tout : n[0] !== n[0].toLowerCase() ? c.toUpperCase() : c; });
 }
-
-function decodeHtml(s = '') {
-  const map = {
-    amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
-    rsquo: "'", lsquo: "'", ldquo: '"', rdquo: '"', eacute: 'e', egrave: 'e',
-    agrave: 'a', ecirc: 'e', euml: 'e', ccedil: 'c', ugrave: 'u', ocirc: 'o'
-  };
-  return String(s)
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&([a-z]+);/gi, (_, n) => map[n.toLowerCase()] ?? `&${n};`)
-    .replace(/\s+/g, ' ')
-    .trim();
+function texte(s) {
+  // Deux passages : beaucoup de flux encodent leur HTML une première fois, puis encodent encore le résultat.
+  let t = String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  for (let i = 0; i < 2; i++) t = decoder(t.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<\/?[a-z!][^>]*>/gi, ' '));
+  return t.replace(/<\/?[a-z!][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
 }
-
-function stripHtml(s = '') {
-  return decodeHtml(String(s).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' '));
-}
-
-function tagText(block, tagNames) {
-  for (const tag of tagNames) {
-    const ns = tag.includes(':') ? tag.replace(':', '\\:') : `(?:[\\w-]+:)?${tag}`;
-    const re = new RegExp(`<${ns}\\b[^>]*>([\\s\\S]*?)<\\/${ns}>`, 'i');
-    const m = block.match(re);
-    if (m) return decodeHtml(m[1]);
-  }
+function balise(bloc, noms) {
+  for (const n of noms) { const m = bloc.match(new RegExp('<' + n + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + n + '>', 'i')); if (m && m[1].trim()) return m[1]; }
   return '';
 }
-
-function atomLink(block) {
-  const href = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/i)?.[1];
-  if (href) return decodeHtml(href);
-  return tagText(block, ['link', 'guid', 'id']);
+function lienDe(bloc) {
+  const l = texte(balise(bloc, ['link'])); if (/^https?:/i.test(l)) return l;
+  const liens = [...bloc.matchAll(/<link\b([^>]*)>/gi)].map(m => m[1]);
+  const bon = liens.find(a => /rel=["']alternate/i.test(a)) || liens.find(a => !/rel=/i.test(a)) || liens[0] || '';
+  const h = bon.match(/href=["']([^"']+)/i); if (h) return decoder(h[1]);
+  const g = texte(balise(bloc, ['guid'])) || (bloc.match(/rdf:about=["']([^"']+)/i) || [])[1] || '';
+  return /^https?:/i.test(g) ? g : '';
 }
-
-function parseFeed(xml) {
-  const itemBlocks = [...String(xml).matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(m => m[0]);
-  const entryBlocks = [...String(xml).matchAll(/<entry\b[\s\S]*?<\/entry>/gi)].map(m => m[0]);
-  const blocks = itemBlocks.length ? itemBlocks : entryBlocks;
-  return blocks.slice(0, 30).map(block => {
-    const title = stripHtml(tagText(block, ['title']));
-    const link = atomLink(block);
-    const pubDate = tagText(block, ['pubDate', 'published', 'updated', 'date']) || new Date().toISOString();
-    const description = stripHtml(tagText(block, ['content:encoded', 'encoded', 'content', 'description', 'summary']));
-    return { title, link, pubDate, description };
-  }).filter(x => x.title && x.link);
+export function lireFlux(xml) {
+  let blocs = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(m => m[0]);
+  if (!blocs.length) blocs = [...xml.matchAll(/<entry\b[\s\S]*?<\/entry>/gi)].map(m => m[0]);
+  return blocs.slice(0, PAR_FLUX).map(b => ({
+    title: texte(balise(b, ['title'])), link: lienDe(b),
+    // Aucune date inventée : si le flux n'en donne pas, le noyau l'indique.
+    pubDate: texte(balise(b, ['pubDate', 'dc:date', 'published', 'updated', 'date'])),
+    description: texte(balise(b, ['description', 'summary', 'content:encoded', 'content']))
+  })).filter(x => x.title && x.link);
 }
-
-async function loadSiteData() {
-  const code = await fs.readFile(path.join(ROOT, 'sources.js'), 'utf8');
-  const sandbox = { window: { GW_DATA: {} }, console: { log(){}, warn(){}, error(){} } };
-  vm.createContext(sandbox);
-  vm.runInContext(code, sandbox, { filename: 'sources.js' });
-  const data = sandbox.window.GW_DATA || {};
-  return {
-    sources: data.RSS_SOURCES_FULL || [],
-    defaultActive: data.RSS_DEFAULT_ACTIVE || [],
-    categories: data.NEWS_CATEGORIES || {},
-    majorKeywords: data.MAJOR_EVENT_KEYWORDS || {}
-  };
+async function telecharger(source) {
+  const arret = AbortSignal.timeout(DELAI);
+  const res = await fetch(source.url, { signal: arret, redirect: 'follow', headers: { 'user-agent': UA, accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5' } });
+  if (!res.ok) { await res.body?.cancel(); const e = new Error('HTTP ' + res.status); e.definitif = res.status < 500 && res.status !== 429; throw e; }
+  const octets = new Uint8Array(await res.arrayBuffer());
+  const debut = new TextDecoder('latin1').decode(octets.slice(0, 200));
+  const jeu = ((res.headers.get('content-type') || '').match(/charset=["']?([\w-]+)/i) || debut.match(/encoding=["']([\w-]+)/i) || [])[1] || 'utf-8';
+  let t; try { t = new TextDecoder(jeu).decode(octets); } catch { t = new TextDecoder().decode(octets); }
+  return lireFlux(t);
 }
-
-// Charge methodo.js (le MEME module que le site) dans un bac a sable Node,
-// pour reutiliser sa taxonomie : 18 zones, 12 thematiques, matrice, routage desks.
-// Ainsi aucune duplication : site et agent partagent exactement la meme logique.
-async function loadMethodo() {
-  try {
-    const code = await fs.readFile(path.join(ROOT, 'methodo.js'), 'utf8');
-    const noop = () => {};
-    const sandbox = {
-      window: {},
-      console: { log: noop, warn: noop, error: noop },
-      localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
-      document: { getElementById: () => null, createElement: () => ({ click: noop }), body: { appendChild: noop, removeChild: noop } },
-      navigator: {},
-      URL: { createObjectURL: () => '', revokeObjectURL: noop },
-      Blob: function () {},
-      setTimeout: noop
-    };
-    vm.createContext(sandbox);
-    vm.runInContext(code, sandbox, { filename: 'methodo.js' });
-    const M = sandbox.window.GW_METHODO;
-    if (!M || typeof M.tagItem !== 'function') throw new Error('GW_METHODO introuvable');
-    return M;
-  } catch (error) {
-    agentLog('Agent Methodo', `methodo.js indisponible: ${error.message}`);
-    return null;
-  }
-}
-
-// Etiquette chaque article : zone (1-18), thematique (S..J), niveau de pertinence
-// (A/L/.) selon la matrice, et desk responsable (routage par zone).
-function tagItemsMethodo(items, methodo, cfg) {
-  if (!methodo) return;
-  for (const it of items) {
-    try {
-      const tag = methodo.tagItem(it);
-      it._zone = tag.pz || null;
-      it._theme = tag.pt || null;
-      it._zoneShort = tag.pz ? ((methodo.ZONES.find(z => z.id === tag.pz) || {}).short || null) : null;
-      it._relevance = (tag.pz && tag.pt) ? methodo.relevance(tag.pz, tag.pt) : '.';
-      const r = methodo.routeItem(it, cfg);
-      it._desk = (r && r.deskId) ? r.deskId : null;
-    } catch (e) {
-      it._zone = null; it._theme = null; it._zoneShort = null; it._relevance = '.'; it._desk = null;
-    }
-  }
-}
-
-// Regroupe les depeches recentes par desk (zone x thematique) pour le brief.
-function buildDeskDigest(items, cfg) {
-  if (!cfg || !cfg.desks) return [];
-  return cfg.desks.map(d => {
-    const arr = items.filter(it => it._desk === d.id).sort((a, b) => b._score - a._score);
-    return {
-      id: d.id, name: d.name, transverse: !!d.transverse, count: arr.length,
-      top: arr.slice(0, 5).map(it => ({
-        title: it.title, link: it.link, source: it._source,
-        zone: it._zoneShort || it._zone, theme: it._theme, relevance: it._relevance, rating: it._rating
-      }))
-    };
-  }).filter(d => d.count > 0);
-}
-
-function sourceProfile(all, defaultActive, profile) {
-  if (profile === 'all') return all;
-  if (profile === 'verified') return all.filter(s => s.verified === true);
-  if (profile === 'core') {
-    const ids = new Set(defaultActive);
-    return all.filter(s => ids.has(s.id));
-  }
-  const cats = new Set(['bf_local','sahel','ouest_afr','centre_afr','est_afr','maghreb','thinktank','geopol','africa','economic','diplomatic','humanitarian']);
-  const blocs = new Set(['bf_local','sahel','afrique','occident_fr','occident_us','russie','chine','golfe_mo','turquie']);
-  return all.filter(s => cats.has(s.cat) || blocs.has(s.bloc) || s.verified === true);
-}
-
-async function runPool(list, limit, worker) {
-  const out = new Array(list.length);
-  let idx = 0;
-  await Promise.all(Array.from({ length: Math.min(limit, list.length) }, async () => {
-    while (idx < list.length) {
-      const current = idx++;
-      out[current] = await worker(list[current], current);
+async function collecter(sources, GW) {
+  const bruts = [], sante = {}, file = sources.slice();
+  await Promise.all(Array.from({ length: EN_MEME_TEMPS }, async () => {
+    for (let s; (s = file.shift());) {
+      let erreur = '';
+      for (let essai = 0; essai < 2; essai++) {
+        try {
+          const l = await telecharger(s); l.forEach(x => { x.sourceId = s.id; bruts.push(x); });
+          const d = Math.max(0, ...l.map(x => GW.lireDate(x.pubDate) || 0));
+          sante[s.id] = { n: l.length, d: d ? new Date(Math.min(d, Date.now())).toISOString().slice(0, 10) : undefined }; erreur = ''; break;
+        } catch (e) { erreur = e.name === 'TimeoutError' ? 'délai dépassé' : e.message === 'fetch failed' ? 'site injoignable' : String(e.message).slice(0, 80); if (e.definitif) break; }
+      }
+      if (erreur) sante[s.id] = { n: 0, e: erreur };
     }
   }));
-  return out;
+  return { bruts, sante };
 }
 
-async function fetchFeed(source) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
-  try {
-    const res = await fetch(source.url, {
-      signal: controller.signal,
-      headers: {
-        'accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*',
-        'user-agent': 'GeoWatch-Agent/1.0 (+https://github.com/)'
-      }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await res.text();
-    const items = parseFeed(text).map(item => ({
-      ...item,
-      sourceName: source.name,
-      sourceId: source.id,
-      sourceCat: source.cat,
-      sourceBloc: source.bloc,
-      sourceRegion: source.region,
-      sourceLang: source.lang,
-      sourceVerified: !!source.verified
-    }));
-    return { ok: true, source, items };
-  } catch (error) {
-    return { ok: false, source, items: [], error: error.message };
-  } finally {
-    clearTimeout(timer);
+/* ---------- Traduction des titres étrangers ----------
+   Service gratuit et sans garantie : en cas d'échec, le titre original reste affiché. */
+// Un média anglophone publie parfois en français : ce titre-là n'est pas à traduire.
+const dejaFrancais = t => (t.replace(/c[ôo]te d['’]ivoire/ig, '').match(/\b(?:le|la|les|des|du|une|dans|sur|et|au|aux|est|en|de|pour|par)\b|\b[ldn]['’]/ig) || []).length > 1 && !/\b(?:the|of|and|to|in|for|with|is|are|over|from|by|as|at|after|into|says?)\b/i.test(t);
+async function traduire(items, langue) {
+  const rang = x => (x.l || 0) * 10 + (x.p.some(p => ['BF', 'ML', 'NE'].includes(p)) ? 8 : 0) + (x.c.length ? 3 : 0);
+  const aFaire = items.filter(x => !x.f && langue[x.s] && langue[x.s] !== 'fr' && !(langue[x.s] === 'en' && dejaFrancais(x.t))).sort((a, b) => rang(b) - rang(a) || (a.d < b.d ? 1 : -1)).slice(0, TRADUIRE_MAX);
+  // Un envoi par langue : si on la laisse deviner, le service juge tout l'envoi d'après ses premières lignes.
+  const lots = [], cours = {};
+  for (const x of aFaire) {
+    const g = langue[x.s]; let c = cours[g];
+    if (!c || c.taille + x.t.length > 2500 || c.length >= 30) { c = cours[g] = []; c.langue = g; c.taille = 0; lots.push(c); }
+    c.push(x); c.taille += x.t.length + 1;
   }
-}
-
-const SOURCE_RATING = {
-  crisisgroup:'A', iss:'A', iris:'A', ifri:'A', frs:'A', rand:'A', isw:'A', acled:'A', sipri:'A', csis:'A', cfr:'A', brookings:'A',
-  'le monde':'B', bbc:'B', reuters:'B', 'financial times':'B', 'ft.com':'B', nytimes:'B', wsj:'B', washingtonpost:'B', 'le grand continent':'B', grandcontinent:'B', diploweb:'B', 'foreign policy':'B', foreignpolicy:'B', economist:'B', jeuneafrique:'B', 'jeune afrique':'B',
-  rfi:'C', 'france 24':'C', france24:'C', africanews:'C', 'africa news':'C', euronews:'C', dw:'C', liberation:'C', figaro:'C', allafrica:'C', agenceecofin:'C', 'apa news':'C',
-  'rt.com':'D', 'rt ':'D', sputnik:'D', tass:'D', xinhua:'D', cgtn:'D', globaltimes:'D', aljazeera:'D', 'al jazeera':'D', presstv:'D', trt:'D', voanews:'D', 'voa ':'D',
-  lefaso:'C', burkina24:'C', sidwaya:'C', aib:'C', wakatsera:'C'
-};
-
-function reliabilityLetter(item) {
-  const txt = `${item.sourceName || item._source || ''} ${item.link || ''}`.toLowerCase();
-  for (const [k, v] of Object.entries(SOURCE_RATING)) if (txt.includes(k)) return v;
-  return item.sourceVerified ? 'C' : 'F';
-}
-
-function titleWords(title) {
-  return String(title || '').toLowerCase()
-    .normalize('NFD').replace(/\p{Diacritic}/gu, '')
-    .replace(/[^a-z0-9 ]/g, ' ')
-    .split(/\s+/).filter(w => w.length > 5).slice(0, 7);
-}
-
-function credibilityNum(item, allItems) {
-  const L = reliabilityLetter(item);
-  if (L === 'D' || L === 'E') return 4;
-  const words = titleWords(item.title);
-  if (words.length) {
-    const same = allItems.filter(other => {
-      if (other === item) return false;
-      const text = String(other.title || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
-      return words.filter(w => text.includes(w)).length >= 3;
-    }).length;
-    if (same >= 2) return 1;
-    if (same === 1) return 2;
+  let faits = 0, pannes = 0, souci = ''; const fin = Date.now() + 90000;
+  for (const l of lots) {
+    // Une panne passagère ne condamne pas la suite ; trois d'affilée, si.
+    if (Date.now() > fin || pannes > 2) break;
+    try {
+      const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + l.langue + '&tl=fr&dt=t', { method: 'POST', signal: AbortSignal.timeout(12000), headers: { 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'q=' + encodeURIComponent(l.map(x => x.t).join('\n')) });
+      if (!res.ok) { await res.body?.cancel(); throw new Error('HTTP ' + res.status); }
+      const lignes = (await res.json())[0].map(s => s[0]).join('').split('\n');
+      // Un titre mal découpé ne doit pas faire perdre les autres : on recommence par moitiés.
+      if (lignes.length !== l.length) { if (l.length > 1) { const m = Math.ceil(l.length / 2); lots.push(...[l.slice(0, m), l.slice(m)].map(z => Object.assign(z, { langue: l.langue }))); } continue; }
+      l.forEach((x, i) => { const f = lignes[i].trim(); if (f && f !== x.t) { x.f = f; faits++; } });
+      pannes = 0;
+    } catch (e) { if (++pannes === 1 && !l.repris) { l.repris = true; lots.push(l); } souci = e.message; }
   }
-  return ['A', 'B'].includes(L) ? 3 : 6;
+  return { demandes: aFaire.length, faits, souci };
 }
 
-function evidenceLabel(item, allItems) {
-  const L = reliabilityLetter(item);
-  const N = credibilityNum(item, allItems);
-  if (['D', 'E'].includes(L)) return { label: 'Narrative a corroborer', color: '#ef4444', rating: `${L}${N}` };
-  if (N <= 2) return { label: 'Corrobore', color: '#22c55e', rating: `${L}${N}` };
-  if (['A', 'B'].includes(L)) return { label: 'Source fiable unique', color: '#60a5fa', rating: `${L}${N}` };
-  return { label: 'Source unique', color: '#f59e0b', rating: `${L}${N}` };
+/* ---------- Courriel quotidien (facultatif) ---------- */
+const net = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export function courriel(veille, GW, sources) {
+  const nom = Object.fromEntries(sources.map(s => [s.id, s.nom])), depuis = Date.parse(veille.genere) - 86400000;
+  const vus = new Set(), jour = veille.items.filter(x => Date.parse(x.d) >= depuis && !vus.has(x.k || x.id) && vus.add(x.k || x.id));
+  const ligne = x => `<li style="margin:0 0 9px"><a href="${net(x.u)}" style="color:#1757ac;text-decoration:none">${net(x.f || x.t)}</a><br><span style="color:#667;font-size:12px">${net(nom[x.s] || x.s)}${x.n > 1 ? ` · ${x.n} sources en parlent` : ''}${x.l ? ` · alerte ${GW.NIVEAUX[x.l].toLowerCase()}` : ''}</span></li>`;
+  const bloc = (titre, l, vide) => `<h2 style="font-size:16px;color:#0e3d7e;margin:22px 0 10px">${titre}</h2>` + (l.length ? `<ul style="padding-left:18px;margin:0">${l.map(ligne).join('')}</ul>` : `<p style="color:#667;margin:0">${vide}</p>`);
+  const alertes = jour.filter(x => x.l >= 2).sort((a, b) => b.l - a.l || (a.d < b.d ? 1 : -1)).slice(0, 8), pris = new Set(alertes.map(x => x.id));
+  const poids = x => (x.l || 0) * 4 + (x.n || 1) + (x.c.includes('c_aes') ? 3 : 0);
+  const aes = jour.filter(x => !pris.has(x.id) && (x.c.includes('c_aes') || x.p.some(p => GW.AES.includes(p)))).sort((a, b) => poids(b) - poids(a)).slice(0, 12); aes.forEach(x => pris.add(x.id));
+  const monde = jour.filter(x => !pris.has(x.id) && x.c.length && (x.n || 1) > 2).sort((a, b) => b.n - a.n).slice(0, 8);
+  return `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:660px;color:#1b2a3d;line-height:1.45"><p style="font-size:12px;color:#667;margin:0">Relevé automatique du ${new Date(veille.genere).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Ouagadougou' })}</p>`
+    + bloc('Alertes critiques et élevées des dernières 24 heures', alertes, 'Aucune alerte de ce niveau.') + bloc('Burkina Faso et AES', aes, 'Aucune dépêche relevée.') + bloc('Ailleurs dans le monde', monde, 'Rien de repris par plusieurs sources.')
+    + '<p style="font-size:12px;color:#667;margin-top:24px">Ces titres sont relevés et classés automatiquement ; ils doivent être vérifiés avant tout usage.</p></div>';
+}
+async function envoyer(html) {
+  if (!/^true$/i.test(process.env.SEND_EMAIL || '')) return 'non demandé à ce passage';
+  const a = (process.env.EMAIL_TO || '').split(',').map(s => s.trim()).filter(Boolean); if (!a.length) return 'destinataire absent (secret EMAIL_TO)';
+  const de = process.env.EMAIL_FROM || 'GeoWatch <onboarding@resend.dev>', m = de.match(/^(.*?)<([^>]+)>$/), exp = m ? { name: m[1].trim(), email: m[2].trim() } : { email: de };
+  const objet = 'GéoWatch — veille du ' + new Date().toLocaleDateString('fr-FR');
+  const env = process.env, choix = env.RESEND_API_KEY ? ['Resend', 'https://api.resend.com/emails', { authorization: 'Bearer ' + env.RESEND_API_KEY }, { from: de, to: a, subject: objet, html }]
+    : env.BREVO_API_KEY ? ['Brevo', 'https://api.brevo.com/v3/smtp/email', { 'api-key': env.BREVO_API_KEY }, { sender: exp, to: a.map(email => ({ email })), subject: objet, htmlContent: html }]
+    : env.SENDGRID_API_KEY ? ['SendGrid', 'https://api.sendgrid.com/v3/mail/send', { authorization: 'Bearer ' + env.SENDGRID_API_KEY }, { personalizations: [{ to: a.map(email => ({ email })) }], from: exp, subject: objet, content: [{ type: 'text/html', value: html }] }] : null;
+  if (!choix) return 'aucune clé d’envoi configurée';
+  const res = await fetch(choix[1], { method: 'POST', headers: { ...choix[2], 'content-type': 'application/json' }, body: JSON.stringify(choix[3]) });
+  if (!res.ok) throw new Error(choix[0] + ' HTTP ' + res.status); await res.body?.cancel();
+  return 'envoyé par ' + choix[0];
 }
 
-function includesAny(text, list = []) {
-  const t = text.toLowerCase();
-  return list.some(k => t.includes(String(k).toLowerCase()));
-}
-
-function categorize(item, categories) {
-  const text = `${item.title} ${item.description}`.toLowerCase();
-  return Object.entries(categories).filter(([, kws]) => includesAny(text, kws)).map(([cat]) => cat);
-}
-
-// Titres d'analyse/essai/récap/SPORT : ce ne sont PAS des événements → jamais d'alerte
-const ANALYSIS_TITLE = /\b(synth[èe]se|g[ée]n[ée]ration|d[ée]cryptage|r[ée]trospective|chronique|[ée]dito(?:rial)?|tribune|entretien|podcast|revue de presse|le point sur|que retenir|aux origines|comprendre|pourquoi|dossier|portrait|interview|grand angle|d[ée]bat|opinion|points? de vue|analyse|carte blanche|billet|coupe du monde|coupe d.?afrique|fifa|caf|football|mondial 2026|messi|supporters?|championnat|ligue des champions|jeux olympiques|olympique)\b/i;
-// Mots-clés trop ambigus seuls en français (sous-chaînes / idiomes) : « coup » matche
-// « Coupe du monde », « coup de chance », « coups de feu »... On les ignore et on s'appuie
-// sur les formulations précises déjà présentes (« coup d'état », « offensive majeure »...).
-const STOP_MAJOR = new Set(['coup','coups','offensive','front','breakthrough','recognition','strike','collapse','assault','seized','captured the capital','overthrow']);
-function kwInTitle(title, kw){
-  if (STOP_MAJOR.has(kw)) return false;
-  const escd = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  // Correspondance par limite de mot (gère les accents) : « coup » ne matche pas « coupe ».
-  return new RegExp('(^|[^a-zà-öø-ÿ])' + escd + '($|[^a-zà-öø-ÿ])', 'i').test(title);
-}
-function detectMajor(item, majorKeywords) {
-  // Garde-fou A : recherche uniquement dans le TITRE (les essais emploient ces mots
-  // de façon abstraite dans le corps de texte → faux positifs).
-  const title = String(item.title || '').toLowerCase();
-  // Garde-fou B : formats d'analyse / récap / sport → jamais une alerte.
-  if (ANALYSIS_TITLE.test(title)) return [];
-  // Garde-fou D : correspondance par mot entier + exclusion des mots trop ambigus.
-  return Object.entries(majorKeywords).flatMap(([type, kws]) => {
-    const found = kws.find(k => kwInTitle(title, String(k).toLowerCase()));
-    return found ? [{ type, keyword: found }] : [];
-  });
-}
-
-function bfAesFlags(item) {
-  const text = `${item.title} ${item.description}`.toLowerCase();
-  const bf = /\b(burkina|ouagadougou|bobo[- ]?dioulasso|traore|traoré|vdp|aib|lefaso)\b/.test(text);
-  const aes = bf || /\b(aes|sahel|mali|bamako|niger|niamey|jnim|eigs|liptako|gourma|cedeao|ecowas)\b/.test(text);
-  return { bf, aes };
-}
-
-function classifyBlock(item) {
-  return item.sourceBloc || 'autre';
-}
-
-function scoreArticle(item, allItems) {
-  const text = `${item.title} ${item.description}`.toLowerCase();
-  const evidence = evidenceLabel(item, allItems);
-  const L = evidence.rating[0];
-  const N = Number(evidence.rating.slice(1));
-  let score = 0;
-  if (item.bfRelevant) score += 35;
-  if (item.aesRelevant) score += 20;
-  if (/burkina|ouagadougou|traore|traoré/.test(text)) score += 20;
-  if (/sahel|mali|niger|cedeao|ecowas/.test(text)) score += 12;
-  if (item.majors.length) score += 25;
-  if (item.tags.includes('military')) score += 12;
-  if (item.tags.includes('diplomatic')) score += 8;
-  if (item.tags.includes('economic')) score += 8;
-  if (['A', 'B'].includes(L)) score += 8;
-  if (N <= 2) score += 12;
-  if (L === 'D' || L === 'E') score -= 25;
-  if (N >= 4) score -= 8;
-  return Math.max(0, score);
-}
-
-function dedupe(items) {
-  const seen = new Set();
-  return items.filter(it => {
-    const key = String(it.link || '').replace(/[?#].*$/, '').toLowerCase().trim() ||
-      `${String(it.title).toLowerCase().trim()}|${it.sourceName}`;
-    if (!key || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-// Date robuste : un flux RSS peut renvoyer une date illisible ("lundi 23 juin", format
-// exotique, champ vide...). On ne laisse JAMAIS `.toISOString()` lever
-// "RangeError: Invalid time value" — c'etait la cause des plantages intermittents qui
-// arretaient TOUTE la collecte des qu'un seul article avait une date pourrie.
-function safeDate(v) {
-  const t = (v !== undefined && v !== null && v !== '') ? new Date(v).getTime() : NaN;
-  return new Date(Number.isNaN(t) ? Date.now() : t);
-}
-function safeISO(v) { return safeDate(v).toISOString(); }
-
-function enrichItems(rawItems, siteData) {
-  const sorted = dedupe(rawItems).sort((a,b) => safeDate(b.pubDate) - safeDate(a.pubDate)).slice(0, CONFIG.maxArticles);
-  return sorted.map(it => {
-    const flags = bfAesFlags(it);
-    const tags = categorize(it, siteData.categories);
-    const majors = detectMajor(it, siteData.majorKeywords);
-    return {
-      title: it.title,
-      link: it.link,
-      pubDate: safeISO(it.pubDate),
-      description: it.description || '',
-      _source: it.sourceName,
-      _sourceId: it.sourceId,
-      _sourceCat: it.sourceCat,
-      _sourceBloc: it.sourceBloc,
-      _sourceVerified: it.sourceVerified,
-      _tags: tags,
-      _majors: majors,
-      _bf: flags.bf,
-      _aes: flags.aes,
-      _agentGenerated: true
-    };
-  }).map((it, _, arr) => {
-    const evidence = evidenceLabel({
-      ...it,
-      sourceName: it._source,
-      sourceVerified: it._sourceVerified
-    }, arr.map(x => ({ title: x.title, sourceName: x._source, link: x.link, sourceVerified: x._sourceVerified })));
-    const scoringItem = {
-      ...it,
-      sourceName: it._source,
-      sourceVerified: it._sourceVerified,
-      bfRelevant: it._bf,
-      aesRelevant: it._aes,
-      tags: it._tags,
-      majors: it._majors
-    };
-    return { ...it, _evidence: evidence, _rating: evidence.rating, _score: scoreArticle(scoringItem, arr) };
-  });
-}
-
-function sourceHealth(results) {
-  const ok = results.filter(r => r.ok);
-  const failed = results.filter(r => !r.ok);
+/* ---------- Écriture : un article ou un jour par ligne, pour que l'historique du dépôt reste léger ---------- */
+const lignes = l => '[\n' + l.map(x => JSON.stringify(x)).join(',\n') + '\n]';
+const parCle = o => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}';
+export function mettreEnForme(r) {
+  const parJour = {}; Object.entries(r.vus).forEach(([k, j]) => { (parJour[j] = parJour[j] || []).push(k); });
   return {
-    total: results.length,
-    ok: ok.length,
-    failed: failed.length,
-    articles: ok.reduce((s,r) => s + r.items.length, 0),
-    okSources: ok.map(r => ({ id: r.source.id, name: r.source.name, count: r.items.length })),
-    failedSources: failed.map(r => ({ id: r.source.id, name: r.source.name, error: r.error }))
+    'veille.json': `{"genere":${JSON.stringify(r.veille.genere)},"sources":${JSON.stringify(r.veille.sources)},"items":${lignes(r.veille.items)}}\n`,
+    'stats-history.json': `{"genere":${JSON.stringify(r.stats.genere)},"ruptures":${JSON.stringify(r.stats.ruptures)},"jours":${parCle(r.stats.jours)},"sources":${parCle(r.stats.sources)}}\n`,
+    'memoire-agent.json': parCle(Object.fromEntries(Object.entries(parJour).sort().map(([j, l]) => [j, l.join('')]))) + '\n'
   };
 }
+const deplier = m => { const o = {}; Object.entries(m || {}).forEach(([j, s]) => { for (let i = 0; i < s.length; i += 7) o[s.slice(i, i + 7)] = j; }); return o; };
 
-function buildBrief(items, health, deskCfg) {
-  const now = Date.now();
-  const recent24 = items.filter(it => now - safeDate(it.pubDate).getTime() <= CONFIG.hours * 3600000);
-  const top = recent24
-    .filter(it => (it._bf || it._aes || it._majors.length) && it._score >= 18 && !(/^D|^E/.test(it._rating) && !/1|2$/.test(it._rating)))
-    .sort((a,b) => b._score - a._score)
-    .slice(0, 8);
-  const alerts = recent24
-    .filter(it => it._majors.length)
-    .map(it => ({
-      title: it.title,
-      link: it.link,
-      source: it._source,
-      date: it.pubDate,
-      rating: it._rating,
-      evidence: it._evidence.label,
-      // Garde-fou C : « critique » exige un événement de rupture/crise ET une corroboration
-      // (crédibilité 1 ou 2 = recoupé par d'autres sources). Un essai mono-source ne peut
-      // pas être « critique ». Source douteuse (D/E non corroborée) → simple « info ».
-      level: (/^D|^E/.test(it._rating) && !/[12]$/.test(it._rating)) ? 'info'
-           : (it._majors.some(m => ['rupture','crise'].includes(m.type)) && /[12]$/.test(it._rating)) ? 'critical'
-           : 'high',
-      bf: it._bf,
-      majors: it._majors
-    }));
-  const bf = recent24.filter(it => it._bf || it._aes);
-  const blocks = Object.entries(recent24.reduce((a,it) => {
-    const key = it._sourceBloc || 'autre';
-    a[key] = (a[key] || 0) + 1;
-    return a;
-  }, {})).sort((a,b) => b[1] - a[1]);
-  return {
-    generatedAt: new Date().toISOString(),
-    windowHours: CONFIG.hours,
-    sourceHealth: health,
-    stats: {
-      articles: recent24.length,
-      bfAes: bf.length,
-      alerts: alerts.length,
-      criticalAlerts: alerts.filter(a => a.level === 'critical').length,
-      sourcesDistinct: new Set(recent24.map(it => it._sourceId || it._source)).size
-    },
-    topDevelopments: top,
-    alerts,
-    narrativesByBloc: blocks,
-    desks: buildDeskDigest(recent24, deskCfg),
-    indicators: buildIndicators(recent24, alerts, health)
-  };
+async function principal() {
+  const { GW, sources } = await charger();
+  const etat = { veille: await lire('veille.json', null), stats: await lire('stats-history.json', null), vus: deplier(await lire('memoire-agent.json', {})) };
+  if (etat.stats && !Object.keys(etat.vus).length) throw new Error('memoire-agent.json est absent ou vide : passage annulé pour ne pas compter deux fois les mêmes articles.');
+  const { bruts, sante } = await collecter(sources, GW);
+  const repond = Object.values(sante).filter(s => s.n).length;
+  console.log(`Sources : ${repond} sur ${sources.length} ont répondu, ${bruts.length} articles lus.`);
+  Object.entries(sante).filter(([, s]) => !s.n).forEach(([id, s]) => console.log(`  muette : ${id} (${s.e || 'aucun article'})`));
+  if (repond < 10) throw new Error('Presque aucune source n’a répondu : rien n’est écrit.');
+  const maintenant = Date.now(), r = GW.passage(etat, bruts, sante, sources, maintenant);
+  const t = await traduire(r.veille.items, Object.fromEntries(sources.map(s => [s.id, s.langue])));
+  if (t.faits) GW.reordonner(r, sources, maintenant);
+  console.log(`Articles nouveaux : ${r.bilan.nouveaux} (dont ${r.bilan.sansDate} sans date). Dépêches conservées : ${r.bilan.archives}. Titres traduits : ${t.faits} sur ${t.demandes}${t.souci ? ` (incident : ${t.souci})` : ''}.`);
+  await fs.mkdir(SORTIE, { recursive: true });
+  for (const [nom, contenu] of Object.entries(mettreEnForme(r))) await fs.writeFile(path.join(SORTIE, nom), contenu, 'utf8');
+  // Le courriel vient après l'écriture : s'il échoue, la veille est tout de même publiée.
+  try { console.log('Courriel : ' + await envoyer(courriel(r.veille, GW, sources))); } catch (e) { console.log('Courriel : échec — ' + e.message); }
 }
-
-function buildIndicators(items, alerts, health) {
-  const out = [];
-  if (alerts.some(a => a.level === 'critical')) out.push('Verifier immediatement les alertes critiques avec une seconde source independante.');
-  if (items.filter(it => it._bf).length > 0) out.push('Suivre les signaux BF/AES sur sources locales, institutionnelles et regionales.');
-  if (items.some(it => it._tags.includes('economic'))) out.push('Surveiller les canaux economiques : or, carburant, corridors, budget, sanctions.');
-  if (items.some(it => it._tags.includes('diplomatic'))) out.push('Surveiller communiques CEDEAO/AES/UA/ONU et reactions des voisins cotiers.');
-  if (health.failed > Math.max(10, health.total * .35)) out.push('Audit technique requis : trop de flux RSS en erreur ou silencieux.');
-  if (!out.length) out.push('Aucun signal robuste : maintenir veille de routine et verifier la couverture source.');
-  return out;
-}
-
-function htmlEscape(s = '') {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function briefHtml(brief) {
-  const rows = brief.topDevelopments.map((it, i) => `
-    <tr>
-      <td style="padding:8px;border-bottom:1px solid #ddd">${i + 1}</td>
-      <td style="padding:8px;border-bottom:1px solid #ddd"><a href="${htmlEscape(it.link)}">${htmlEscape(it.title)}</a><br><small>${htmlEscape(it._source)} - ${htmlEscape(it._rating)} - ${htmlEscape(it._evidence.label)}${it._zone ? ` - ${htmlEscape(String(it._zoneShort || it._zone))} / ${htmlEscape(String(it._theme || '?'))}` : ''}</small></td>
-      <td style="padding:8px;border-bottom:1px solid #ddd">${it._bf ? 'BF' : it._aes ? 'AES' : '-'}</td>
-    </tr>`).join('');
-  const alerts = brief.alerts.map(a => `<li><b>${htmlEscape(a.level)}</b> - <a href="${htmlEscape(a.link)}">${htmlEscape(a.title)}</a> <small>${htmlEscape(a.source)} - ${htmlEscape(a.rating)} - ${htmlEscape(a.evidence)}</small></li>`).join('');
-  const indicators = brief.indicators.map(i => `<li>${htmlEscape(i)}</li>`).join('');
-  const desksHtml = (brief.desks || []).map(d => `
-    <h3 style="margin:14px 0 4px">${htmlEscape(d.name)} <small style="color:#666">(${d.count})</small></h3>
-    <ul>${d.top.map(t => `<li><b>[${htmlEscape(String(t.zone || '?'))} &middot; ${htmlEscape(String(t.theme || '?'))}]</b> <a href="${htmlEscape(t.link)}">${htmlEscape(t.title)}</a> <small>${htmlEscape(t.source || '')} - ${htmlEscape(t.rating || '')}</small></li>`).join('')}</ul>`).join('');
-  return `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>GeoWatch Brief</title></head>
-<body style="font-family:Arial,sans-serif;line-height:1.45;color:#111">
-  <h1>GeoWatch - Brief strategique BF/AES</h1>
-  <p><b>Generation :</b> ${htmlEscape(brief.generatedAt)}<br>
-  <b>Articles :</b> ${brief.stats.articles} | <b>BF/AES :</b> ${brief.stats.bfAes} | <b>Alertes critiques :</b> ${brief.stats.criticalAlerts} | <b>Sources distinctes :</b> ${brief.stats.sourcesDistinct}</p>
-  <p><b>Garde-fou :</b> aucun fait invente. Les signaux non corroborés restent des hypotheses a verifier.</p>
-  <h2>Top developpements</h2>
-  <table style="border-collapse:collapse;width:100%"><tbody>${rows || '<tr><td>Aucun developpement prioritaire.</td></tr>'}</tbody></table>
-  <h2>Alertes</h2>
-  <ul>${alerts || '<li>Aucune alerte majeure robuste.</li>'}</ul>
-  <h2>Veille par desk (methodologie SEMDE)</h2>
-  ${desksHtml || '<p>Aucune depeche routee vers un desk sur la periode.</p>'}
-  <h2>Indicateurs a surveiller</h2>
-  <ul>${indicators}</ul>
-  <h2>Sante RSS</h2>
-  <p>${brief.sourceHealth.ok}/${brief.sourceHealth.total} flux OK, ${brief.sourceHealth.failed} en erreur, ${brief.sourceHealth.articles} articles collectes.</p>
-</body></html>`;
-}
-
-async function sendMail(brief, html) {
-  if (!CONFIG.sendEmail) {
-    agentLog('Agent Email', 'Envoi email ignore (SEND_EMAIL=false)');
-    return { sent: false, reason: 'disabled' };
-  }
-  const to = (process.env.EMAIL_TO || '').split(',').map(s => s.trim()).filter(Boolean);
-  const from = process.env.EMAIL_FROM || 'GeoWatch <onboarding@resend.dev>';
-  if (!to.length) return { sent: false, reason: 'EMAIL_TO missing' };
-  const subject = `GeoWatch - Brief BF/AES - ${new Date().toISOString().slice(0,10)}`;
-  if (process.env.RESEND_API_KEY) {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from, to, subject, html })
-    });
-    if (!res.ok) throw new Error(`Resend HTTP ${res.status}: ${await res.text()}`);
-    return { sent: true, provider: 'resend', result: await res.json() };
-  }
-  if (process.env.BREVO_API_KEY) {
-    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        sender: parseSender(from),
-        to: to.map(email => ({ email })),
-        subject,
-        htmlContent: html
-      })
-    });
-    if (!res.ok) throw new Error(`Brevo HTTP ${res.status}: ${await res.text()}`);
-    return { sent: true, provider: 'brevo', result: await res.json() };
-  }
-  if (process.env.SENDGRID_API_KEY) {
-    const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${process.env.SENDGRID_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        personalizations: [{ to: to.map(email => ({ email })) }],
-        from: parseSender(from),
-        subject,
-        content: [{ type: 'text/html', value: html }]
-      })
-    });
-    if (!res.ok) throw new Error(`SendGrid HTTP ${res.status}: ${await res.text()}`);
-    return { sent: true, provider: 'sendgrid' };
-  }
-  return { sent: false, reason: 'no provider secret' };
-}
-
-function parseSender(from) {
-  const m = String(from).match(/^(.*?)<([^>]+)>$/);
-  if (m) return { name: m[1].trim(), email: m[2].trim() };
-  return { email: from };
-}
-
-async function writeOutputs(items, health, brief, html, mailResult) {
-  await fs.mkdir(OUT_DIR, { recursive: true });
-  await fs.writeFile(path.join(OUT_DIR, 'latest-news.json'), JSON.stringify({
-    generatedAt: brief.generatedAt,
-    profile: CONFIG.profile,
-    sourceHealth: health,
-    items
-  }, null, 2), 'utf8');
-  await fs.writeFile(path.join(OUT_DIR, 'brief-latest.json'), JSON.stringify({ ...brief, mail: mailResult, agentLog: log }, null, 2), 'utf8');
-  await fs.writeFile(path.join(OUT_DIR, 'brief-latest.html'), html, 'utf8');
-  await fs.writeFile(path.join(OUT_DIR, 'agent-run-log.json'), JSON.stringify(log, null, 2), 'utf8');
-}
-
-async function main() {
-  agentLog('Agent Orchestrateur', `Demarrage profile=${CONFIG.profile}`);
-  const siteData = await loadSiteData();
-  let selected = sourceProfile(siteData.sources, siteData.defaultActive, CONFIG.profile);
-  if (CONFIG.limitSources > 0) selected = selected.slice(0, CONFIG.limitSources);
-  agentLog('Agent Sources', `${selected.length}/${siteData.sources.length} sources selectionnees`);
-
-  const results = await runPool(selected, CONFIG.concurrency, fetchFeed);
-  const health = sourceHealth(results);
-  agentLog('Agent Collecte RSS', `${health.ok}/${health.total} flux OK, ${health.articles} articles`);
-
-  const rawItems = results.flatMap(r => r.items);
-  const items = enrichItems(rawItems, siteData);
-  agentLog('Agent Preuves', `${items.length} articles dedoubles et enrichis`);
-
-  const methodo = await loadMethodo();
-  const deskCfg = methodo ? methodo.loadDesks() : null;
-  tagItemsMethodo(items, methodo, deskCfg);
-  agentLog('Agent Methodo', methodo ? 'Etiquetage zone/thematique + routage desks applique' : 'Methodo non chargee (etape ignoree)');
-
-  const brief = buildBrief(items, health, deskCfg);
-  const html = briefHtml(brief);
-  agentLog('Agent Brief BF/AES', `${brief.topDevelopments.length} developpements, ${brief.alerts.length} alertes`);
-
-  let mailResult = { sent: false, reason: 'not attempted' };
-  try {
-    mailResult = await sendMail(brief, html);
-    agentLog('Agent Email', mailResult.sent ? `Email envoye via ${mailResult.provider}` : `Email non envoye: ${mailResult.reason}`);
-  } catch (error) {
-    mailResult = { sent: false, error: error.message };
-    agentLog('Agent Email', `Erreur email: ${error.message}`);
-  }
-
-  if (CONFIG.write) await writeOutputs(items, health, brief, html, mailResult);
-  agentLog('Agent Orchestrateur', 'Termine');
-}
-
-main().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
+// GEOWATCH_ESSAI : permet de charger ce fichier pour le tester sans lancer de collecte.
+if (!process.env.GEOWATCH_ESSAI) principal().then(() => process.exit(0), e => { console.error('ÉCHEC : ' + e.message); process.exit(1); });

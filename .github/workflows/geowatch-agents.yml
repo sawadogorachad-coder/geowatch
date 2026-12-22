@@ -3,64 +3,65 @@ name: GeoWatch Agents
 on:
   workflow_dispatch:
     inputs:
-      profile:
-        description: "Profil RSS: broad, all, verified, core"
-        required: false
-        default: "broad"
       send_email:
-        description: "Envoyer le brief par email"
+        description: "Envoyer le brief par courriel (true ou false)"
         required: false
         default: "false"
   schedule:
-    # Minutes volontairement DECALEES de l'heure pile (:00) : sur le tier gratuit,
-    # GitHub Actions sature et SAUTE le plus de passages a l'heure ronde. Un horaire
-    # "creux" (:17, :08) est honore beaucoup plus regulierement.
+    # Minutes volontairement décalées de l'heure pile : GitHub saute surtout les passages demandés à l'heure ronde.
     - cron: "17 */3 * * *"
+    # Passage du matin, le seul qui envoie le courriel.
     - cron: "8 7 * * *"
+  # Quand les règles ou les sources changent, la veille est refaite aussitôt. Ce passage n’envoie aucun courriel.
+  push:
+    branches: [main]
+    paths: ["noyau.js", "sources.js", "scripts/**", ".github/workflows/geowatch-agents.yml"]
 
 permissions:
   contents: write
 
+# Deux passages ne se croisent jamais : le second attend la fin du premier.
+concurrency:
+  group: geowatch-agents
+  cancel-in-progress: false
+
 jobs:
-  run-agents:
+  collecte:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
-      GEOWATCH_PROFILE: ${{ github.event.inputs.profile || 'broad' }}
       SEND_EMAIL: ${{ (github.event_name == 'schedule' && github.event.schedule == '8 7 * * *') || github.event.inputs.send_email == 'true' }}
       EMAIL_TO: ${{ secrets.EMAIL_TO }}
       EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
       SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
-      - name: Checkout
+      - name: Récupérer le dépôt
         uses: actions/checkout@v4
+        with:
+          # L’état de la branche au moment du passage, et non celui du déclenchement : un passage mis en attente partirait sinon de données périmées.
+          ref: ${{ github.ref_name }}
 
-      - name: Setup Node
+      - name: Installer Node
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: Run GeoWatch agents
-        run: node scripts/geowatch-agents.mjs --profile "$GEOWATCH_PROFILE"
+      - name: Relever les sources
+        run: node scripts/geowatch-agents.mjs
 
-      - name: Run analyst agent (analyses & etudes)
-        # Filet de securite : tourne MEME si la collecte a echoue (sur la derniere
-        # veille en date) — l'analyse et le site se mettent a jour quoi qu'il arrive.
-        if: ${{ !cancelled() }}
-        run: node scripts/geowatch-analyst.mjs
-
-      - name: Commit generated intelligence
-        # Publie ce qui a pu etre produit, meme si une etape precedente a hoquete.
-        if: ${{ !cancelled() }}
+      - name: Publier la veille
         run: |
           git config user.name "geowatch-agent"
           git config user.email "geowatch-agent@users.noreply.github.com"
           git add data/generated
-          if git diff --cached --quiet; then
-            echo "No generated changes"
-          else
-            git commit -m "Update GeoWatch agent outputs"
-            git push
-          fi
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -m "Veille du $(date -u +'%d/%m/%Y %H:%M') UTC"
+          # Un dossier a pu être publié pendant la collecte : on se replace dessus avant d'envoyer.
+          for essai in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          echo "Publication impossible après trois essais"; exit 1

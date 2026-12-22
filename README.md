@@ -1,20 +1,37 @@
-# GéoWatch — Observatoire des conflits
+# GéoWatch
 
-Plateforme de veille géopolitique et géostratégique avec focus Burkina Faso.
+Plateforme de veille géopolitique centrée sur le Burkina Faso et l’AES. Site statique, sans serveur ni bibliothèque externe.
 
-## Fonctionnalités
+## Les dix pages
 
-- 11 fiches conflits méthodologie 8 dimensions (gabarit Note de Situation CNES)
-- Analyses simplifiées + briefs 2 couches (décideur + analyste)
-- Scénarios prospectifs (méthode Godet)
-- Indicateurs à surveiller (24-72h, 7-30j)
-- Carte stratégique mondiale en français (capitales, détroits, ports, bases, corridors)
-- Page « Impacts Burkina Faso » dédiée
-- Veille RSS (11 sources vérifiées + auto-refresh + notifications navigateur)
-- Exports PDF, Word, PPTX, TXT
+| Page | Ce qu’on y trouve |
+|---|---|
+| Situation | Globe des alertes des 48 dernières heures et des conflits suivis, relevé de la veille, priorités de la semaine |
+| Alertes | Faits graves des sept derniers jours, filtrables, avec affichage en grand écran |
+| Dépêches | Tous les articles conservés, avec recherche et filtres |
+| Dossiers | Dix conflits : analyse rédigée, dates repères, dernières dépêches |
+| Statistiques | Volumes, conflits, thèmes, zones, origine des médias, pays, sources, alertes |
+| Carte | Conflits suivis et pays cités |
+| Livrables | Brief du jour, note de situation, revue de presse, bulletin (Word, impression, courriel) |
+| Hypothèses | Analyse des hypothèses concurrentes (ACH) |
+| Sources | Les 136 flux, leur cote et leur état |
+| Méthode | Règles de la cellule, matrice de pertinence, sauvegarde des données |
 
-## Démarrage
+## D’où viennent les données
 
-Ouvrir `index.html` dans un navigateur moderne (Chrome, Edge, Firefox).
+- `data/generated/veille.json`, `stats-history.json` et `memoire-agent.json` sont écrits par l’agent (`scripts/geowatch-agents.mjs`), que GitHub lance plusieurs fois par jour : toutes les trois heures en théorie, souvent avec du retard. Il ne faut pas les modifier à la main.
+- `data/generated/dossiers.json` contient les analyses rédigées. Une tâche séparée en réécrit quatre tous les trois jours.
 
-Aucune installation, 100% client-side, données en localStorage.
+## Régler l’outil
+
+- Ajouter, retirer ou recoter une source : `sources.js`.
+- Modifier la matrice, les conflits suivis ou les règles d’alerte : `noyau.js`.
+- Ajouter une date repère vérifiée : `fiches.js`.
+
+## Courriel du matin
+
+Il est demandé pour 7 h 08 (heure de Ouagadougou), mais GitHub le lance souvent avec plusieurs heures de retard. Il ne part que si ces secrets existent dans les réglages du dépôt (Settings, Secrets and variables, Actions) : `EMAIL_TO`, `EMAIL_FROM`, et une clé parmi `RESEND_API_KEY`, `BREVO_API_KEY` ou `SENDGRID_API_KEY`.
+
+## Polices
+
+Montserrat et Inter sont distribuées sous licence libre SIL Open Font License 1.1, qui autorise leur diffusion avec le site. Les fichiers se trouvent dans `polices/`, avec le texte de la licence.
