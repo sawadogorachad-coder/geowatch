@@ -11,7 +11,7 @@
 window.GW_AVANCE={};['accueil.json','stats-history.json','dossiers.json'].forEach(function(n){GW_AVANCE[n]=fetch('data/generated/'+n,{cache:'no-cache'}).catch(function(){return null})});</script>
 <link rel="preload" href="polices/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261222b">
+<link rel="stylesheet" href="style.css?v=20261222c">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -46,15 +46,15 @@ window.GW_AVANCE={};['accueil.json','stats-history.json','dossiers.json'].forEac
 </div><i class="point"></i></nav>
 <main id="vue" tabindex="-1"><p class="vide">Chargement de la veille…</p><noscript>GéoWatch a besoin de JavaScript pour s’afficher.</noscript></main>
 <div id="bulle" role="status"></div><div id="annonce" role="status"></div>
-<script src="noyau.js?v=20261222b"></script>
-<script src="sources.js?v=20261222b"></script>
-<script src="fiches.js?v=20261222b"></script>
-<script src="globe.js?v=20261222b"></script>
-<script src="app.js?v=20261222b"></script>
-<script src="stats.js?v=20261222b"></script>
-<script src="gen.js?v=20261222b"></script>
-<script src="ach.js?v=20261222b"></script>
-<script src="methodo.js?v=20261222b"></script>
+<script src="noyau.js?v=20261222c"></script>
+<script src="sources.js?v=20261222c"></script>
+<script src="fiches.js?v=20261222c"></script>
+<script src="globe.js?v=20261222c"></script>
+<script src="app.js?v=20261222c"></script>
+<script src="stats.js?v=20261222c"></script>
+<script src="gen.js?v=20261222c"></script>
+<script src="ach.js?v=20261222c"></script>
+<script src="methodo.js?v=20261222c"></script>
 <script>Promise.resolve().then(() => GWApp.demarrer()).catch(e => { console.error(e); document.getElementById('vue').innerHTML = '<p class="vide">GéoWatch n’a pas pu démarrer. Recharge la page ; si le message revient, mets ton navigateur à jour.</p>'; });</script>
 </body>
 </html>

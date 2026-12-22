@@ -17,7 +17,7 @@
   const src = g => `<span class="src">(${esc(nomSource(g.tete))}, ${date(g.tete)}${g.n > 1 ? `, ${g.n} sources` : ''})</span>`;
   const puces = (l, rien) => l.length ? `<ul>${l.map(g => `<li><a href="${lien(g.tete.u)}">${esc(titre(g.tete))}</a> ${src(g)}</li>`).join('')}</ul>` : `<p>${rien}</p>`;
   const ul = a => `<ul>${(a || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-  const tete = (t, s) => `<div class="tete"><span>Centre national d’études stratégiques, veille géopolitique</span><span>${dateFr(Date.now())}</span></div><h1>${t}</h1>${s ? `<p class="src">${s}</p>` : ''}`;
+  const tete = (t, s) => `<div class="tete"><span>GéoWatch, veille géopolitique</span><span>${dateFr(Date.now())}</span></div><h1>${t}</h1>${s ? `<p class="src">${s}</p>` : ''}`;
   const pied = () => `<p class="src" style="margin-top:22px;border-top:1px solid #c9a227;padding-top:8px">Relevé automatique du ${dateFr(mnt())}, ${A.heure(mnt())}, ${A.veille ? A.veille.sources.repond : 0} sources consultées. Les dépêches sont reprises telles que publiées, et certains titres étrangers sont traduits par une machine : tout fait sensible est à vérifier avant diffusion.</p>`;
   const fort = (l, n) => l.sort((a, b) => b.l - a.l || G.proximite(b.tete.p, b.tete.c) - G.proximite(a.tete.p, a.tete.c) || b.ms - a.ms).slice(0, n);
   const utile = g => (g.tete.c.includes('c_aes') ? 3 : 0) + (G.pertinence(g.tete.z, g.tete.h) === 'A' ? 1 : 0) + Math.min(g.n, 5) + g.l * 2;

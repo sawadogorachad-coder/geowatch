@@ -6,7 +6,7 @@ Plateforme de veille géopolitique centrée sur le Burkina Faso et l’AES. Site
 
 | Page | Ce qu’on y trouve |
 |---|---|
-| Situation | Globe des alertes des 48 dernières heures et des conflits suivis, relevé de la veille, priorités de la semaine |
+| Situation | Quatre écrans, une idée chacun : l’alerte à lire, le Burkina Faso et l’AES, le reste du monde, les priorités de la semaine |
 | Alertes | Faits graves des sept derniers jours, filtrables, avec affichage en grand écran |
 | Dépêches | Tous les articles conservés, avec recherche et filtres |
 | Dossiers | Dix conflits : analyse rédigée, dates repères, dernières dépêches |

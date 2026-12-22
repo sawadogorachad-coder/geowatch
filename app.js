@@ -68,9 +68,11 @@
       return { tete: tri[0], autres: tri.slice(1), n: new Set(l.map(x => x.s)).size, ms: Math.max(...l.map(x => x.ms)), l: Math.max(...l.map(x => x.l || 0)) };
     }).sort((a, b) => b.ms - a.ms);
   }
-  /* Le lieu dont parle une dépêche : le pays du conflit s'il est cité, sinon le premier pays nommé. */
   const TERRE = { c_aes: ['BF', 'ML', 'NE'], c_iran_il: ['IR', 'IL'], c_ukr: ['UA'], c_gaza: ['PS', 'LB', 'IL'], c_sdn: ['SD'], c_cod: ['CD'], c_yem: ['YE'], c_syr: ['SY'], c_tai: ['TW'], c_kor: ['KP', 'KR'] };
-  const lieu = x => { const T = TERRE[x.c[0]], dans = T ? x.p.filter(p => T.includes(p)) : []; return dans.length ? dans.slice(0, 3).join() : x.p[0] || x.c[0] || ''; };
+  /* Le lieu écrit dans le titre passe d'abord (« en Irak », « au Mali », « Irak : ») ; à défaut, le pays du conflit, puis le conflit lui-même
+     (« otages chinois détenus au Sahel » ne se passe pas en Chine), enfin le premier pays cité. */
+  const situe = x => { const t = (x.f || x.t).replace(/’/g, "'"); let r = '', m = 1e9; for (const k of x.p) { const p = GW.PAYS[k]; if (!p) continue; const n = p.nom.replace(/’/g, "'").replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), a = t.search(new RegExp(`(^|[^\\p{L}])(en|au|aux) ${n}(?!\\p{L})|^(l'|la |le |les )?${n} ?:`, 'iu')); if (a >= 0 && a < m) { m = a; r = k; } } return r; };
+  const lieu = x => { const y = situe(x); if (y) return y; if (x.c[0] === 'c_gaza' && x.p.includes('PS') && /gaza|cisjordanie|rafah/i.test(x.f || x.t)) return 'PS'; const T = TERRE[x.c[0]], dans = T ? x.p.filter(p => T.includes(p)) : []; return dans.length ? dans.slice(0, 3).join() : x.c[0] || x.p[0] || ''; };
   const nomLieu = x => { const l = lieu(x); return GW.CONFLIT[l] ? GW.CONFLIT[l].court : l ? nomPays(l.split(',')[0]) : 'Monde'; };
   const estAES = x => x.c.includes('c_aes') || x.p.some(p => GW.AES.includes(p));
   Object.assign(A, { grouper, estAES, lieu });
@@ -80,17 +82,16 @@
     const x = g.tete, s = S[x.s] || {};
     const bouts = [];
     const neuf = A.avant && g.ms > A.avant ? '<span class="neuf">Nouveau</span>' : '';
-    if (g.l && !o.jalon) bouts.push(niv(g.l));
-    if (!o.jalon) bouts.push(neuf);
+    if (g.l) bouts.push(niv(g.l));
+    bouts.push(neuf);
     bouts.push(`<span>${esc(s.nom || x.s)}</span>`, `<span class="cote" title="Fiabilité de la source, de A (référence) à D (média d’État engagé)">${s.cote || '?'}</span>`);
     const date = `<time datetime="${x.d}">${x.i ? 'date non fournie' : quand(x.ms)}</time>`;
-    if (!o.jalon) bouts.push(date);
-    if (x.p.length && !o.jalon) bouts.push(`<span>${x.p.slice(0, 3).map(nomPays).join(', ')}</span>`);
+    bouts.push(date);
+    if (x.p.length) bouts.push(`<span>${x.p.slice(0, 3).map(nomPays).join(', ')}</span>`);
     if (x.h && !o.court) bouts.push(`<span>${GW.THEME[x.h].label}</span>`);
     if (x.f) bouts.push(`<span title="Titre original : ${esc(x.t)}">titre traduit</span>`);
     const autres = g.autres.length ? `<details><summary>${g.n > 1 ? pluriel(g.n, 'source en parle', 'sources en parlent') : 'Autres dépêches de la même source'}</summary><ul class="reprises">${g.autres.slice(0, 14).map(y => `<li><a href="${lien(y.u)}" target="_blank" rel="noopener noreferrer">${esc(titre(y))}</a> <span class="discret">${esc(nomSource(y))}, ${quand(y.ms)}</span></li>`).join('')}${g.autres.length > 14 ? `<li class="discret">… et ${g.autres.length - 14} autres.</li>` : ''}</ul></details>` : '';
     const rs = o.resume && x.r && s.langue === 'fr' ? GW.sansTitre(x.r, x.t) : '', resume = rs ? `<p class="resume">${esc(rs)}</p>` : '';
-    if (o.jalon) return `<p class="jalon" id="ancre">${niv(g.l)}${date}${neuf}</p><a class="titre" href="${lien(x.u)}" target="_blank" rel="noopener noreferrer">${esc(titre(x))}</a><p class="petit">${motif(g)}</p><div class="meta">${bouts.join('')}${g.n > 1 ? `<span>${g.n} sources en parlent</span>` : ''}</div>`;
     return `<li data-v="${lieu(x)}"><a class="titre" href="${lien(x.u)}" target="_blank" rel="noopener noreferrer">${esc(titre(x))}</a>${resume}<div class="meta">${bouts.join('')}</div>${o.motif ? `<p class="petit">${motif(g)}</p>` : ''}${autres}</li>`;
   }
   const liste = (l, o, rien) => l.length ? `<ul class="depeches">${l.map(g => ligne(g, o)).join('')}</ul>` : vide(rien || 'Aucune dépêche ne correspond.');
@@ -106,7 +107,7 @@
   function fraicheur() {
     const z = $('#releve'); if (!A.veille) { z.textContent = ''; return; }
     const g = Date.parse(A.veille.genere), h = (Date.now() - g) / HEURE; z.dataset.etat = h < 18 ? 'frais' : 'vieux';
-    z.innerHTML = `<b>Relevé : ${quand(g)}</b> &nbsp; ${h < 18 ? `<span>${A.veille.sources.repond} sources sur ${A.veille.sources.total} ont répondu</span>` : 'la collecte est en retard'}`;
+    z.innerHTML = `<a href="#/sources" title="${A.veille.sources.repond} sources sur ${A.veille.sources.total} ont répondu">Relevé : ${quand(g)}${h < 18 ? '' : ', la collecte est en retard'}</a>`;
   }
   A.entete = (h, p, droite) => `<div class="entete"><div><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div>${droite || ''}</div>`;
 
@@ -116,10 +117,12 @@
   A.enListe = (t, tag = 'ul') => { const n = numerotes(t); return n ? `${n.intro ? `<p>${esc(n.intro)}</p>` : ''}<${tag}>${n.l.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>` : `<p>${esc(t)}</p>`; };
   A.synthese = function () {
     const t = A.dossiers && A.dossiers.syntheseExecutive; if (!t) return null;
-    const seg = String(t).split(/(?=Priorité \d+\s*:|Effets? croisés?\s*:|Points? de vigilance\s*:)/).map(s => s.trim()).filter(Boolean);
-    const pri = seg.filter(s => /^Priorité \d/.test(s)).map(s => maj(s.replace(/^Priorité \d+\s*:\s*/, ''))); if (pri.length < 2) return { brut: t };
+    // Deux façons d'écrire coexistent dans les synthèses : « Priorité 1 : » et « Première priorité : ».
+    const P = '(?:Priorité \\d+|(?:Première|Deuxième|Troisième|Quatrième|Cinquième) priorité)\\s*:', V = '(?:(?:Deux|Trois|Quatre|Cinq) p|P)oints? de vigilance\\s*:', tete = new RegExp('^' + P + '\\s*');
+    const seg = String(t).split(new RegExp(`(?=${P}|Effets? croisés?\\s*:|${V})`)).map(s => s.trim()).filter(Boolean);
+    const pri = seg.filter(s => tete.test(s)).map(s => maj(s.replace(tete, ''))); if (pri.length < 2) return { brut: t };
     const autre = re => seg.filter(s => re.test(s)).map(s => s.replace(/^[^:]+:\s*/, '')).join(' ');
-    return { pri, croise: autre(/^Effet/), vigilance: autre(/^Point/) };
+    return { pri, croise: autre(/^Effet/), vigilance: autre(new RegExp('^' + V)) };
   };
 
   /* ---------- LE GLOBE ET LES TEXTES ---------- */
@@ -130,107 +133,86 @@
     const codes = cle.split(',').filter(c => GW.PAYS[c]); if (!codes.length) return null; const p = GW.PAYS[codes[0]]; return { cle, codes, lo: p.lng, la: p.lat, nom: codes.slice(0, 2).map(nomPays).join(', ') };
   }
   A.viser = cle => { const r = repere(cle); if (r && O.pret()) O.viser(r); return r; };
-  let pose = null;
   function poserGlobe(net) {
-    if (!O.pret()) return; const p = document.body.dataset.page, L = innerWidth, H = innerHeight, v = $('#vue'), sc = $('.scene');
+    if (!O.pret()) return; const p = document.body.dataset.page, L = innerWidth, H = innerHeight, v = $('#vue'), sc = $('.etape');
     if (p === 'carte') return O.poser({ a: 0, k: 0 }, net);
-    if (!large() && L > 760 && sc) { const r = Math.min(L * .43 / 2.36, (H - 122) / 2 - 12, 230); return O.poser({ x: parseFloat(getComputedStyle(v).paddingLeft) + r + 4, y: 64 + 18 + r, r, a: 1, k: 1 }, true); }   // fenêtre moyenne : le globe à gauche, l'alerte à droite
-    if (!large()) { const r = Math.min(L * .36, 168); document.documentElement.style.setProperty('--globe-h', Math.round(2 * r + 44) + 'px'); return O.poser(sc ? { x: r + 26, y: 64 + r + 14, r, a: 1, k: 1 } : { a: 0, k: 0 }, true); }
-    /* Rangé : dans la marge gauche, sous le titre de la page. */
-    const e = v.querySelector('.entete, .partie>header'), marge = parseFloat(getComputedStyle(v).paddingLeft), col = e ? e.offsetWidth : L * .24, bas = H - 58, haut = sc ? 190 : e ? 86 + e.offsetHeight + 22 : 200, rr = Math.max(52, Math.min(col * .56, (bas - haut) / 2 - 10)), range = { x: marge + Math.min(col * .47, rr + 24), y: Math.max(haut + rr, bas - rr - 26), r: rr, a: bas - haut < 96 ? 0 : 1, k: 0 };
-    if (!sc) return O.poser(range, net);
-    /* En scène : entre les deux colonnes de texte, puis il se range à mesure que l'on descend. */
-    const g = $('.sc-g').getBoundingClientRect(), d = $('.sc-d').getBoundingClientRect(), hs = sc.offsetHeight, r = Math.min((d.left - g.right - 104) / 2.24, hs / 2 - 4), libre = d.left - g.right - 2.24 * r;
-    const scene = { x: g.right + Math.max(56, libre * .5) + r, y: 64 + hs / 2, r, a: 1, k: 1 }, t = Math.max(0, Math.min(1, scrollY / (hs * .72))), m = t * t * (3 - 2 * t), o = {};
-    for (const n in scene) o[n] = scene[n] + (range[n] - scene[n]) * m; o.k = Math.max(0, 1 - 2.4 * t);
-    /* Un titre qui passe devant le globe l'emporte : le globe s'efface, puis revient. */
-    if (t > .5) { let gene = 0; v.querySelectorAll('.partie>header').forEach(h => { const q = h.getBoundingClientRect(); gene = Math.max(gene, Math.min(1, (Math.min(q.bottom, range.y + rr) - Math.max(q.top, range.y - rr)) / 60)); }); o.a = 1 - .88 * Math.max(0, gene); }
-    O.poser(o, net);
+    /* Sur l'accueil, il tient toute la moitié droite et n'en bouge plus. */
+    if (sc && L > 760) { const g = sc.getBoundingClientRect().right, x = (g + L) / 2; return O.poser({ x, y: 64 + (H - 122) / 2, r: Math.min(L - x - 22, (H - 122) / 2 - 8), a: 1, k: 1 }, net); }
+    if (!large()) { const r = Math.min(L * .36, 168); document.documentElement.style.setProperty('--globe-h', Math.round(2 * r + 44) + 'px'); return O.poser(sc ? { x: L / 2, y: 64 + r + 14, r, a: 1, k: 1 } : { a: 0, k: 0 }, true); }
+    /* Ailleurs, il se range dans la marge gauche, sous le titre de la page. */
+    const e = v.querySelector('.entete'), marge = parseFloat(getComputedStyle(v).paddingLeft), col = e ? e.offsetWidth : L * .24, bas = H - 58, haut = e ? 86 + e.offsetHeight + 22 : 200, r = Math.max(52, Math.min(col * .56, (bas - haut) / 2 - 10));
+    O.poser({ x: marge + Math.min(col * .47, r + 24), y: Math.max(haut + r, bas - r - 26), r, a: bas - haut < 96 ? 0 : 1, k: 0 }, net);
   }
-  /* Teintes et anneaux : les mêmes mesures, et les mêmes paliers, que sur la page Carte. */
-  const PALIERS = [5, 20, 60, 150, 400], rang = n => !n ? 0 : 1 + PALIERS.filter(s => n >= s).length;
+  /* Quatre paliers seulement, pour que chaque teinte de la page Carte se reconnaisse sans hésiter. */
+  const PALIERS = [20, 100, 300], rang = n => !n ? 0 : 1 + PALIERS.filter(s => n >= s).length;
   const semaine = () => GW.periode(A.stats.jours, GW.jourDe(Date.parse(A.stats.genere) - JOUR), 7);
   function chargerGlobe() {
-    if (!A.stats) return; const J = A.stats.jours, js = semaine(), t = {}; GW.LISTE_PAYS.forEach(p => { t[p.code] = rang(GW.somme(J, js, d => d.p[p.code])); });
-    const c = GW.CONFLITS.map(k => ({ id: k.id, lo: k.lng, la: k.lat, n: GW.somme(J, js, d => d.c[k.id]), nom: k.court })), max = Math.max(1, ...c.map(k => k.n));
+    if (!A.stats) return; const J = A.stats.jours, js = semaine();
     O.lirePays = p => { if (!GW.PAYS[p]) return null; const n = GW.somme(J, js, d => d.p[p]); return `${nomPays(p)}\n${n ? pluriel(n, 'article', 'articles') + ' en sept jours' : 'aucun article en sept jours'}`; };
-    O.donnees(t, c.map(k => ({ ...k, f: Math.sqrt(k.n / max), b: `${k.nom}\n${pluriel(k.n, 'article', 'articles')} en sept jours` })));
-  }
-  const pct = x => (x * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' %';
-  /* Part d'un sujet dans les articles de chaque jour, pour la couronne et sa légende. */
-  function partParJour(f) {
-    const J = A.stats.jours, auj = GW.jourDe(Date.parse(A.stats.genere)), js = Object.keys(J).sort().filter(j => j < auj && J[j].t).slice(-30), l = js.map(j => ({ j, n: f(J[j]) || 0, p: (f(J[j]) || 0) / J[j].t, partiel: J[j].m >= 3 })), max = Math.max(...l.map(x => x.p), 1e-9), lit = j => jourCourt(j + 'T12:00Z');
-    const S = q => { const t = q.reduce((s, x) => s + J[x.j].t, 0); return t ? q.reduce((s, x) => s + x.n, 0) / t : 0; }, s7 = l.slice(-7), s14 = l.slice(-14, -7);
-    return { l: l.map(x => ({ ...x, v: x.p / max, b: `${maj(jourLong(x.j + 'T12:00Z'))}\n${pluriel(x.n, 'article', 'articles')}, soit ${pct(x.p)} du jour${x.partiel ? '\nCollecte incomplète ce jour-là' : ''}` })), debut: lit(js[0]), fin: lit(js[js.length - 1]), haut: l.reduce((a, b) => b.p > a.p ? b : a), part: S(s7), avant: S(s14), n: s7.reduce((s, x) => s + x.n, 0), n0: s14.reduce((s, x) => s + x.n, 0) };
   }
 
-  /* ---------- PAGE : SITUATION ---------- */
-  let visite1 = null;
-  A.pages[''] = { titre: 'Situation', fin() { if (visite1) visite1(); visite1 = null; O.relier(null); }, rendre(v) {
-    const mnt = Date.parse(A.veille ? A.veille.genere : Date.now());
-    const rec = h => A.groupes.filter(g => mnt - g.ms <= h * HEURE);
-    const al = rec(48).filter(g => g.l).sort((a, b) => b.l - a.l || GW.proximite(b.tete.p, b.tete.c) - GW.proximite(a.tete.p, a.tete.c) || b.ms - a.ms), pris = new Set();
-    const parConflit = {}, alertes = al.filter(g => { const c = g.tete.c[0]; return !c || (parConflit[c] = (parConflit[c] || 0) + 1) <= 2; }).slice(0, 6);   // deux alertes au plus par conflit, pour garder une vue d'ensemble
-    alertes.forEach(g => pris.add(g));
+  /* ---------- PAGE : SITUATION ----------
+     Une idée et un visuel par écran, comme sur une diapositive : l'alerte, l'AES, le monde, les priorités.
+     Le globe reste en place et tourne vers ce qu'on lit. Tout le détail est sur les autres pages. */
+  let quitter = null, defiler = null, reprendre = null, surFait = null, vise = null;
+  const autres = g => g.n < 2 ? '' : g.n === 2 ? ' et une autre source' : ` et ${nb(g.n - 1)} autres sources`;
+  const versFait = g => { const x = g.tete; return `<a class="titre" href="${lien(x.u)}" target="_blank" rel="noopener noreferrer"${x.f ? ` title="Titre traduit. Original : ${esc(x.t)}"` : ''}>${esc(titre(x))}</a>`; };
+  /* Un fait repris partout se lit chez la source la mieux cotée, en français si possible, sans jamais revenir à une dépêche plus ancienne ;
+     une alerte grave garde la dépêche qui l'a déclenchée. */
+  const vitrine = g => { if (g.l > 1) return g; const v = x => rangCote((S[x.s] || {}).cote) * 10 + ((S[x.s] || {}).langue === 'fr' ? 6 : 0); return { ...g, tete: [g.tete, ...g.autres].filter(x => x.ms >= g.tete.ms).sort((a, b) => v(b) - v(a) || b.ms - a.ms)[0] }; };
+  A.pages[''] = { titre: 'Situation', fin() { if (quitter) quitter(); quitter = defiler = reprendre = surFait = null; O.relier(null); }, rendre(v) {
+    const mnt = Date.parse(A.veille ? A.veille.genere : Date.now()), rec = h => A.groupes.filter(g => mnt - g.ms <= h * HEURE), pris = new Set();
+    /* Un seul fait par lieu : l'accueil donne la vue d'ensemble, les autres pages donnent la suite. */
+    const parLieu = (l, n) => { const vus = new Set(), r = []; for (const g of l) { const q = nomLieu(g.tete); if (r.length < n && !vus.has(q)) { vus.add(q); r.push(g); } } r.forEach(g => pris.add(g)); return r; };
+    const alertes = parLieu(rec(48).filter(g => g.l).sort((a, b) => b.l - a.l || GW.proximite(b.tete.p, b.tete.c) - GW.proximite(a.tete.p, a.tete.c) || b.ms - a.ms), 5);
     const poids = g => (g.tete.c.includes('c_aes') ? 3 : 0) + Math.min(g.n, 5) + g.l * 2 - (mnt - g.ms) / HEURE / 8;
-    const aes = rec(48).filter(g => !pris.has(g) && estAES(g.tete)).sort((a, b) => poids(b) - poids(a)).slice(0, 11); aes.forEach(g => pris.add(g));
-    const monde = rec(36).filter(g => !pris.has(g) && g.n >= 3 && !estAES(g.tete)).sort((a, b) => b.n - a.n).slice(0, 9);
-    const s = A.synthese(), neufs = () => { const n = A.avant ? A.groupes.filter(g => g.ms > A.avant && estAES(g.tete)).length : 0; return n ? `${pluriel(n, 'fait nouveau concerne', 'faits nouveaux concernent')} l’AES depuis ta dernière visite.` : ''; };
-    const J = A.stats && A.stats.jours, theatres = J ? GW.CONFLITS.map(c => [c, GW.somme(J, semaine(), d => d.c[c.id])]).sort((a, b) => b[1] - a[1]) : [];
-    const partie = (h, p, corps) => `<section class="partie"><header><h2>${h}</h2>${p ? `<p>${p}</p>` : ''}</header><div>${corps}</div></section>`;
-    v.innerHTML = `<h1 class="hors-vue">Situation du ${jourLong(Date.now())}</h1><section class="scene" aria-label="Alertes et conflits suivis">
-      <div class="sc-g lit"><div class="une" id="une">${alertes.length ? '' : vide('Aucune alerte sur les dernières 48 heures.')}</div>
-        <div><div class="fil-tete"><h2>Alertes sur 48 heures</h2>${alertes.length > 1 ? `<button type="button" id="b-pause"></button>` : ''}<a href="#/alertes">Toute la semaine</a></div><ol class="fil">${alertes.map((g, k) => `<li><button type="button" data-k="${k}"><i class="n n${g.l}"></i><span>${esc(nomLieu(g.tete))}</span><span>${esc(titre(g.tete))}</span></button></li>`).join('')}</ol></div></div>
-      <a class="suite" href="#suite">Priorités, AES et monde</a>
-      <div class="sc-d"><h2>Conflits, articles en 7 jours</h2><ul class="theatres">${theatres.map(([c, n]) => `<li><button type="button" data-c="${c.id}" aria-pressed="false"><span>${esc(c.court)}</span><b>${nb(n)}</b></button></li>`).join('')}</ul><div class="sujet" id="sujet"></div></div></section>
-      <div class="parties"><section class="partie"><header><h2>${maj(jourLong(Date.now()))}</h2><p id="neufs">${A.partiel ? '' : neufs()}</p></header><p class="enonce">${enonce()}</p></section>`
-      + partie('Priorités de la semaine', A.dossiers ? `Synthèse rédigée le ${dateFr(A.dossiers.generatedAt)}.` : '', !s ? vide('La synthèse n’est pas disponible.') : s.brut ? `<p>${esc(s.brut)}</p>` : `<ol class="priorites">${s.pri.map(p => `<li>${couper(p)}</li>`).join('')}</ol><div class="annexes">${s.vigilance ? `<details><summary>Points de vigilance</summary><div class="texte petit">${A.enListe(s.vigilance)}</div></details>` : ''}${s.croise ? `<details><summary>Effet croisé pour l’AES</summary><p class="petit">${esc(maj(s.croise))}</p></details>` : ''}</div>`)
-      + partie('Burkina Faso et AES', 'Relevé automatique des dernières 48 heures. <a href="#/depeches?sujet=aes">Toutes les dépêches</a>', `<div class="deux">${liste(aes, {}, 'Aucune dépêche relevée sur les dernières 48 heures.')}</div>`)
-      + partie('Ce dont parlent le plus de sources, hors AES', 'Relevé automatique des dernières 36 heures.', `<div class="deux">${liste(monde, { court: 1 }, 'Aucun fait n’est repris par au moins trois sources.')}</div>`) + '</div>';
-    v.querySelector('.suite').onclick = e => { e.preventDefault(); v.querySelector('.parties').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
-    if (A.partiel) A.entiere.then(() => { const z = $('#neufs'); if (z && !A.partiel) z.textContent = neufs(); });
-    scene(v, alertes);
+    const aes = rec(48).filter(g => !pris.has(g) && estAES(g.tete)).sort((a, b) => poids(b) - poids(a)).slice(0, 4).map(g => { pris.add(g); return vitrine(g); });
+    const portee = g => g.n + (g.tete.c.length ? 2 : 0) + (GW.pertinence(g.tete.z, g.tete.h) === 'A' ? 2 : 0);
+    const monde = parLieu(rec(36).filter(g => !pris.has(g) && g.n >= 3 && g.tete.h && !estAES(g.tete)).sort((a, b) => portee(b) - portee(a)).map(vitrine), 4);
+    const s = A.synthese(), neufs = () => { const n = A.avant && !A.partiel ? A.groupes.filter(g => g.ms > A.avant && estAES(g.tete)).length : 0; return n ? pluriel(n, 'nouveauté', 'nouveautés') + ' depuis ta dernière visite' : ''; };
+    const faits = (l, rien) => l.length ? `<ul class="faits">${l.map(g => `<li data-v="${lieu(g.tete)}">${versFait(g)}<p>${g.l > 1 ? niv(g.l) : ''}${esc(nomSource(g.tete))}${autres(g)}, ${g.tete.i ? 'date non fournie' : quand(g.tete.ms)}${g.tete.f ? ', titre traduit' : ''}</p></li>`).join('')}</ul>` : vide(rien);
+    const etape = (id, corps, suite) => `<section class="etape${id === 'e-alerte' ? ' ici' : ''}" id="${id}"><div class="corps">${corps}</div>${suite ? `<a class="suite" href="#${suite[0]}">${suite[1]}</a>` : ''}</section>`;
+    v.innerHTML = `<h1 class="hors-vue">Situation du ${jourLong(Date.now())}</h1>`
+      + etape('e-alerte', `<div class="une" id="une">${alertes.length ? '' : vide('Aucune alerte sur les dernières 48 heures.')}</div>${alertes.length > 1 ? `<div class="lieux"><ol aria-label="Autres alertes des dernières 48 heures">${alertes.map((g, k) => `<li><button type="button" data-k="${k}" title="${esc(titre(g.tete))}"><i class="n${g.l}"></i>${esc(nomLieu(g.tete))}</button></li>`).join('')}<li><button type="button" id="b-pause"></button></li></ol></div>` : ''}`, ['e-aes', 'Burkina Faso et AES'])
+      + etape('e-aes', `<h2>Burkina Faso et AES</h2><p class="sous" id="neufs">${neufs()}</p>${faits(aes, 'Aucune dépêche relevée sur les dernières 48 heures.')}<a class="tout" href="#/depeches?sujet=aes">Toutes les dépêches de l’AES</a>`, ['e-monde', 'Ailleurs dans le monde'])
+      + etape('e-monde', `<h2>Ailleurs dans le monde</h2><p class="sous">Faits repris par au moins trois sources</p>${faits(monde, 'Aucun fait n’est repris par au moins trois sources.')}<a class="tout" href="#/depeches">Toutes les dépêches</a>`, ['e-priorites', 'Priorités de la semaine'])
+      + etape('e-priorites', `<h2>Priorités de la semaine</h2>${A.dossiers ? `<p class="sous">Synthèse rédigée le ${dateFr(A.dossiers.generatedAt)}</p>` : ''}${!s ? vide('La synthèse n’est pas disponible.') : s.brut ? `<details class="brut"><summary>Lire la synthèse</summary><p>${esc(s.brut)}</p></details>` : `<ol class="priorites">${s.pri.map(p => { const c = chapeau(p); return `<li>${c.length + 2 > p.length ? `<p>${esc(c)}</p>` : `<details name="priorite"><summary>${esc(c)}</summary><p>${esc(p)}</p></details>`}</li>`; }).join('')}</ol>`}<a class="tout" href="#/livrables?type=jour">Le brief du jour, avec les points de vigilance</a>`);
+    v.querySelectorAll('.suite').forEach(b => b.onclick = e => { e.preventDefault(); $(b.getAttribute('href')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+    if (A.partiel) A.entiere.then(() => { const z = $('#neufs'); if (z) z.textContent = neufs(); });
+    scene(v, alertes, monde);
   } };
-  /* Le relevé de la veille, dit en une phrase plutôt qu'en tuiles. */
-  function enonce() {
-    if (!A.stats) return ''; const J = A.stats.jours, auj = GW.jourDe(Date.parse(A.stats.genere)), pleins = Object.keys(J).sort().filter(j => j < auj); if (pleins.length < 8) return 'Les relevés sont trop récents pour être comparés.';
-    const h = J[pleins[pleins.length - 1]], sem = pleins.slice(-8, -1).map(j => J[j]), T = sem.reduce((s, d) => s + d.t, 0), moy = Math.round(T / 7), p = h.bf / h.t, p0 = sem.reduce((s, d) => s + d.bf, 0) / T, chaud = GW.CONFLITS.map(c => [c, h.c[c.id] || 0]).sort((a, b) => b[1] - a[1])[0], s7 = A.groupes.filter(g => g.l >= 2).length, der = pleins[pleins.length - 1], qd = der === GW.jourDe(Date.now() - JOUR) ? 'hier' : 'le ' + jourLong(der + 'T12:00Z'), change = (A.stats.ruptures || []).some(r => pleins.slice(-8).includes(r.d));
-    const e = p / p0 - 1, place = `Le Burkina Faso y occupe <b>${pct(p)}</b>, ${Math.abs(e) < .1 ? `une part presque inchangée par rapport à la semaine d’avant (${pct(p0)})` : e > 0 ? `davantage que la semaine d’avant (${pct(p0)})` : `moins que la semaine d’avant (${pct(p0)})`}`;
-    return `L’agent a relevé <b>${nb(h.t)}</b> articles ${qd}, quand la semaine précédente en comptait ${nb(moy)} par jour${change ? ' ; la liste des sources a toutefois changé entre-temps, si bien que ces deux volumes se comparent avec prudence' : ''}. ${place}, tandis que <a href="#/dossiers/${chaud[0].id}">${esc(chaud[0].court)}</a> était ce jour-là le conflit le plus couvert, avec ${pluriel(chaud[1], 'article', 'articles')}. En sept jours, <a href="#/alertes?niveau=2&zone=tout">${pluriel(s7, 'alerte élevée ou critique', 'alertes élevées ou critiques')}</a> ${s7 > 1 ? 'ont' : 'a'} été signalée${s7 > 1 ? 's' : ''}.`;
-  }
-  /* La visite : une alerte à la fois. Le globe tourne vers le lieu, la couronne et la colonne de droite suivent. */
-  function scene(v, alertes) {
-    const DUREE = 11000, g = $('.sc-g'), une = $('#une'), pause = $('#b-pause'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches; let k = 0, tours = 0, joue = alertes.length > 1 && !calme, reste = DUREE, avant = performance.now(), minuteur;
-    g.style.setProperty('--duree', DUREE + 'ms');
-    const sujet = o => {
-      v.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === o.c))); const z = $('#sujet'); if (!A.stats) return; const P = partParJour(o.f); O.couronne(P);
-      const e = P.n0 >= 12 && P.avant ? P.part / P.avant - 1 : null;
-      z.innerHTML = `<b class="num">${pct(P.part)}</b><p>des articles de la semaine portent sur ${o.c ? 'le dossier ' : ''}<a href="${o.url}">${esc(o.nom)}</a>${e === null ? '' : Math.abs(e) < .1 ? ', une part stable' : `, une part en ${e > 0 ? 'hausse' : 'baisse'} de ${Math.round(Math.abs(e) * 100)} %`}.</p><p class="discret">La couronne montre cette part jour par jour ; son maximum date du ${jourCourt(P.haut.j + 'T12:00Z')} (${pct(P.haut.p)}). La teinte d’un pays indique combien d’articles le citent.</p>`; typo(z);
-    };
-    const conflit = id => { A.viser(id); sujet({ c: id, nom: GW.CONFLIT[id].court, url: '#/dossiers/' + id, f: d => d.c[id] }); };
-    const pays = p => sujet({ nom: nomPays(p), url: '#/depeches?sujet=p' + p, f: d => d.p[p] });
+  /* L'intitulé d'une priorité : ses premiers mots, repris tels quels jusqu'à la première ponctuation. */
+  function chapeau(p) { const m = /[,.;:](?=\s|$)|\s\(/.exec(p.slice(4)); if (m && m.index < 92) return p.slice(0, m.index + 4); const c = p.slice(0, 88); return p.length > 88 ? c.slice(0, c.lastIndexOf(' ')) + '…' : p; }
+  /* Une alerte à la fois, puis le globe suit l'écran affiché et le titre survolé. */
+  function scene(v, alertes, monde) {
+    const DUREE = 11000, E = [...v.querySelectorAll('.etape')], une = $('#une'), pause = $('#b-pause'), rangee = $('.lieux'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches; let k = 0, tours = 0, ici = -1, joue = alertes.length > 1 && !calme, reste = DUREE, avant = performance.now();
+    if (rangee) rangee.style.setProperty('--duree', DUREE + 'ms');
+    const points = l => l.map((g, n) => { const r = repere(lieu(g.tete)); return r && { id: n, lo: r.lo, la: r.la, coul: g.l ? 'a' + g.l : 'encre', b: `${nomLieu(g.tete)}\n${titre(g.tete)}` }; }).filter(Boolean);
+    const viserAlerte = () => { O.relier($('#ancre')); A.viser(lieu(alertes[k].tete)); };
     function montrer(n, geste) {
-      k = n; g.classList.remove('lache'); const x = alertes[k].tete, l = lieu(x); une.innerHTML = ligne(alertes[k], { jalon: 1, court: 1 }); typo(une); une.classList.remove('change'); void une.offsetWidth; une.classList.add('change');
-      v.querySelectorAll('.fil button').forEach((b, q) => q === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); O.relier($('#ancre')); A.viser(l);
-      const c = x.c[0] || (estAES(x) ? 'c_aes' : ''); if (c) sujet({ c, nom: GW.CONFLIT[c].court, url: '#/dossiers/' + c, f: d => d.c[c] }); else if (GW.PAYS[l.split(',')[0]]) pays(l.split(',')[0]);
+      k = n; const g = alertes[k], x = g.tete, t = titre(x);
+      une.innerHTML = `<p class="jalon" id="ancre">${niv(g.l)}<time datetime="${x.d}">${x.i ? 'date non fournie' : quand(x.ms)}</time></p>${versFait(g)}<p class="source">${esc(nomSource(x))}${autres(g) || ', seule source pour l’instant'}${x.f ? ', titre traduit' : ''}</p>`; une.classList.toggle('long', t.length > 95); typo(une); if (ici >= 0) { une.classList.remove('change'); void une.offsetWidth; une.classList.add('change'); }   // à l'ouverture, le titre est là tout de suite
+      v.querySelectorAll('[data-k]').forEach((b, q) => q === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); viserAlerte();
       if (geste) lire(false); reste = DUREE; avant = performance.now();
     }
-    const etiquette = () => { g.classList.toggle('lit', joue); if (pause) { pause.innerHTML = i(joue ? 'pause' : 'lire'); pause.title = joue ? 'Arrêter le défilement des alertes' : 'Faire défiler les alertes'; pause.setAttribute('aria-label', pause.title); } };
-    function lire(o) { joue = o; tours = 0; reste = DUREE; avant = performance.now(); etiquette(); }
-    /* La lecture attend que l'on ait fini : souris posée sur le texte, clavier dans la colonne, page masquée ou défilée. */
-    const tenu = () => document.hidden || g.matches(':hover') || g.contains(document.activeElement) && document.activeElement.matches(':focus-visible') || scrollY > 160;
-    minuteur = setInterval(() => { const t = performance.now(), h = tenu(); g.classList.toggle('tenu', h); if (joue && !h) { reste -= t - avant; if (reste <= 0) { montrer((k + 1) % alertes.length); if (++tours >= 8) lire(false); } } avant = t; }, 200);
-    visite1 = () => clearInterval(minuteur);
-    v.querySelectorAll('.fil button').forEach(b => b.onclick = () => montrer(+b.dataset.k, true)); if (pause) pause.onclick = () => { lire(!joue); if (joue && !v.querySelector('.fil [aria-current]')) montrer(k); };
-    const quitter = () => { lire(false); g.classList.add('lache'); O.relier(null); v.querySelectorAll('.fil [aria-current]').forEach(b => b.removeAttribute('aria-current')); }, choisir = id => { quitter(); conflit(id); };
-    O.surPays = p => { if (!GW.PAYS[p] || !A.stats) return; quitter(); A.viser(p); pays(p); };
-    v.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choisir(b.dataset.c)); O.surMarque = choisir;
-    etiquette(); if (alertes.length) montrer(0); else if (A.stats) conflit('c_aes');
-  }
-  /* Première phrase visible, le reste au clic. */
-  function couper(t) {
-    let p = 0, k = -1; for (let n = 0; n < t.length - 25 && n < 280; n++) { if (t[n] === '(') p++; else if (t[n] === ')') p--; else if (!p && n > 30 && /[.;]/.test(t[n]) && /\s/.test(t[n + 1])) { k = n; break; } }   // jamais de coupure au milieu d'une parenthèse
-    const m = k > 0 && [0, t.slice(0, k + 1), t.slice(k + 2).trim()]; return m ? `${esc(m[1].replace(/;$/, '.'))}<details><summary>Lire la suite</summary><p class="petit">${esc(maj(m[2]))}</p></details>` : esc(t);
+    function lire(o) { joue = o; tours = 0; reste = DUREE; avant = performance.now(); if (!pause) return; rangee.classList.toggle('lit', joue); pause.innerHTML = i(joue ? 'pause' : 'lire'); pause.title = joue ? 'Arrêter le défilement des alertes' : 'Faire défiler les alertes'; pause.setAttribute('aria-label', pause.title); }
+    surFait = li => { vise = li; v.querySelectorAll('.faits .vise').forEach(e => e.classList.remove('vise')); if (!li || !li.closest('.faits')) return; li.classList.add('vise'); if (!A.viser(li.dataset.v)) O.repos(-1.5, 12.3); O.relier(li.querySelector('.titre')); };
+    function entrer(n) { ici = n; vise = null; E.forEach((e, q) => e.classList.toggle('ici', q === n)); tourner(n); }
+    /* Ce que le globe montre pour l'écran affiché ; le texte, lui, n'est pas récrit. */
+    function tourner(n) {
+      surFait(null); O.relier(null); O.marquer(n === 0 ? points(alertes) : n === 2 ? points(monde).filter(q => { const li = E[2].querySelectorAll('.faits li')[q.id]; return li && li.offsetParent; }) : []);
+      if (n === 0) alertes.length ? viserAlerte() : A.viser('c_aes'); else if (n === 1) A.viser('c_aes'); else if (n === 2 && monde.length) surFait(E[2].querySelector('li')); else O.repos(-1.5, 12.3);
+    }
+    defiler = () => { const y = innerHeight / 2, n = E.findIndex(e => e.getBoundingClientRect().bottom > y); if (n >= 0 && n !== ici) entrer(n); };
+    reprendre = () => tourner(ici);
+    O.surMarque = n => { if (ici === 0) montrer(n, true); else surFait(E[ici].querySelectorAll('.faits li')[n]); };
+    O.surPays = p => { if (GW.PAYS[p]) location.hash = '#/depeches?sujet=p' + p; };
+    /* La lecture attend que l'on ait fini : souris posée sur le texte, clavier dans la page, onglet masqué ou autre écran. */
+    const tenu = () => document.hidden || ici !== 0 || E[0].firstElementChild.matches(':hover') || E[0].contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+    const minuteur = setInterval(() => { const t = performance.now(), h = tenu(); if (rangee) rangee.classList.toggle('tenu', h); if (joue && !h) { reste -= t - avant; if (reste <= 0) { montrer((k + 1) % alertes.length); if (++tours >= 8) lire(false); } } avant = t; }, 200);
+    quitter = () => clearInterval(minuteur);
+    v.querySelectorAll('[data-k]').forEach(b => b.onclick = () => montrer(+b.dataset.k, true)); if (pause) pause.onclick = () => lire(!joue);
+    lire(joue); if (alertes.length) montrer(0); entrer(0); defiler();
   }
 
   /* ---------- PAGE : ALERTES ---------- */
@@ -316,7 +298,7 @@
     if (!monde && !(await chargerMonde())) throw new Error('fond de carte absent');
     const el = $('#carte'); if (!el) return; if (!A.stats) { el.innerHTML = vide('Les statistiques n’ont pas pu être chargées.'); return; }
     /* Le cadre s'élargit à la forme de l'écran ; la marge gagnée à gauche, en mer, reçoit le titre. */
-    const F = el.clientWidth / Math.max(200, el.clientHeight), lx = Math.max(C[3], C[4] * F), ly = Math.max(C[4], C[3] / F); C[1] -= (lx - C[3]) * (cadre === 'monde' ? .5 : .72); C[2] -= (ly - C[4]) / 2; C[3] = lx; C[4] = ly;
+    const F = el.clientWidth / Math.max(200, el.clientHeight), lx = Math.max(C[3], C[4] * F), ly = Math.max(C[4], C[3] / F); v.classList.toggle('gros-plan', cadre !== 'monde'); C[1] -= (lx - C[3]) * (cadre === 'monde' ? .5 : .72); C[2] -= (ly - C[4]) / 2; C[3] = lx; C[4] = ly;
     const J = A.stats.jours, js = semaine(), [, X, Y, W, H] = C, u = W / Math.max(300, el.clientWidth);   // u : un pixel de l'écran, en unités de la carte
     const dedans = p => p.x > X + 4 * u && p.x < X + W - 4 * u && p.y > Y + 4 * u && p.y < Y + H - 4 * u;
     const pays = {}; GW.LISTE_PAYS.forEach(p => { const n = GW.somme(J, js, d => d.p[p.code]), [x, y] = projeter(p.lng, p.lat); pays[p.code] = { id: p.code, nom: p.nom, n, x, y }; });
@@ -325,10 +307,11 @@
     /* Un nom ne s'écrit que s'il ne recouvre ni un autre nom ni un cercle. */
     const libre = (x, y, w, h) => { if (x < X || x + w > X + W || y < Y || y + h > Y + H || pris.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1])) return false; pris.push([x, y, w, h]); return true; };
     const nom = (p, r) => { const t = mode === 'pays' ? p.nom : `${p.nom} (${nb(p.n)})`, w = t.length * 6.7 * u, h = 15 * u; for (const [x, y, a] of r ? [[p.x + r + 5 * u, p.y - h / 2, 'start'], [p.x - r - 5 * u - w, p.y - h / 2, 'end'], [p.x - w / 2, p.y + r + 2 * u, 'middle'], [p.x - w / 2, p.y - r - h - 2 * u, 'middle']] : [[p.x - w / 2, p.y - h / 2, 'middle'], [p.x - w / 2, p.y - h * 1.5, 'middle'], [p.x - w / 2, p.y + h * .5, 'middle'], [p.x - w / 2, p.y + h * 1.4, 'middle']]) if (libre(x, y, w, h)) return `<text x="${a === 'start' ? x : a === 'end' ? x + w : x + w / 2}" y="${y + h * .78}" text-anchor="${a}" style="font-size:${12.5 * u}px;stroke-width:${3 * u}px"${mode === 'pays' ? ` data-id="${p.id}"` : ''}>${esc(t)}</text>`; return ''; };
-    const vus = l.filter(dedans);
+    const vus = l.filter(dedans), f = cadre !== 'monde' && innerWidth > 1079 && v.querySelector('.filtres');
+    if (f) { const a = f.getBoundingClientRect(), b = el.getBoundingClientRect(); pris.push([X, Y + (a.top - b.top) * u, (a.right - b.left) * u, H], [X, Y + H - 62 * u, W, 62 * u]); }   // aucun nom à moitié caché par la marge
     if (mode === 'conflits') { const R = p => (5 + 21 * Math.sqrt(p.n / max)) * u; vus.forEach(p => pris.push([p.x - R(p), p.y - R(p), 2 * R(p), 2 * R(p)])); s += vus.map(p => `<circle class="p" data-id="${p.id}" cx="${p.x}" cy="${p.y}" r="${R(p)}" tabindex="0" role="button" data-b="${esc(p.nom + '\n' + pluriel(p.n, 'article', 'articles'))}" aria-label="${esc(p.nom)}, ${pluriel(p.n, 'article', 'articles')}" stroke-width="${2 * u}"/>`).join('') + vus.map(p => nom(p, R(p))).join(''); }
     else s += vus.slice(0, cadre === 'monde' ? 16 : 40).map(p => nom(p, 0)).join('');
-    el.innerHTML = `<svg viewBox="${X} ${Y} ${W} ${H}" class="fond" role="img" aria-label="Carte, ${C[0]}" style="--trait-carte:${.7 * u}px">${s}</svg><div class="pied-carte${cadre === 'monde' ? ' large' : ''}">${mode === 'pays' ? `<div class="echelle"><span>Moins de 5</span>${[1, 2, 3, 4, 5, 6].map(k => `<i style="background:var(--q${k})"></i>`).join('')}<span>400 articles et plus</span></div>` : ''}<p class="petit discret">Fond : Natural Earth. Tracés très simplifiés, sans valeur de position sur les frontières ni sur les territoires contestés.</p></div>`;
+    el.innerHTML = `<svg viewBox="${X} ${Y} ${W} ${H}" class="fond" role="img" aria-label="Carte, ${C[0]}" style="--trait-carte:${.7 * u}px">${s}</svg><div class="pied-carte${cadre === 'monde' ? ' large' : ''}">${mode === 'pays' ? `<div class="legende">${['Moins de 20', '20 à 99', '100 à 299', '300 et plus'].map((t, k) => `<span><i style="background:var(--q${k + 1})"></i>${t}</span>`).join('')}</div>` : ''}<p class="petit discret">Fond : Natural Earth. Tracés très simplifiés, sans valeur de position sur les frontières ni sur les territoires contestés.</p></div>`;
     const detail = id => {
       const z = $('#c-detail'), p = l.find(x => x.id === id); z.dataset.id = id || ''; el.querySelectorAll('.p').forEach(e => e.classList.toggle('choisi', e.dataset.id === id));
       if (!p) { z.innerHTML = `<h2>${cadre === 'monde' ? 'Les plus cités' : 'Les plus cités sur cette carte'}</h2><table style="margin-top:6px"><tbody>${vus.slice(0, 12).map(x => `<tr><td><button type="button" class="btn nu" data-d="${x.id}">${esc(x.nom)}</button></td><td class="n">${nb(x.n)}</td></tr>`).join('')}</tbody></table>`; z.querySelectorAll('[data-d]').forEach(b => b.onclick = () => detail(b.dataset.d)); return; }
@@ -361,7 +344,7 @@
     if (courante && courante.fin) courante.fin(); courante = P; masquerBulle();
     document.title = (P.titre || 'GéoWatch') + ' — GéoWatch';
     document.querySelectorAll('#menu a').forEach(a => a.dataset.p === p ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    document.body.dataset.page = v.dataset.page = p || 'situation'; situer();
+    document.body.dataset.page = v.dataset.page = p || 'situation'; v.className = ''; situer();
     // Une page en panne ne doit jamais emporter les autres.
     const rate = e => { console.error(e); if (courante !== P) return; v.innerHTML = A.entete(P.titre, '', '') + `<div class="avis grave">Cette page n’a pas pu s’afficher (${esc(e.message)}). Les autres restent utilisables.</div>`; };
     // Sans données, on affiche l'erreur seule : écrire « aucune alerte » serait faux.
@@ -404,11 +387,11 @@
     const fond = chargerMonde(); await ouvrir(); visite(); fraicheur(); pastille(); afficher(true);
     if (A.partiel) A.entiere.then(() => { fraicheur(); pastille(); const { p, arg } = lireAdresse(), z = $('#d-depeches'); if (['depeches', 'livrables'].includes(p)) afficher(true); else if (z && p === 'dossiers') { z.innerHTML = A.partiel ? vide(enAttente()) : liste(A.groupes.filter(g => g.tete.c.includes(arg)).slice(0, 8), { court: 1 }, 'Aucune dépêche sur sept jours.'); typo(z); } });
     /* Le globe s'ajoute dès que son fond est prêt ; sans lui, le site reste entier. */
-    fond.then(m => { if (!m) return; const t = $('#globe'); O.installer(t, m); chargerGlobe(); O.surPointe = (b, x, y) => b ? bulle(b, x, y) : masquerBulle(); poserGlobe(true); O.poser({}, false); const { p, arg } = lireAdresse(), c = document.querySelector('.fil [aria-current]'); if (p === '' && c) { const j = $('.sc-g').classList.contains('lit'); c.click(); if (j && $('#b-pause')) $('#b-pause').click(); } else if (p === 'dossiers' && GW.CONFLIT[arg]) A.viser(arg); else O.repos(-1.5, 12.3); }).catch(e => console.error(e));
-    let vise = '', tv; const suivre = e => { const z = e.target.closest && e.target.closest('[data-v]'); if (!z || !large() || z.dataset.v === vise) return; clearTimeout(tv); tv = setTimeout(() => { vise = z.dataset.v; A.viser(vise); }, 130); }; document.addEventListener('pointerover', suivre); document.addEventListener('focusin', suivre);
-    addEventListener('scroll', () => { if (document.body.dataset.page === 'situation' && large()) poserGlobe(); }, { passive: true });
+    fond.then(m => { if (!m) return; const t = $('#globe'); O.installer(t, m); chargerGlobe(); O.surPointe = (b, x, y) => b ? bulle(b, x, y) : masquerBulle(); poserGlobe(true); O.poser({}, false); const { p, arg } = lireAdresse(); if (reprendre) reprendre(); else if (p === 'dossiers' && GW.CONFLIT[arg]) A.viser(arg); else O.repos(-1.5, 12.3); }).catch(e => console.error(e));
+    let tv; const suivre = e => { const z = e.target.closest && e.target.closest('li[data-v]'); if (!z || innerWidth < 761 || z === vise) return; clearTimeout(tv); tv = setTimeout(() => { if (!z.isConnected) return; vise = z; surFait ? surFait(z) : A.viser(z.dataset.v); }, 130); }; document.addEventListener('pointerover', suivre); document.addEventListener('focusin', suivre);
+    addEventListener('scroll', () => { if (defiler) { defiler(); O.redessiner(); } }, { passive: true });
     // Sur téléphone, la barre d'adresse qui se replie ne doit pas effacer le détail choisi sur la carte.
-    let tr, lw = innerWidth; addEventListener('resize', () => { O.taille(); poserGlobe(true); situer(); clearTimeout(tr); tr = setTimeout(() => { if (innerWidth === lw && !large()) return; lw = innerWidth; if (document.body.dataset.page === 'carte') afficher(true); }, 200); });
+    let tr, lw = innerWidth; addEventListener('resize', () => { O.taille(); poserGlobe(true); situer(); if (defiler) defiler(); clearTimeout(tr); tr = setTimeout(() => { if (innerWidth === lw && !large()) return; lw = innerWidth; if (document.body.dataset.page === 'carte') afficher(true); }, 200); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { situer(); poserGlobe(true); });
     addEventListener('hashchange', () => afficher());
     setInterval(verifier, 5 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verifier(); });
