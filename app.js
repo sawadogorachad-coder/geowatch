@@ -84,7 +84,7 @@
     const neuf = A.avant && g.ms > A.avant ? '<span class="neuf">Nouveau</span>' : '';
     if (g.l) bouts.push(niv(g.l));
     bouts.push(neuf);
-    bouts.push(`<span>${esc(s.nom || x.s)}</span>`, `<span class="cote" title="Fiabilité de la source, de A (référence) à D (média d’État engagé)">${s.cote || '?'}</span>`);
+    bouts.push(`<span>${esc(s.nom || x.s)}</span>`, `<span class="cote" title="Fiabilité de la source, de A (référence) à D (média à lire comme l’expression d’une position)">${s.cote || '?'}</span>`);
     const date = `<time datetime="${x.d}">${x.i ? 'date non fournie' : quand(x.ms)}</time>`;
     bouts.push(date);
     if (x.p.length) bouts.push(`<span>${x.p.slice(0, 3).map(nomPays).join(', ')}</span>`);

@@ -155,7 +155,7 @@ export function courriel(veille, GW, sources) {
   const monde = jour.filter(x => !pris.has(x.id) && x.c.length && (x.n || 1) > 2).sort((a, b) => b.n - a.n).slice(0, 8);
   return `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:660px;color:#1b2a3d;line-height:1.45"><p style="font-size:12px;color:#667;margin:0">Relevé automatique du ${new Date(veille.genere).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Ouagadougou' })}</p>`
     + bloc('Alertes critiques et élevées des dernières 24 heures', alertes, 'Aucune alerte de ce niveau.') + bloc('Burkina Faso et AES', aes, 'Aucune dépêche relevée.') + (silence ? `<p style="font-size:13px;color:#667;margin:10px 0 0">${net(silence)}</p>` : '') + bloc('Ailleurs dans le monde', monde, 'Rien de repris par plusieurs sources.')
-    + '<p style="font-size:12px;color:#667;margin-top:24px">Ces titres sont relevés et classés automatiquement ; ils doivent être vérifiés avant tout usage.</p></div>';
+    + '<p style="font-size:12px;color:#667;margin-top:24px">Ces titres sont ceux des médias cités, repris tels quels ou traduits automatiquement : leurs mots n’engagent que leurs auteurs. Ils sont classés par un programme et doivent être vérifiés avant tout usage.</p></div>';
 }
 // Une clé collée avec un retour à la ligne serait citée en entier dans le message d'erreur : on retire tous les blancs, et on ne recopie jamais ce message.
 const cleDe = nom => (process.env[nom] || '').replace(/\s+/g, '');

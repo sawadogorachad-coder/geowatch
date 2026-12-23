@@ -14,7 +14,7 @@ Plateforme de veille géopolitique centrée sur le Burkina Faso et l’AES. Site
 | Carte | Conflits suivis et pays cités |
 | Livrables | Brief du jour, note de situation, revue de presse, bulletin (Word, impression, courriel) |
 | Hypothèses | Analyse des hypothèses concurrentes (ACH) |
-| Sources | Les 156 flux, dont les sites officiels, avec leur cote et leur état |
+| Sources | Les 155 flux, dont les sites officiels, avec leur cote et leur état |
 | Méthode | Règles de la cellule, matrice de pertinence, sauvegarde des données |
 
 ## D’où viennent les données

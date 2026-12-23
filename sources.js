@@ -111,7 +111,6 @@
     ['maison_blanche', 'Maison-Blanche', 'https://www.whitehouse.gov/news/feed/', 'US', 'en', 'occident', 'Source officielle', 'C', 1],
     ['pentagone', 'Pentagone (défense américaine)', 'https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=20', 'US', 'en', 'occident', 'Source officielle', 'C', 1],
     ['acled', 'ACLED — Armed Conflict Location & Event Data', 'https://acleddata.com/rss.xml', 'INT', 'en', 'occident', 'Centre de recherche', 'A', 0],
-    ['adf', 'Africa Defense Forum (magazine de l’AFRICOM)', 'https://adf-magazine.com/fr/feed/', 'US', 'fr', 'occident', 'Média', 'D', 1],
     ['atlantic', 'Atlantic Council', 'https://www.atlanticcouncil.org/feed/', 'US', 'en', 'occident', 'Centre de recherche', 'B', 0],
     ['bbc_africa', 'BBC Africa', 'https://feeds.bbci.co.uk/news/world/africa/rss.xml', 'UK', 'en', 'occident', 'Média', 'B', 1],
     ['bbc_afr', 'BBC Afrique (FR)', 'https://feeds.bbci.co.uk/afrique/rss.xml', 'UK', 'fr', 'occident', 'Média', 'B', 1],
