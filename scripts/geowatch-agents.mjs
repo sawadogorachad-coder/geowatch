@@ -1,11 +1,13 @@
 /* ==========================================================================
    GéoWatch — AGENT DE COLLECTE
-   Exécuté par GitHub Actions toutes les trois heures environ. Il lit les flux,
-   applique les règles de noyau.js (les mêmes que celles du site) et écrit :
+   Appelé très souvent par GitHub Actions, il ne travaille que si le dernier relevé a près de
+   deux heures ou si le courriel du matin reste à envoyer. Il lit alors les flux, applique les règles de noyau.js (les mêmes que celles du site) et écrit :
      data/generated/veille.json          les dépêches des 7 derniers jours
      data/generated/accueil.json         l'extrait léger qui ouvre le site sans attendre la liste entière
      data/generated/stats-history.json   les statistiques, jour par jour
      data/generated/memoire-agent.json   les articles déjà comptés (pour ne jamais compter deux fois)
+     data/generated/courriel.json        le jour du dernier courriel confié à l'envoi et, s'il n'est pas parti, la raison
+   Lancé avec le mot « envoyer », il expédie le courriel du jour ; GitHub ne l'appelle ainsi qu'une fois la veille publiée.
    Il n'écrit AUCUNE analyse : il relève, date, classe et compte.
    Les dossiers rédigés (dossiers.json) sont produits ailleurs ; il n'y touche pas.
    ========================================================================== */
@@ -29,6 +31,18 @@ async function lire(nom, defaut) {
   let texte; try { texte = await fs.readFile(path.join(SORTIE, nom), 'utf8'); } catch { return defaut; }
   // Un fichier présent mais illisible arrête tout : mieux vaut un passage manqué qu'un historique effacé.
   try { return JSON.parse(texte); } catch { throw new Error(nom + ' est illisible : passage annulé pour ne pas perdre l’historique.'); }
+}
+
+/* ---------- Faut-il travailler à ce passage ? ----------
+   GitHub saute ou retarde beaucoup de passages : du 10 au 22 décembre 2026, il en a lancé 3 ou 4 par jour sur 9 demandés.
+   On lui en demande donc un tous les quarts d'heure, et la plupart s'arrêtent ici. */
+const ECART = 110 * 60000, HEURE_COURRIEL = 7, ESSAIS = 3;
+export function decider(genere, courrier, maintenant, mode = {}) {
+  const d = new Date(maintenant), jour = d.toISOString().slice(0, 10), c = courrier || {}, age = maintenant - Date.parse(genere || '');
+  // Ouagadougou vit à l'heure universelle : 7 h ici sont 7 h là-bas. Un envoi raté est retenté, trois fois au plus dans la journée.
+  const attendu = d.getUTCHours() >= HEURE_COURRIEL && (c.jour !== jour || (!!c.rate && c.essais < ESSAIS));
+  const courriel = mode.courriel === 'oui' || (mode.courriel !== 'non' && attendu);
+  return { relever: !!mode.force || courriel || !(age < ECART), courriel, jour, age };
 }
 
 /* ---------- Lecture des flux ---------- */
@@ -126,7 +140,8 @@ async function traduire(items, langue) {
   return { demandes: aFaire.length, faits, souci };
 }
 
-/* ---------- Courriel quotidien (facultatif) ---------- */
+/* ---------- Courriel quotidien (facultatif) ----------
+   Il part au premier passage qui suit 7 h, quelle que soit l'heure à laquelle GitHub le lance, et seulement si la veille a été publiée. */
 const net = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function courriel(veille, GW, sources) {
   const nom = Object.fromEntries(sources.map(s => [s.id, s.nom])), depuis = Date.parse(veille.genere) - 86400000;
@@ -134,24 +149,27 @@ export function courriel(veille, GW, sources) {
   const ligne = x => `<li style="margin:0 0 9px"><a href="${net(x.u)}" style="color:#1757ac;text-decoration:none">${net(x.f || x.t)}</a><br><span style="color:#667;font-size:12px">${net(nom[x.s] || x.s)}${x.n > 1 ? ` · ${x.n} sources en parlent` : ''}${x.l ? ` · alerte ${GW.NIVEAUX[x.l].toLowerCase()}` : ''}</span></li>`;
   const bloc = (titre, l, vide) => `<h2 style="font-size:16px;color:#0e3d7e;margin:22px 0 10px">${titre}</h2>` + (l.length ? `<ul style="padding-left:18px;margin:0">${l.map(ligne).join('')}</ul>` : `<p style="color:#667;margin:0">${vide}</p>`);
   const alertes = jour.filter(x => x.l >= 2).sort((a, b) => b.l - a.l || (a.d < b.d ? 1 : -1)).slice(0, 8), pris = new Set(alertes.map(x => x.id));
+  const silence = GW.silence(veille.items, Date.parse(veille.genere));
   const poids = x => (x.l || 0) * 4 + (x.n || 1) + (x.c.includes('c_aes') ? 3 : 0);
   const aes = jour.filter(x => !pris.has(x.id) && (x.c.includes('c_aes') || x.p.some(p => GW.AES.includes(p)))).sort((a, b) => poids(b) - poids(a)).slice(0, 12); aes.forEach(x => pris.add(x.id));
   const monde = jour.filter(x => !pris.has(x.id) && x.c.length && (x.n || 1) > 2).sort((a, b) => b.n - a.n).slice(0, 8);
   return `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:660px;color:#1b2a3d;line-height:1.45"><p style="font-size:12px;color:#667;margin:0">Relevé automatique du ${new Date(veille.genere).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Ouagadougou' })}</p>`
-    + bloc('Alertes critiques et élevées des dernières 24 heures', alertes, 'Aucune alerte de ce niveau.') + bloc('Burkina Faso et AES', aes, 'Aucune dépêche relevée.') + bloc('Ailleurs dans le monde', monde, 'Rien de repris par plusieurs sources.')
+    + bloc('Alertes critiques et élevées des dernières 24 heures', alertes, 'Aucune alerte de ce niveau.') + bloc('Burkina Faso et AES', aes, 'Aucune dépêche relevée.') + (silence ? `<p style="font-size:13px;color:#667;margin:10px 0 0">${net(silence)}</p>` : '') + bloc('Ailleurs dans le monde', monde, 'Rien de repris par plusieurs sources.')
     + '<p style="font-size:12px;color:#667;margin-top:24px">Ces titres sont relevés et classés automatiquement ; ils doivent être vérifiés avant tout usage.</p></div>';
 }
-async function envoyer(html) {
-  if (!/^true$/i.test(process.env.SEND_EMAIL || '')) return 'non demandé à ce passage';
+// Une clé collée avec un retour à la ligne serait citée en entier dans le message d'erreur : on retire tous les blancs, et on ne recopie jamais ce message.
+const cleDe = nom => (process.env[nom] || '').replace(/\s+/g, '');
+async function envoyer(html, genere) {
   const a = (process.env.EMAIL_TO || '').split(',').map(s => s.trim()).filter(Boolean); if (!a.length) return 'destinataire absent (secret EMAIL_TO)';
-  const de = process.env.EMAIL_FROM || 'GeoWatch <onboarding@resend.dev>', m = de.match(/^(.*?)<([^>]+)>$/), exp = m ? { name: m[1].trim(), email: m[2].trim() } : { email: de };
-  const objet = 'GéoWatch — veille du ' + new Date().toLocaleDateString('fr-FR');
-  const env = process.env, choix = env.RESEND_API_KEY ? ['Resend', 'https://api.resend.com/emails', { authorization: 'Bearer ' + env.RESEND_API_KEY }, { from: de, to: a, subject: objet, html }]
-    : env.BREVO_API_KEY ? ['Brevo', 'https://api.brevo.com/v3/smtp/email', { 'api-key': env.BREVO_API_KEY }, { sender: exp, to: a.map(email => ({ email })), subject: objet, htmlContent: html }]
-    : env.SENDGRID_API_KEY ? ['SendGrid', 'https://api.sendgrid.com/v3/mail/send', { authorization: 'Bearer ' + env.SENDGRID_API_KEY }, { personalizations: [{ to: a.map(email => ({ email })) }], from: exp, subject: objet, content: [{ type: 'text/html', value: html }] }] : null;
+  const de = (process.env.EMAIL_FROM || '').trim() || 'GeoWatch <onboarding@resend.dev>', m = de.match(/^(.*?)<([^>]+)>$/), exp = m ? { name: m[1].trim(), email: m[2].trim() } : { email: de };
+  const objet = 'GéoWatch — veille du ' + new Date(genere).toLocaleDateString('fr-FR', { timeZone: 'Africa/Ouagadougou' }), resend = cleDe('RESEND_API_KEY'), brevo = cleDe('BREVO_API_KEY'), sendgrid = cleDe('SENDGRID_API_KEY');
+  const choix = resend ? ['Resend', 'https://api.resend.com/emails', { authorization: 'Bearer ' + resend }, { from: de, to: a, subject: objet, html }]
+    : brevo ? ['Brevo', 'https://api.brevo.com/v3/smtp/email', { 'api-key': brevo }, { sender: exp, to: a.map(email => ({ email })), subject: objet, htmlContent: html }]
+    : sendgrid ? ['SendGrid', 'https://api.sendgrid.com/v3/mail/send', { authorization: 'Bearer ' + sendgrid }, { personalizations: [{ to: a.map(email => ({ email })) }], from: exp, subject: objet, content: [{ type: 'text/html', value: html }] }] : null;
   if (!choix) return 'aucune clé d’envoi configurée';
-  const res = await fetch(choix[1], { method: 'POST', headers: { ...choix[2], 'content-type': 'application/json' }, body: JSON.stringify(choix[3]) });
-  if (!res.ok) throw new Error(choix[0] + ' HTTP ' + res.status); await res.body?.cancel();
+  const res = await fetch(choix[1], { method: 'POST', signal: AbortSignal.timeout(30000), headers: { ...choix[2], 'content-type': 'application/json' }, body: JSON.stringify(choix[3]) });
+  await res.body?.cancel();
+  if (!res.ok) throw Object.assign(new Error(), { public: choix[0] + ' a répondu par une erreur ' + res.status });
   return 'envoyé par ' + choix[0];
 }
 
@@ -171,6 +189,9 @@ export function mettreEnForme(r, GW) {
 const deplier = m => { const o = {}; Object.entries(m || {}).forEach(([j, s]) => { for (let i = 0; i < s.length; i += 7) o[s.slice(i, i + 7)] = j; }); return o; };
 
 async function principal() {
+  const courrier = await note(), avant = (await lire('accueil.json', {}).catch(() => ({}))) || {};
+  const plan = decider(avant.genere, courrier, Date.now(), { force: /^true$/i.test(process.env.FORCER || ''), courriel: process.env.COURRIEL });
+  if (!plan.relever) return console.log(`Le dernier relevé date d’il y a ${Math.round(plan.age / 60000)} minutes : rien à faire à ce passage.`);
   const { GW, sources } = await charger();
   const etat = { veille: await lire('veille.json', null), stats: await lire('stats-history.json', null), vus: deplier(await lire('memoire-agent.json', {})) };
   if (etat.stats && !Object.keys(etat.vus).length) throw new Error('memoire-agent.json est absent ou vide : passage annulé pour ne pas compter deux fois les mêmes articles.');
@@ -185,8 +206,28 @@ async function principal() {
   console.log(`Articles nouveaux : ${r.bilan.nouveaux} (dont ${r.bilan.sansDate} sans date). Dépêches conservées : ${r.bilan.archives}. Titres traduits : ${t.faits} sur ${t.demandes}${t.souci ? ` (incident : ${t.souci})` : ''}.`);
   await fs.mkdir(SORTIE, { recursive: true });
   for (const [nom, contenu] of Object.entries(mettreEnForme(r, GW))) await fs.writeFile(path.join(SORTIE, nom), contenu, 'utf8');
-  // Le courriel vient après l'écriture : s'il échoue, la veille est tout de même publiée.
-  try { console.log('Courriel : ' + await envoyer(courriel(r.veille, GW, sources))); } catch (e) { console.log('Courriel : échec — ' + e.message); }
+  if (!plan.courriel) return console.log('Courriel : pas à ce passage.');
+  // Le jour est noté avant l'envoi et publié avec la veille : si la publication échoue, rien ne part ; si elle réussit, rien ne part deux fois.
+  if (new Date(maintenant).getUTCHours() >= HEURE_COURRIEL) await noter({ jour: plan.jour, essais: (courrier.jour === plan.jour ? courrier.essais || 0 : 0) + 1, etat: 'confié à l’envoi' });
+  await signaler('courriel');
+  console.log('Courriel : il partira une fois la veille publiée.');
+}
+
+/* ---------- Envoi, après la publication ---------- */
+const note = async () => (await lire('courriel.json', {}).catch(() => ({}))) || {};
+const noter = n => fs.writeFile(path.join(SORTIE, 'courriel.json'), JSON.stringify(n) + '\n', 'utf8');
+// Transmet un « oui » aux étapes suivantes du passage GitHub.
+const signaler = async nom => { if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT, nom + '=oui\n', 'utf8'); };
+async function expedier() {
+  let etat, rate = false;
+  try {
+    const { GW, sources } = await charger(), veille = await lire('veille.json', null); if (!veille) throw new Error();
+    etat = await envoyer(courriel(veille, GW, sources), veille.genere);
+  } catch (e) { rate = true; etat = 'échec : ' + (e.public || 'envoi impossible'); }
+  console.log('Courriel : ' + etat);
+  const n = await note();
+  // La note n'est réécrite que si rien n'est parti. « rate » autorise un nouvel essai ; un réglage absent n'en appelle aucun.
+  if (!etat.startsWith('envoyé') && n.jour === new Date().toISOString().slice(0, 10)) { await noter(rate ? { ...n, etat, rate } : { ...n, etat }); await signaler('rate'); }
 }
 // GEOWATCH_ESSAI : permet de charger ce fichier pour le tester sans lancer de collecte.
-if (!process.env.GEOWATCH_ESSAI) principal().then(() => process.exit(0), e => { console.error('ÉCHEC : ' + e.message); process.exit(1); });
+if (!process.env.GEOWATCH_ESSAI) ((process.argv || [])[2] === 'envoyer' ? expedier() : principal()).then(() => process.exit(0), e => { console.error('ÉCHEC : ' + e.message); process.exit(1); });

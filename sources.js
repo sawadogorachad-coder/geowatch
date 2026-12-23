@@ -3,6 +3,8 @@
    Une ligne par flux. L’agent de collecte et le site lisent ce même fichier.
    Colonnes : identifiant, nom, adresse du flux, pays, langue, origine, type, cote, média public ou d’État (1/0)
    Cote de fiabilité (réglage de la cellule, à réviser librement) :
+     Un site officiel (gouvernement, présidence, armée, organisation politique) est coté C : il fait foi pour les décisions qu’il annonce,
+     mais son récit des faits reste à recouper.
      A = centre de recherche ou organisation de référence · B = presse de référence
      C = presse locale ou généraliste · D = média d’État engagé dans un récit
    Dernière révision de la liste : 22/12/2026.
@@ -14,6 +16,9 @@
     ['burkina24', 'Burkina24', 'https://burkina24.com/feed/', 'BF', 'fr', 'bf', 'Média', 'C', 0],
     ['faso7', 'Faso7', 'https://faso7.com/feed/', 'BF', 'fr', 'bf', 'Média', 'C', 0],
     ['gouv_bf', 'Gouvernement du Burkina — communiqués', 'https://www.gouvernement.gov.bf/rss', 'BF', 'fr', 'bf', 'Source officielle', 'C', 1],
+    ['presidence_bf', 'Présidence du Faso', 'https://www.presidencedufaso.bf/feed/', 'BF', 'fr', 'bf', 'Source officielle', 'C', 1],
+    ['primature_bf', 'Primature du Burkina Faso', 'https://www.primature.gov.bf/feed/', 'BF', 'fr', 'bf', 'Source officielle', 'C', 1],
+    ['diplomatie_bf', 'Ministère des Affaires étrangères du Burkina Faso', 'https://diplomatie.gov.bf/index.php/feed/', 'BF', 'fr', 'bf', 'Source officielle', 'C', 1],
     ['lepays_bf', 'Le Pays (Burkina)', 'https://lepays.bf/feed/', 'BF', 'fr', 'bf', 'Média', 'C', 0],
     ['lefaso', 'Lefaso.net', 'https://lefaso.net/spip.php?page=backend', 'BF', 'fr', 'bf', 'Média', 'C', 0],
     ['libreinfo', 'Libreinfo (Burkina)', 'https://libreinfo.net/feed', 'BF', 'fr', 'bf', 'Média', 'C', 0],
@@ -25,6 +30,9 @@
     ['sidwaya', 'Sidwaya', 'https://www.sidwaya.info/feed/', 'BF', 'fr', 'bf', 'Média', 'C', 1],
     ['wakatsera', 'Wakat Séra', 'https://www.wakatsera.com/feed/', 'BF', 'fr', 'bf', 'Média', 'C', 0],
     // --- sahel
+    ['presidence_ml', 'Présidence du Mali (Koulouba)', 'https://koulouba.ml/feed/', 'ML', 'fr', 'sahel', 'Source officielle', 'C', 1],
+    ['primature_ml', 'Primature du Mali', 'https://primature.ml/feed/', 'ML', 'fr', 'sahel', 'Source officielle', 'C', 1],
+    ['mnjtf', 'Force multinationale mixte (bassin du lac Tchad)', 'https://mnjtffmm.org/feed/', 'INT', 'en', 'sahel', 'Source officielle', 'C', 1],
     ['alwihda', 'Alwihda Info (Tchad)', 'https://www.alwihdainfo.com/feed/', 'TD', 'fr', 'sahel', 'Média', 'C', 0],
     ['amap_ml', 'AMAP — Agence malienne de presse', 'https://amap.ml/feed/', 'ML', 'fr', 'sahel', 'Média', 'C', 1],
     ['anp_ne', 'ANP — Agence nigérienne de presse', 'https://www.anp.ne/feed/', 'NE', 'fr', 'sahel', 'Média', 'C', 1],
@@ -45,6 +53,7 @@
     ['tamtam', 'Tamtaminfo (Niger)', 'https://www.tamtaminfo.com/feed/', 'NE', 'fr', 'sahel', 'Média', 'C', 0],
     ['tchadinfos', 'Tchadinfos', 'https://tchadinfos.com/feed/', 'TD', 'fr', 'sahel', 'Média', 'C', 0],
     // --- afrique
+    ['defense_ng', 'Quartier général de la Défense (Nigeria)', 'https://defencehq.mil.ng/index.php/feed/', 'NG', 'en', 'afrique', 'Source officielle', 'C', 1],
     ['actuacd', 'ActualitéCD (RDC)', 'https://actualite.cd/feed', 'CD', 'fr', 'afrique', 'Média', 'C', 0],
     ['adiac', 'ADIAC — Dépêches Brazzaville', 'https://www.adiac-congo.com/rss.xml', 'CG', 'fr', 'afrique', 'Média', 'C', 0],
     ['atop', 'ATOP (Togo)', 'https://www.atop.tg/feed/', 'TG', 'fr', 'afrique', 'Média', 'C', 1],
@@ -80,6 +89,7 @@
     ['vanguard', 'Vanguard (Nigeria)', 'https://www.vanguardngr.com/feed/', 'NG', 'en', 'afrique', 'Média', 'C', 0],
     ['wathi', 'WATHI — Think tank ouest-africain', 'https://www.wathi.org/feed/', 'AF', 'fr', 'afrique', 'Centre de recherche', 'B', 0],
     // --- france
+    ['elysee', 'Élysée (présidence française)', 'https://www.elysee.fr/feed', 'FR', 'fr', 'france', 'Source officielle', 'C', 1],
     ['diplo', 'Diploweb', 'https://www.diploweb.com/spip.php?page=backend', 'FR', 'fr', 'france', 'Centre de recherche', 'B', 0],
     ['f24fr', 'France 24', 'https://www.france24.com/fr/rss', 'FR', 'fr', 'france', 'Média', 'C', 1],
     ['f24afr', 'France 24 Afrique', 'https://www.france24.com/fr/afrique/rss', 'FR', 'fr', 'france', 'Média', 'C', 1],
@@ -97,6 +107,8 @@
     ['rfimo', 'RFI Moyen-Orient', 'https://www.rfi.fr/fr/moyen-orient/rss', 'FR', 'fr', 'france', 'Média', 'C', 1],
     ['conversation_fr', 'The Conversation (France)', 'https://theconversation.com/fr/articles.atom', 'FR', 'fr', 'france', 'Média', 'B', 0],
     // --- occident
+    ['maison_blanche', 'Maison-Blanche', 'https://www.whitehouse.gov/news/feed/', 'US', 'en', 'occident', 'Source officielle', 'C', 1],
+    ['pentagone', 'Pentagone (défense américaine)', 'https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=20', 'US', 'en', 'occident', 'Source officielle', 'C', 1],
     ['acled', 'ACLED — Armed Conflict Location & Event Data', 'https://acleddata.com/rss.xml', 'INT', 'en', 'occident', 'Centre de recherche', 'A', 0],
     ['atlantic', 'Atlantic Council', 'https://www.atlanticcouncil.org/feed/', 'US', 'en', 'occident', 'Centre de recherche', 'B', 0],
     ['bbc_africa', 'BBC Africa', 'https://feeds.bbci.co.uk/news/world/africa/rss.xml', 'UK', 'en', 'occident', 'Média', 'B', 1],
@@ -120,6 +132,11 @@
     ['guardian', 'The Guardian World', 'https://www.theguardian.com/world/rss', 'UK', 'en', 'occident', 'Média', 'B', 0],
     ['wapo', 'Washington Post World', 'https://feeds.washingtonpost.com/rss/world', 'US', 'en', 'occident', 'Média', 'B', 0],
     // --- international
+    ['cedeao', 'CEDEAO', 'https://www.ecowas.int/feed/', 'INT', 'en', 'international', 'Source officielle', 'C', 1],
+    ['cilss', 'CILSS (lutte contre la sécheresse au Sahel)', 'https://www.cilss.int/feed/', 'INT', 'fr', 'international', 'ONU, OI et ONG', 'A', 0],
+    ['ocha', 'OCHA (affaires humanitaires de l’ONU)', 'https://www.unocha.org/rss.xml', 'INT', 'en', 'international', 'ONU, OI et ONG', 'A', 0],
+    ['oms_afrique', 'OMS Afrique', 'https://www.afro.who.int/rss.xml', 'INT', 'en', 'international', 'ONU, OI et ONG', 'A', 0],
+    ['fao', 'FAO', 'https://www.fao.org/feeds/fao-newsroom-rss', 'INT', 'en', 'international', 'ONU, OI et ONG', 'A', 0],
     ['iaea', 'AIEA — actualités nucléaires', 'https://www.iaea.org/feeds/topnews', 'INT', 'en', 'international', 'ONU, OI et ONG', 'A', 0],
     ['amnesty', 'Amnesty International', 'https://www.amnesty.org/feed/', 'INT', 'en', 'international', 'ONU, OI et ONG', 'B', 0],
     ['icrc', 'CICR — blog Droit et politique', 'https://blogs.icrc.org/law-and-policy/feed/', 'INT', 'fr', 'international', 'ONU, OI et ONG', 'A', 0],
@@ -138,11 +155,13 @@
     ['jpost', 'Jerusalem Post', 'https://www.jpost.com/rss/rssfeedsfrontpage.aspx', 'IL', 'en', 'moyen_orient', 'Média', 'C', 0],
     ['tehran', 'Tehran Times', 'https://www.tehrantimes.com/rss', 'IR', 'en', 'moyen_orient', 'Média', 'D', 1],
     // --- russie
+    ['kremlin', 'Kremlin (présidence russe)', 'http://en.kremlin.ru/events/all/feed', 'RU', 'en', 'russie', 'Source officielle', 'C', 1],
     ['ria', 'RIA Novosti (EN)', 'https://en.ria.ru/export/rss2/index.xml', 'RU', 'en', 'russie', 'Média', 'D', 1],
     ['rt_fr', 'RT en français', 'https://francais.rt.com/rss', 'RU', 'fr', 'russie', 'Média', 'D', 1],
     ['sputnik_fr', 'Sputnik Afrique (FR)', 'https://fr.sputniknews.africa/export/rss2/archive/index.xml', 'RU', 'fr', 'russie', 'Média', 'D', 1],
     ['tass', 'TASS (Russie, EN)', 'https://tass.com/rss/v2.xml', 'RU', 'en', 'russie', 'Média', 'D', 1],
     // --- turquie
+    ['mae_tr', 'Ministère turc des Affaires étrangères', 'https://www.mfa.gov.tr/en.rss.mfa?ad9093da-8e71-4678-a1b6-05f297baadc4', 'TR', 'en', 'turquie', 'Source officielle', 'C', 1],
     ['anadolu', 'Anadolu Agency (Turquie)', 'https://www.aa.com.tr/en/rss/default?cat=guncel', 'TR', 'en', 'turquie', 'Média', 'D', 1],
     ['dailysabah', 'Daily Sabah (Turquie)', 'https://www.dailysabah.com/rssFeed/2', 'TR', 'en', 'turquie', 'Média', 'D', 0],
     ['trtworld', 'TRT World (Turquie)', 'https://www.trtworld.com/feed/rss.xml', 'TR', 'en', 'turquie', 'Média', 'D', 1],
@@ -159,8 +178,10 @@
   ];
   // Une source « locale » parle de son propre pays même lorsqu’elle ne le nomme pas.
   const LOCAUX = ['bf', 'sahel', 'afrique'];
+  // Sites officiels : États, armées et organisations internationales, par opposition aux médias, aux centres de recherche et aux ONG.
+  const ONU = ['iaea', 'unnewsfr', 'unnews', 'reliefweb', 'reliefweb_burkina', 'reliefweb_mali', 'cilss', 'ocha', 'oms_afrique', 'fao'];
   racine.GW_SOURCES = LISTE.map(([id, nom, url, pays, langue, bloc, type, cote, etat]) => ({
-    id, nom, url, pays, langue, bloc, type, cote, etat: !!etat, local: LOCAUX.includes(bloc) && type === 'Média' && pays.length === 2 && pays !== 'AF'
+    id, nom, url, pays, langue, bloc, type, cote, etat: !!etat, officiel: type === 'Source officielle' || ONU.includes(id), local: LOCAUX.includes(bloc) && ['Média', 'Source officielle'].includes(type) && pays.length === 2 && pays !== 'AF'
   }));
   // Sources utiles sans flux exploitable : elles ne sont pas collectées, il faut les consulter à la main.
   racine.GW_SOURCES_MANUELLES = [
@@ -188,10 +209,32 @@
     ['Clingendael — Sahel research', 'https://www.clingendael.org/', 'occident'],
     ['IISS — International Institute Strategic Studies', 'https://www.iiss.org/', 'occident'],
     ['ISW — Institute for the Study of War', 'https://understandingwar.org/', 'occident'],
-    ['Banque Mondiale', 'https://www.banquemondiale.org/fr/news', 'international'],
-    ['FMI — World Economic Outlook', 'https://www.imf.org/fr/News', 'international'],
     ['Al Arabiya (EN)', 'https://english.alarabiya.net/', 'moyen_orient'],
     ['Haaretz', 'https://www.haaretz.com/', 'moyen_orient'],
     ['Times of Israel', 'https://www.timesofisrael.com/', 'moyen_orient'],
+  ].map(([nom, url, bloc]) => ({ nom, url, bloc }));
+  // Sites officiels sans flux, dont le flux est à l’arrêt, ou qui refusent la lecture automatique (vérifiés le 22/12/2026).
+  racine.GW_OFFICIELS_MANUELS = [
+    ['Assemblée législative du peuple (Burkina)', 'https://www.assembleenationale.bf/', 'bf'],
+    ['Police nationale (Burkina)', 'https://www.police.gov.bf/', 'bf'],
+    ['Forces armées maliennes', 'https://www.fama.ml/', 'sahel'],
+    ['Présidence du Niger', 'https://www.presidence.ne/', 'sahel'],
+    ['Autorité du Liptako-Gourma', 'https://www.liptakogourma.org/', 'sahel'],
+    ['UEMOA', 'https://www.uemoa.int/', 'international'],
+    ['BCEAO', 'https://www.bceao.int/', 'international'],
+    ['Union africaine', 'https://au.int/', 'international'],
+    ['ONU (communiqués et réunions)', 'https://press.un.org/fr', 'international'],
+    ['UNOWAS (ONU, Afrique de l’Ouest et Sahel)', 'https://unowas.unmissions.org/', 'international'],
+    ['Banque mondiale', 'https://www.banquemondiale.org/fr/news', 'international'],
+    ['Fonds monétaire international', 'https://www.imf.org/fr/Home', 'international'],
+    ['Cour pénale internationale', 'https://www.icc-cpi.int/', 'international'],
+    ['OTAN', 'https://www.nato.int/', 'occident'],
+    ['Conseil de l’Union européenne', 'https://www.consilium.europa.eu/', 'occident'],
+    ['Service diplomatique de l’Union européenne', 'https://www.eeas.europa.eu/', 'occident'],
+    ['Département d’État américain', 'https://www.state.gov/', 'occident'],
+    ['Commandement américain pour l’Afrique (AFRICOM)', 'https://www.africom.mil/', 'occident'],
+    ['Ministère russe des Affaires étrangères', 'https://mid.ru/en/', 'russie'],
+    ['Ministère chinois des Affaires étrangères', 'https://www.mfa.gov.cn/eng/', 'chine'],
+    ['Ministère algérien des Affaires étrangères', 'https://www.mfa.gov.dz/', 'afrique'],
   ].map(([nom, url, bloc]) => ({ nom, url, bloc }));
 })(typeof window !== 'undefined' ? window : globalThis);

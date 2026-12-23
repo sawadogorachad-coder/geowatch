@@ -197,7 +197,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   const PAYS = {}, LISTE_PAYS = [];
   PAYS_TABLE.trim().split('\n').forEach(l => {
     const [code, nom, zone, lat, lng, ...formes] = l.split('|');
-    const p = { code, nom, zone: +zone, lat: +lat, lng: +lng, re: mots(formes.join('|')) };
+    const p = { code, nom, zone: +zone, lat: +lat, lng: +lng, re: mots(formes.join('|')), formes: formes.join(' ') };
     PAYS[code] = p; LISTE_PAYS.push(p);
   });
   // « US » et « UN » se confondent avec des mots courants : on exige les majuscules.
@@ -306,45 +306,99 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   const CONFLIT = {}; CONFLITS.forEach(c => CONFLIT[c.id] = c);
 
   /* ---------- ÉVÉNEMENTS (servent aux alertes) ---------- */
-  const HORS_SUJET = mots("football\\w*|foot|volley\\S*|handball\\w*|tournoi\\w*|tournament\\w*|championnat\\w*|frappe fort|\\S+eme but|buts? contre|d1|d2|leopards|faso loto|loto|lonab|pmu'?b|tirage|faire-part|remerciements|necrologi\\w*|obituary|avis de recrutement|appel d'offres|avis d'appel|vente aux encheres|footballeur\\w*|coupe du monde|world cup|coupe d'afrique|afcon|can 20\\d\\d|fifa|caf|uefa|premier league|ligue 1|ligue 2|la liga|serie a|bundesliga|champions league|ligue des champions|europa league|matchs?|matches|buteur|striker|midfielder|goalkeeper|winger|hat-trick|entraineur|head coach|transfer window|mercato|olympi\\w*|athletisme|basket\\w*|nba|tennis|grand slam|cricket|t20|rugby|golf|cyclisme|cycling|tour du faso|boxing|boxe|formula 1|formula one|grand prix|marathon|super eagles|black stars|etalons|lions de la teranga|elephants de cote|manchester united|manchester city|arsenal|chelsea|liverpool fc|tottenham|real madrid|fc barcelon\\w*|psg|juventus|ballon d'or|horoscope|recettes?|recipe\\w*|celebrity|celebrities|nollywood|hollywood|bollywood|box office|netflix|grammy\\w*|concert|album|singer|rapper|actress|actor|chanteur|chanteuse|miss univers\\w*|miss world|fashion|lottery|loterie|jeux video|wedding|mariage de");
-  const ANALYSE = mots("analyse|analysis|decryptage|retrospective|chronique|editorial|edito|tribune|entretien|interview|podcast|revue de presse|press review|que retenir|comprendre|pourquoi|why|how|comment|portrait|grand angle|debat|opinion|point de vue|billet|explained|explainer|timeline|a look back|histoire|history|anniversaire|anniversary|commemor\\w*|hommage|tribute|en images|in pictures|book review|quiz|fact-?\\s?check|ce que l'on sait|what we know|bilan de l'annee|year in review|dossier|lecon|lecons|lessons?|(?:un|deux|trois|quatre|cinq|dix|\\d+) ans? apres|(?:one|two|three|four|five|ten|\\d+) years? (?:after|on|later)");
-  const INCERTAIN = mots("pourrai\\w*|could|may|might|risk of|risque de|risks?|menace de|threaten\\w*|fears?|craint|craintes?|exercice\\w*|exercise|drill|drills|simulation|plaide|appelle a|calls? for|urges?|warns?|avertit|previent|prevent|eviter|projet de");
+  const HORS_SUJET = mots("football\\w*|foot|volley\\S*|handball\\w*|tournoi\\w*|tournament\\w*|championnat\\w*|frappe(?:nt)? fort|\\S+eme but|buts? contre|d1|d2|leopards|faso loto|loto|lonab|pmu'?b|tirage|faire-part|remerciements|necrologi\\w*|obituary|avis de recrutement|appel d'offres|avis d'appel|vente aux encheres|footballeur\\w*|coupe du monde|world cup|coupe d'afrique|afcon|can 20\\d\\d|fifa|caf|uefa|premier league|ligue 1|ligue 2|la liga|serie a|bundesliga|champions league|ligue des champions|europa league|matchs?|matches|buteur|striker|midfielder|goalkeeper|winger|hat-trick|entraineur|head coach|transfer window|mercato|olympi\\w*|athletisme|basket\\w*|nba|tennis|grand slam|cricket|t20|rugby|golf|cyclisme|cycling|tour du faso|boxing|boxe|formula 1|formula one|grand prix|marathon|super eagles|black stars|etalons|lions de la teranga|elephants de cote|manchester united|manchester city|chelsea|liverpool fc|tottenham|real madrid|fc barcelon\\w*|psg|juventus|ballon d'or|horoscope|la recette en|recettes? de cuisine|recettes? maison|recette pour|recipe\\w*|celebrity|celebrities|nollywood|hollywood|bollywood|box office|netflix|grammy\\w*|concert|album|singer|rapper|actress|actor|chanteur|chanteuse|miss univers\\w*|miss world|fashion|lottery|loterie|jeux video|wedding|mariage de");
+  // « Arsenal », avec sa majuscule, est le club de Londres ; « arsenal » désigne l'armement.
+  const horsSujet = (titre, T) => present(T, HORS_SUJET) || (/\bArsenal\b/.test(titre || '') && !/missile|nuclea|nuclear|rocket|roquette|weapon|militar|armement|drone/.test(T));
+  const ANALYSE = mots("analyse|analysis|decryptage|retrospective|chronique|editorial|edito|tribune|entretien|interview|podcast|revue de presse|press review|que retenir|comprendre|pourquoi|why|how|comment|portrait|grand angle|debat|opinion|point de vue|billet|explained|explainer|timeline|a look back|histoire|history|anniversaire|anniversary|commemor\\w*|hommage|tribute|en images|in pictures|book review|quiz|fact-?\\s?check|ce que l'on sait|what we know|fausses? (?:video|image|information|photo)s?|fake|infox|intox|bilan de l'annee|year in review|dossier|lecon|lecons|lessons?|(?:un|deux|trois|quatre|cinq|dix|\\d+) ans? apres|(?:one|two|three|four|five|ten|\\d+) years? (?:after|on|later)");
+  const INCERTAIN = mots("pourrai\\w*|could|may|might|risk of|risque de|risks?|menace de|threaten\\w*|fears?|craint|craintes?|exercice\\w*|exercise|drill|drills|simulation|plaide|appelle a|calls? for|urges?|warns?|avertit|previent|prevent|eviter|projet de|sida|vih|hiv|aids|d'ici (?:a )?20\\d\\d|by 20\\d\\d");
   const TREVE = "(?:cessez-le-feu|ceasefire|cease-fire|treve|truce|accords? de paix|peace (?:deal|agreement|accord)|traite de paix|peace treaty)";
+  const VICTIMES = "civils?|soldats?|militaires?|gendarmes?|policiers?|vdp|volontaires?|villageois|otages?|civilians?|soldiers?|villagers?|troops|police officers?";
+  const COMBATTANTS = "terroristes?|terrorists?|jihadistes?|djihadistes?|jihadists?|combattants?|assaillants?|insurges|insurgents?|militants?|bandits?|fighters?|rebelles?|rebels?|jnim|gsim|eigs|iswap|boko haram|al-?shabaab|groupes? armes?";
+  const NOMBRES = { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, 'dix-sept': 17, 'dix-huit': 18, 'dix-neuf': 19, vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, dizaine: 10, douzaine: 12, quinzaine: 15, vingtaine: 20, trentaine: 30, cinquantaine: 50, centaine: 100, dizaines: 20, centaines: 200, two: 2, three: 3, four: 4, five: 5, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, dozens: 20, scores: 20, hundreds: 200 };
+  const N = '(\\d{1,4}|' + Object.keys(NOMBRES).join('|') + ')';
+  const NB = '(?:\\d{1,4}|' + Object.keys(NOMBRES).join('|') + ')';
+  // Ces mots servent aussi à parler d'inondations ou de « combats justes » : seuls, ils ne valent que si une force armée ou des morts les accompagnent.
+  const FRAPPENT = mots("frappent"), FRAPPE = mots("frappe"), CIBLES = / (?:villages?|villageois|civils?|base|camp|convois?|troupes?|frappes?) /g, ATTAQUE_FAIBLE = mots("(?<!s')attaquent"), COMBATS = mots("combats|fighting(?! for)"), COMBATS_LIEU = mots("(?:violents?|intenses?|nouveaux|recents|reprise des|poursuite des|intensification des) combats|combats (?:violents|intenses|signales|en cours|se poursuivent|font rage|opposent|a|au|aux|dans (?:la region|le|les environs)|pres|autour|entre)|(?:heavy|fierce|intense|renewed) fighting|fighting (?:erupts|rages|continues|near|between|in)");
+  const FORCES = mots("groupes? armes?|m23|rsf|fsr|houthis?|hezbollah|hamas|wagner|africa corps|fama|fds|fardc|frn|forces|wazalendo|adf|al-?qaida|al-?qaeda|etat islamique|islamic state|daech|daesh|touaregs?|fla|azawad|russes|ukrainiens|israeliens|gangs?|separatistes?|separatists?|independantistes?|assaillants?|insurges|insurgents?");
   const TYPES = [
-    ['coup', 'Coup de force', 5, "coup d'etat|coups d'etat|putsch|putschs|coup attempt|attempted coup|military takeover|mutinerie\\w*|mutiny|foiled coup"],
-    ['prise', 'Prise ou perte de territoire', 4, "s'empare\\w*|prend\\w* le controle|prennent le controle|prise de controle|tombe aux mains|reprend\\w* (?:la ville|le controle|kidal|goma|bukavu)|seizes? control|seized control|captures? (?:the )?(?:town|city|village|base|key)|captured (?:the )?(?:town|city|village|base|key)|falls to (?:the )?(?:m23|rebels?|jihad\\w*|rsf|russia\\w*|terrorists?|insurgents?)|overruns?|overran|recaptur\\w*"],
+    ['coup', 'Coup de force', 5, "mutin(?:s|ent|es|ees?)|(?:president|chef de l'etat|general|capitaine|gouvernement) (?:\\S+ ){0,4}?(?:renverse|arrete|destitue|detenu|sequestre) par (?:des|les|l'|un groupe de) ?(?:armee|militaires|soldats|officiers|mutins)|(?:arret\\w*|arrestations?|interpell\\w*) (?:\\S+ ){0,6}?(?:complots?|putsch|destabilisation)|(?:president|general|capitaine|chef de l'etat|premier ministre) (?:\\S+ ){0,5}?tentative d'assassinat|coup d'etat|coups d'etat|putsch|putschs|coup attempt|attempted coup|military takeover|mutinerie\\w*|mutiny|foiled coup|(?:tentatives? de destabilisation|complots?|coup|plot) (?:\\S+ ){0,3}?(?:dejouee?s?|foiled|thwarted)|(?:dejoue\\w*|foils?|foiled|thwarts?) (?:\\S+ ){0,3}?(?:tentatives? de destabilisation|complots?|coup|plot)"],
+    ['prise', 'Prise ou perte de territoire', 4, "s'empare\\w*|(?:" + COMBATTANTS + "|hommes armes|gunmen|m23|rsf|fsr|fla|etat islamique|islamic state|al-?\\s?qa\\w+) (?:\\S+ )?(?:prend|prennent|seizes?|captures?|captured) (?!part|en|acte|contact|position|des|de|d'|le large|la parole|la fuite|soin|pour|as|control|\\d)\\S+|(?:armees?|army|fama|fds|fardc|forces armees|forces de defense|forces combattantes|soldats|troops|vdp) (?:\\S+ )?(?:reprend|reprennent|retakes?|retook) (?!part|en|des|du|de|contact|la parole|le travail|les cours|le chemin|la route)\\S+|(?:revendique\\w*|annonce\\w*) la prise (?:de |du |d')\\S+|prises? par (?:les |des |le )?(?:" + COMBATTANTS + "|hommes armes|gunmen|m23|rsf|fsr|fla|etat islamique|islamic state|al-?\\s?qa\\w+)|tombee?s? aux mains|ville (?:de |d')\\S+ (?:est )?tombee?|reconqu\\w* (?:de |du |d'|des |la |les |l'){0,2}(?:villes?|localites?|villages?|bases?|zones?|territoires?|provinces?)|prend\\w* le controle|prennent le controle|prise de controle|tombe aux mains|repren(?:d\\w*|nent) (?:la ville|le controle|kidal|goma|bukavu)|seizes? control|seized control|captures? (?:the )?(?:town|city|village|base|key)|captured (?:the )?(?:town|city|village|base|key)|falls to (?:the )?(?:m23|rebels?|jihad\\w*|rsf|russia\\w*|terrorists?|insurgents?)|overruns?|overran|recaptur\\w*"],
     ['nucleaire', 'Nucléaire', 4, "essai nucleaire|nuclear test|frappe nucleaire|nuclear strike|tir de missiles? balistiques?|ballistic missile (?:launch|test)|(?:fires?|launch\\w*|test-?\\s?fires?) (?:\\w+ )?(?:ballistic )?missiles?|tire\\w* (?:\\w+ )?missiles?"],
-    ['attaque', 'Attaque', 3, "attaque|attaques|attaquee?s?|attack|attacks|attacked|attentat\\w*|embuscade\\w*|ambush\\w*|massacre\\w*|frappes?|airstrikes?|air strikes?|drone strikes?|missile strikes?|strikes? (?:on|kills?|hits?|near|in)|bombarde\\w*|bombing\\w*|bombed|shelling|suicide bomber|kamikaze|raid|raids|assaut|assault on|gunmen|hommes armes|(?:civils?|soldats?|militaires?|personnes|civilians?|soldiers?|people|troops) (?:\\S+ )?(?:tues|tuees|killed|executes)|(?:tues|tuees|killed) (?:par|by)|explosion|blast|affrontement\\w*|clashes|combats|fighting"],
-    ['otages', 'Prise ou libération d’otages', 3, "enlevement\\w*|enleves|enlevees|kidnap\\w*|abduct\\w*|otages?|hostages?"],
+    ['attaque', 'Attaque', 3, "(?:armee|army|soldats|soldiers|fama|junta|africa corps|wagner|mercenaires|fla|m23|rsf|fsr|etat islamique|islamic state|al-?\\s?qa\\w+|drones?|hommes en armes) (?:(?!that|which|who|qui)\\S+ ){0,3}?(?:tue(?! par)|tuent|kills?|killed|execute[ds]?|executent|massacre[ds]?|massacrent) (?:\\S+ ){0,3}?" + NB + " (?:\\S+ )?(?:" + VICTIMES + "|personnes|habitants|people|mercena\\w*)|(?:" + COMBATTANTS + ") (?:\\S+ ){0,3}?(?:tue(?! par)|tuent|kills?|massacre|massacrent|execute|executent) (?:\\S+ ){0,4}?(?:" + VICTIMES + "|" + NB + "|personnes|habitants|people|officers|farmers|maires?|prefets?|imams?|pretres?|chef de village|enseignants?|journalistes?|commercants?|chauffeurs?|bergers?|eleveurs?|\\w*tokeuse)|(?:" + COMBATTANTS + ") (?:\\S+ ){0,2}?s'attaque(?:nt)? a|tirs? (?:\\S+ ){0,2}?entendus|gunshots? heard|(?<!contre-)(?<!s')attaquee?s?|(?<!counter-?)attack(?:s|ed)?|attentat\\w*|embuscade\\w*|ambush\\w*|massacre\\w*|frappes|(?:une|la|cette|des|de|d'une|par|premiere|double|nouvelle) frappe(?! fort)|frappe (?:aerienne|de drones?|de missiles?|militaire|americaine|israelienne|russe|ukrainienne|francaise|iranienne|chirurgicale|ciblee)|airstrikes?|air strikes?|drone strikes?|missile strikes?|strikes? (?:on|kills?|hits?|near|in)|bombarde\\w*|bombing\\w*|bombed|shelling|suicide bomber|kamikaze|raid|raids|assaut|assault on|gunmen|hommes armes|(?:" + VICTIMES + ") (?:\\S+ ){0,5}?(?:tues?|tuees?|morts|killed|dead|executee?s?|executed)|(?:personnes|habitants|enfants|femmes|people|children|women) (?:\\S+ )?(?:tues|tuees|killed|executes)|(?:tues|tuees|killed) (?:par|by)|assaillants?|accrochages?|saute\\w* sur (?:une? )?(?:mine|engin|ied)|roadside bomb|landmine|tirs? (?:nourris|d'obus|de roquettes?|a l'arme lourde)|(?:heavy )?gunfire|explosion|blast|fusillades?|shootout|gun ?battle|affrontement\\w*|clashes"],
+    ['operation', 'Opération militaire', 3, "(?:" + COMBATTANTS + ") (?:\\S+ ){0,2}?(?:tuee?s?|killed)(?= (?:par|by|dans|in|lors|pres|near|au|a) | $)|(?:frappe|frappent|bombarde|bombardent|pilonne\\w*|vise|visent|strikes?|hits?|pounds?) (?:\\S+ ){0,3}?(?:bases?|camps?|positions?|refuges?|sanctuaires?|colonnes?|convois?) (?:\\S+ ){0,2}?(?:" + COMBATTANTS + ")|(?:" + COMBATTANTS + ") (?:\\S+ ){0,3}?(?:neutralis\\w*|elimine\\w*|abattus?|mis hors|eliminated)|(?:neutralis\\w*|elimin\\w*|abat|abattent|abattu|tue|tuent|kills?|killed) (?:\\S+ ){0,4}?(?:" + COMBATTANTS + ")|(?:bases?|camps?|refuges?|positions?|sanctuaires?) (?:\\S+ ){0,3}?(?:detruit\\w*|demantele\\w*|destroyed)|(?:detrui\\w*|demantel\\w*|destroys?|destroyed) (?:\\S+ ){0,3}?(?:bases?|camps?|refuges?|positions?|sanctuaires?) (?:\\S+ ){0,2}?(?:" + COMBATTANTS + ")|(?:abat|abattent|abattu|shoots? down|shot down|downs|downed) (?:\\S+ ){0,3}?(?:drones?|avions?|helicopter\\w*|jets?|aircraft)|drones? (?:\\S+ ){0,2}?(?:abattus?|shot down|downed)"],
+    ['otages', 'Prise ou libération d’otages', 3, "(?:" + COMBATTANTS + "|hommes armes|gunmen|m23|rsf|fsr|fla|etat islamique|islamic state|al-?\\s?qa\\w+) (?:\\S+ ){0,3}?enlev\\w*|enlevee? (?:\\S+ ){0,3}?par (?:des |les |le |la |l')?(?:" + COMBATTANTS + "|hommes armes|gunmen|m23|rsf|fsr|fla|etat islamique|islamic state|al-?\\s?qa\\w+)|enlevee? (?:a|au|pres|dans la region|dans le nord|dans le sahel) \\S+|libere\\w* (?:\\S+ ){0,4}?(?:" + COMBATTANTS + ")|enlevement\\w*|enleves|enlevees|kidnap\\w*|abduct\\w*|otages?|hostages?"],
     ['accord', 'Accord ou trêve', 3, "(?:signe\\w*|signs?|signing|conclu\\w*|agree|agrees|agreed|reach\\w*|accept\\w*|annonc\\w*|announc\\w*|declar\\w*|proclam\\w*|exten\\w*|prolong\\w*) (?:\\S+ ){0,6}?" + TREVE + "|" + TREVE + " (?:\\S+ ){0,3}?(?:signee?s?|signed|agreed|reached|announced|annoncee?s?|conclue?s?|takes effect|comes into force|en vigueur|prolongee?s?|extended)"],
-    ['rupture', 'Rupture diplomatique', 3, "rupture des relations|rompt\\w* (?:ses |les )?relations|severs? (?:diplomatic )?(?:ties|relations)|cuts? (?:diplomatic )?ties|expuls\\w* (?:l'|un |une |des |the )?(?:ambassad\\w*|diplomat\\w*)|expels? \\w* ?(?:ambassador|diplomats?|envoy)|rappelle son ambassadeur|recalls? (?:its |their )?ambassador|se retire de la cedeao|ferme\\w* (?:la |sa |ses |les )?frontieres?|clos\\w* (?:its |the )?borders?"],
+    ['rupture', 'Rupture diplomatique', 3, "rupture des relations|rompt\\w* (?:ses |les )?relations|severs? (?:diplomatic )?(?:ties|relations)|cuts? (?:diplomatic )?ties|expuls\\w* (?:l'|un |une |des |the )?(?:ambassad\\w*|diplomat\\w*)|expels? \\w* ?(?:ambassador|diplomats?|envoy)|rappelle son ambassadeur|recalls? (?:its |their )?ambassador|se retire de la cedeao|(?<!une )(?<!la )ferme(?:nt|ra|ront)? (?:\\S+ ){0,4}?(?:postes-)?frontieres?|fermer (?:la |sa |ses |les |leurs? )?(?:postes-)?frontieres?|fermeture (?:\\S+ ){0,4}?(?:postes-)?frontieres?|(?:postes-)?frontieres? (?:(?!toujours|reste|restent|encore|une|rouv\\w*)\\S+ ){0,4}?fermee?s?|(?:shuts?|shutting|seals?|sealed|close|closes|closed|closing|closure of)(?! to ) (?:\\S+ ){0,3}?borders?|borders? (?:(?!remains?|still|reopen\\w*)\\S+ ){0,3}?(?:closed|shut|sealed|closure)"],
     ['humanitaire', 'Crise humanitaire', 2, "famine|cholera|ebola|epidemie|outbreak|etat d'urgence|state of emergency|inondations meurtrieres|deadly floods?|seisme|earthquake|naufrage|shipwreck|capsiz\\w*|deplacement massif|mass displacement"],
-    ['sanction', 'Sanction ou blocus', 2, "sanctionne\\w*|impose\\w* (?:new |de nouvelles |des )?sanctions|nouvelles sanctions|new sanctions|embargo|blocus|blockade|gel des avoirs"]
+    ['sanction', 'Sanction, ultimatum ou blocus', 2, "ultimatum|donne\\w* (?:" + NB + ") (?:heures|jours) (?:\\S+ ){0,6}?(?:partir|quitter|evacuer)|sommen?t? (?:\\S+ ){0,6}?(?:partir|quitter|evacuer)|sanctionne\\w*(?! par \\W*une? )|impose\\w* (?:new |de nouvelles |des )?sanctions|nouvelles sanctions|new sanctions|embargo|blocus|blockade|gel des avoirs"]
   ].map(([id, label, poids, re]) => ({ id, label, poids, re: mots(re) }));
   const TYPE = {}; TYPES.forEach(t => TYPE[t.id] = t);
   // Accident, fait divers ou intempérie : ce sont des morts, pas un événement géopolitique.
-  const FAIT_DIVERS = mots("voies publiques|deguerpi\\w*|installations (?:\\S+ ){0,2}?enlevees|ordures|gravats|accident\\w*|crash of bus|bus crash|car crash|road crash|collision|noyade\\w*|drown\\w*|incendie\\w*|house fire|market fire|foudre|lightning|robbers?|robbery|voleurs?|viol|rape\\w*|meurtre de|murder of|husband|wife|epoux|epouse|snake|chien\\w*|dogs?|suicide of|cult\\w* clash|heart attack|crise cardiaque|verbal attack|panic attack|cyber\\w*|(?:attacks?|attaque\\w*|slams?|blasts?) (?:\\S+ ){0,2}?(?:opposition|critics|president|gouvernement|government|ministre|minister)|vehicules (?:qui (?:seront|sont|ont ete) )?enleves|fourriere|attaques? contre la (?:liberte|democratie)");
+  const FAIT_DIVERS = mots("(?:orphelins?|veuves?|familles?|enfants|ayants droit|pupilles) (?:de |des |d'anciens )?(?:soldats|militaires|combattants|vdp|fds)|enlevements? (?:sur|de) la voie publique|deguerpi\\w*|installations (?:\\S+ ){0,2}?enlevees|ordures|gravats|accident\\w*|crash of bus|bus crash|car crash|road crash|collision|noyade\\w*|drown\\w*|incendie\\w*|house fire|market fire|foudre|lightning|robbers?|robbery|voleurs?|viol|rape\\w*|meurtre de|murder of|husband|wife|epoux|epouse|snake|chien\\w*|dogs?|suicide of|cult\\w* clash|heart attack|crise cardiaque|verbal attack|panic attack|cyber\\w*|(?:attacks?|attaque\\w*|slams?|blasts?) (?:\\S+ ){0,2}?(?:opposition|critics|president|gouvernement|government|ministre|minister)|vehicules (?:qui (?:seront|sont|ont ete) )?enleves|fourriere|attaques? contre la (?:liberte|democratie)");
   // Un verbe comme « attaquer » ne suffit pas : il faut des morts, un acteur armé ou un conflit suivi.
-  const ARMES = mots("armee?s?|army|military|militaires?|soldats?|soldiers?|troops?|troupes?|terroris\\w*|jihad\\w*|djihad\\w*|jnim|gsim|eigs|iswap|boko haram|bandits?|gunmen|hommes armes|rebel\\w*|milic\\w*|militia\\w*|vdp|drones?|missiles?|roquettes?|rockets?|frappes?|airstrikes?|convois?|convoy|base|camp|village\\w*|civils?|civilians?|kamikaze|suicide bomber|ied|explosif\\w*");
+  const ARMES = mots("palais presidentiel|presidence|armee?s?|army|military|militaires?|soldats?|soldiers?|troops?|troupes?|terroris\\w*|jihad\\w*|djihad\\w*|jnim|gsim|eigs|iswap|boko haram|bandits?|gunmen|hommes armes|rebel\\w*|milic\\w*|militia\\w*|vdp|drones?|missiles?|roquettes?|rockets?|frappes?|airstrikes?|convois?|convoy|base|camp|village\\w*|civils?|civilians?|kamikaze|suicide bomber|ied|explosif\\w*|saute\\w* sur|landmine");
+  const FERMETURE_ANCIENNE = mots("(?:fin de|levee? de|malgre|depuis|apres|face a|suite a|souffr\\w* de|victimes de|consequences de|impact de|(?:ans?|mois|semaines|jours) de) (?:la |sa |cette )?fermeture|leve\\w* (?:la |sa )?fermeture|reouverture|rouvr\\w*|rouvert\\w*|reopen\\w*|fermeture (?:\\S+ ){0,7}?(?:inquiet\\w*|penalis\\w*|asphyxi\\w*|pertes)|closure (?:\\S+ ){0,4}?(?:hits|hurts|anniversary)");
+  const OFFENSIVE = mots("(?:frappes?|raids?|bombarde\\w*|airstrikes?|air strikes?|drone strikes?|strikes?) (?:\\S+ ){0,6}?(?:" + COMBATTANTS + ")|(?:" + COMBATTANTS + ") (?:\\S+ ){0,3}?(?:neutralis\\w*|elimine\\w*|abattus?|tues?|killed|eliminated) (?:\\S+ ){0,3}?(?:frappes?|raids?|airstrikes?|air strikes?|strikes?)"), SUBIE = mots("attaquee?s?|attaquent|attack\\w*|embuscade\\w*|ambush\\w*|attentat\\w*|massacre\\w*|assaut|(?:" + VICTIMES + ") (?:\\S+ ){0,3}?(?:tues?|morts|killed)|(?:tue|tuent|kills?|killed) (?:\\S+ ){0,3}?(?:" + VICTIMES + ")");
+  const REPRISE = mots("reprend\\w*|reprennent|reconqu\\w*|tombee?s?"), ECONOMIE = mots("capital|mines?|zinc|or|uranium|usines?|societes?|compagnies?|banques?|filieres?|secteurs?|radio|marches?|ports?|aeroports?|barrages?|actifs|entreprises?|\\d+ ?%|confiance|esprits|recettes?|depenses");
   const JUGE = mots("condamne\\w*|proces|juges?|jugement|sentenced|trial|convicted|jailed|tribunal|court|en fuite");
-  const NOMBRES = { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, quinze: 15, vingt: 20, trente: 30, dizaines: 20, centaines: 200, two: 2, three: 3, four: 4, five: 5, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20, dozens: 20, scores: 20, hundreds: 200 };
-  const N = '(\\d{1,4}|' + Object.keys(NOMBRES).join('|') + ')';
+  // Un procès, une condamnation ou une audience : le coup de force jugé est ancien.
+  const PROCES = mots("a la barre|proces|tribunal|tpi|audience|verdict|requisitoire|plaidoirie\\w*|comparai\\w*|principaux accuses|accuses? (?:refutent|nient|plaident|devant(?! la presse))|box des accuses|condamnee?s? a (?:\\S+ ){0,3}?(?:ans?|mois|vie|mort|perpetuite|prison)|sentenced|convicted|jailed|trial|defendants?|procureur requiert|(?:ans|mois) de prison");
   const RE_MORTS = [
-    new RegExp("(?<![a-z0-9])" + N + "\\s+(?:\\w+\\s+){0,3}?(?:morts?|tues?|tuees?|dead|killed|die|died|victimes)(?![a-z0-9])"),
-    new RegExp("(?<![a-z0-9])(?:tue|tuent|kills?|killed|killing|kill|claims?|fait|font|leaves?|left)\\s+(?:au moins |at least |plus de |more than |over |environ |about |some |nearly |pres de )?" + N + "(?![a-z0-9%])")
+    new RegExp("(?<![a-z0-9-])" + N + "\\s+(?:\\w+\\s+){0,3}?(?:morts?|tues?|tuees?|dead|killed|die|died|victimes)(?![a-z0-9])"),
+    new RegExp("(?<![a-z0-9-])" + N + "\\s+(?:" + VICTIMES + "|" + COMBATTANTS + "|membres|members)\\s+(?:[\\w'-]+\\s+){0,5}?(?:morts?|tues?|tuees?|dead|killed|neutralis\\w*|elimines?|eliminated|abattus?|mis hors de combat)(?![a-z0-9])"),
+    new RegExp("(?<![a-z0-9])(?:tue|tuent|kills?|killed|killing|kill|claims?|fait|font|leaves?|left)\\s+(?:au moins |at least |plus de |more than |over |environ |about |some |nearly |pres de )?" + N + "(?![a-z0-9%])"),
+    // « neutralisent 14 terroristes » compte des morts, « abattent 14 drones » n'en compte pas.
+    new RegExp("(?<![a-z0-9])(?:neutrali[sz]\\w*|elimin\\w*|abat|abattent|abattu)\\s+(?:au moins |at least |plus de |more than |over |environ |about |some |nearly |pres de )?" + N + "\\s+(?:[\\w'-]+\\s+){0,2}?(?:" + VICTIMES + "|" + COMBATTANTS + ")(?![a-z0-9])")
   ];
+  // « 1 500 terroristes » : l'espace des milliers ne sépare pas deux nombres.
+  const milliers = t => t.replace(/(?<!\d)(\d{1,3}) (\d{3})(?!\d)/g, '$1$2');
   function morts(t) {
-    let max = 0;
+    let max = 0; t = milliers(t);
     for (const re of RE_MORTS) { const m = t.match(re); if (m) { const v = NOMBRES[m[1]] || +m[1]; if (v > max && v < 3000) max = v; } }
     return max;
   }
 
+  /* Un bilan cumulé (« 366 frappes en six semaines », « 214 civils tués depuis août ») décrit une période, et non un fait nouveau.
+     « La plus meurtrière depuis 2023 » reste en revanche un fait du jour, et « en une semaine » reste assez proche pour alerter. */
+  const DUREES = "(?:semaines|mois|ans?|annees?|weeks|months?|years?)", MOIS_MOTS = "janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|january|february|march|april|june|july|august|september|october|november|december";
+  const CUMUL = mots("(?:en|in|over|sur) (?:\\S+ )?(?:un|une|a|one|" + N + ") " + DUREES + "|(?:depuis|since) (?:(?:le |la |the )?(?:debut|start|beginning)|" + MOIS_MOTS + "|(?:19|20)\\d\\d|(?:pres d'|plus d'|plus de )?(?:un|une|" + N + ") " + DUREES + ")|(?:en|in) (?:" + MOIS_MOTS + ")(?! \\d)|(?:cette annee|this year|en 20\\d\\d|in 20\\d\\d|par an|a year|per year|chaque annee|bilan (?:annuel|mensuel|semestriel|trimestriel|hebdomadaire)|bulletin|(?:bi)?(?:mensuel|monthly|weekly|hebdomadaire|semestre|trimestre|quarter))");
+  // « Un nouveau rapport » ou « le deuxième semestre » annoncent un bilan ; seule une « nouvelle attaque » est un fait.
+  const RECORD = mots("(?<!pays )(?:la|le|les) (?:plus|premiere?s?|pire)|first|deadliest|worst|most|biggest|largest|(?:nouvel(?:le)?s?|nouveaux?|deuxieme|troisieme|quatrieme|cinquieme|second|third|fourth|fifth|another|new) (?:\\S+ ){0,2}?(?:attaque\\w*|attack\\w*|embuscade\\w*|ambush\\w*|massacre\\w*|tuerie\\w*|attentat\\w*|frappes?|strikes?|raids?|assauts?|combats|affrontements|bombardements?|bombings?|incidents?|morts)|sans precedent|unprecedented|jamais vu|s'alourdit|otages?|hostages?");
+
+  const RE_MASSE = /(?<!\d)(?:\d{2,3} \d{3}|\d{5,}) (?:\w+ ){0,3}?(?:morts?|tues?|tuees?|dead|killed)(?![a-z])/;   // dizaines de milliers de morts : le total d'une guerre
+
+  /* ---------- GRAVITÉ D'UN FAIT ----------
+     Uniquement d'après le titre, car le corps d'un article emploie ces mots de façon abstraite.
+     L'agent la recalcule à chaque passage : une règle corrigée vaut donc aussitôt pour toute la semaine affichée. */
+  function gravite(titre, theme, conflits) {
+    const T = norm(titre), rien = { g: 0, type: null }; let type = null, g = 0;
+    if (horsSujet(titre, T) || present(T, ANALYSE) || present(T, FAIT_DIVERS)) return rien;
+    for (const t of TYPES) if (present(T, t.re) && t.poids > g) { g = t.poids; type = t.id; }
+    const m = morts(T);
+    if (g < 3 && (present(T, FRAPPENT) || present(T, FRAPPE)) && (m || present(T.replace(CIBLES, ' x '), ARMES) || present(T, FORCES) || present(T, FRAPPE) && conflits.some(c => c !== 'c_aes'))) { g = 3; type = 'attaque'; }
+    if (g < 3 && (present(T, ATTAQUE_FAIBLE) || present(T, COMBATS)) && (m || present(T, ARMES) || present(T, FORCES) || present(T, COMBATS_LIEU) && theme === 'S' || (present(T, COMBATS) && conflits.some(c => c !== 'c_aes')))) { g = 3; type = 'attaque'; }
+    if (type === 'attaque' && present(T, OFFENSIVE) && !present(T, SUBIE)) type = 'operation';
+    if (!type) return rien;
+    if (type === 'rupture' && present(T, FERMETURE_ANCIENNE)) return rien;
+    const combat = type === 'attaque' || type === 'operation';
+    if (combat && (present(T, CUMUL) && !present(T, RECORD) || type === 'operation' && m >= 500 || RE_MASSE.test(T))) return rien;
+    if (type === 'attaque' && !m && !conflits.length && !present(T, ARMES) && !present(T, COMBATS_LIEU)) g = 1;
+    // « Le Burkina prend le contrôle de son zinc » : sans force armée ni conflit suivi, il s'agit d'économie.
+    if (type === 'prise' && theme !== 'S' && !m && !conflits.length && !present(T, ARMES) && !present(T, FORCES) && !(present(T, REPRISE) && !present(T, ECONOMIE))) return rien;
+    if ((combat || type === 'prise') && theme !== 'S' && !m) g = Math.min(g, 2);
+    if (m >= 50) g += 3; else if (m >= 10) g += 2; else if (m >= 3) g += 1;
+    if (present(T, INCERTAIN)) g -= 2;
+    if (type === 'coup' && present(T, PROCES)) return rien; else if (type === 'coup' && present(T, JUGE)) g -= 2;                        // procès d'un ancien coup de force
+    if (/\?/.test(titre)) g -= 1;
+    return g > 1 ? { g, type } : rien;
+  }
+
   /* ---------- ANALYSE D'UN ARTICLE ---------- */
-  const NIGER_PAYS = mots("niger republic|republic of niger|nigerien\\w*|niamey|tiani|agadez|aes|sahel");
+  const NIGER_PAYS = mots("borders? with niger(?! state)|nigeria-niger|niger-nigeria|niger republic|republic of niger|nigerien\\w*|niamey|tiani|agadez|aes|sahel");
   function analyser(titre, resume, source) {
     const src = source || {};
     const T = norm(titre), R = norm(resume);
-    const hors = present(T, HORS_SUJET);
+    const hors = horsSujet(titre, T);
     const poids = {}, zones = {};
     for (const p of LISTE_PAYS) {
       let n = 3 * compte(T, p.re) + Math.min(3, compte(R, p.re));
@@ -355,6 +409,8 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     if (src.pays === 'NG' && poids.NE && !present(T + R, NIGER_PAYS)) { zones[1] -= poids.NE; delete poids.NE; if (!(zones[1] > 0)) delete zones[1]; }
     // Une dépêche locale ne nomme pas toujours son propre pays.
     if (!Object.keys(poids).length && src.local && PAYS[src.pays]) { poids[src.pays] = 1; zones[PAYS[src.pays].zone] = 1; }
+    // Le site officiel d'un État parle toujours de cet État, même quand son titre ne cite que le pays visité.
+    if (src.type === 'Source officielle' && src.local && PAYS[src.pays]) { const max = Math.max(0, ...Object.values(poids)), z = PAYS[src.pays].zone, plus = max + .5 - (poids[src.pays] || 0); if (plus > 0) { poids[src.pays] = max + .5; zones[z] = (zones[z] || 0) + plus; } }
     for (const [z, re] of LIEUX) { const n = 3 * compte(T, re) + Math.min(2, compte(R, re)); if (n) zones[z] = (zones[z] || 0) + n; }
     const classe = Object.entries(poids).sort((x, y) => y[1] - x[1]);
     // On ne retient un pays cité seulement en passant que s'il compte autant que les autres.
@@ -366,21 +422,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     for (const t of THEMES) { const n = 3 * compte(T, t.re) + Math.min(3, compte(R, t.re)); if (n > best) { best = n; theme = t.code; } }
     const conflits = hors ? [] : CONFLITS.filter(c => present(T, c.coeur) || c.si(pays, best >= 2 ? theme : 'x', T) || compte(R, c.coeur) >= 2).map(c => c.id);
 
-    // Gravité : uniquement d'après le titre, car le corps d'un article emploie ces mots de façon abstraite.
-    let type = null, g = 0;
-    if (!hors && !present(T, ANALYSE) && !present(T, FAIT_DIVERS)) {
-      for (const t of TYPES) if (present(T, t.re) && t.poids > g) { g = t.poids; type = t.id; }
-      if (type) {
-        const m = morts(T);
-        if (type === 'attaque' && !m && !conflits.length && !present(T, ARMES)) g = 1;
-        if ((type === 'attaque' || type === 'prise') && theme !== 'S' && !m) g = Math.min(g, 2);
-        if (m >= 50) g += 3; else if (m >= 10) g += 2; else if (m >= 3) g += 1;
-        if (present(T, INCERTAIN)) g -= 2;
-        if (type === 'coup' && present(T, JUGE)) g -= 2;                    // procès d'un ancien coup de force
-        if (/\?/.test(titre)) g -= 1;
-        if (g <= 1) { g = 0; type = null; }
-      }
-    }
+    const { g, type } = gravite(titre, theme, conflits);
     return { pays, zone, theme, conflits, type, g, hors };
   }
 
@@ -391,26 +433,77 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     for (const m of norm(titre).trim().split(/[\s']+/)) { if ((m.length > 3 || /^\d{2,}$/.test(m)) && !VIDES.has(m)) out.add(m.slice(0, 6)); }
     return [...out];
   }
+  // Les noms de pays rapprochent trop de titres pour compter comme un indice.
+  const RADICAUX_PAYS = new Set(), NOMS_PAYS = new Set();   // le second ne contient ni villes ni dirigeants
+  LISTE_PAYS.forEach(p => { const n = empreinte(p.nom); n.concat(empreinte(p.formes.replace(/\\w\*|[\\?()|:]/g, ' '))).forEach(m => { RADICAUX_PAYS.add(m); if (n.some(x => x.slice(0, 4) === m.slice(0, 4))) NOMS_PAYS.add(m); }); });
+  /* Combien de personnes un titre évoque-t-il (tués, otages, combattants…) ? Un même nombre, au même endroit et à quelques heures près,
+     désigne presque toujours le même fait, même quand les médias le racontent avec d'autres mots. */
+  const RE_GENS = new RegExp("(?<![a-z0-9-])" + N + "\\s+(?:[a-z'-]+\\s+){0,3}?(?:" + VICTIMES + "|" + COMBATTANTS + "|morts?|tues?|tuees?|dead|killed|victim\\w*|hostages?|enlev\\w*|kidnap\\w*|abduct\\w*|libere\\w*|freed|released|rescued|ressortissants?|nationals|personnes|people|enfants|children|femmes|women|mineurs?|miners|migrants?|membres|members)(?![a-z0-9])", 'g');
+  const VIOLENCES = new Set(['attaque', 'operation', 'otages']);
+  function effectifs(titre) {
+    const out = new Set(), t = milliers(norm(titre));
+    for (const re of [RE_GENS].concat(RE_MORTS.map(r => new RegExp(r.source, 'g')))) for (const m of t.matchAll(re)) { const v = NOMBRES[m[1]] || +m[1]; if (v >= 3 && !(v > 1900 && v < 2100)) out.add(v); }
+    return out;
+  }
+  /* Les noms propres d'un titre, hors pays et acteurs : au Sahel, deux mêmes localités (« Dogofri », « Tonka ») trahissent le même fait. */
+  const ACTEURS = new Set(empreinte("etat islamique africa corps armee armees forces operation groupe jnim gsim eigs fama aqmi front liberation azawad confederation alliance sahel president general capitaine colonel ministre amnesty human rights watch reporters nations unies opinion bilan drones frappes attaque attaques mine terroristes"));
+  const noms = titre => { const out = new Set(); for (const m of String(titre).replace(/[’‘]/g, "'").matchAll(/(?<![\p{L}])\p{Lu}[\p{L}-]{3,}/gu)) for (const e of empreinte(m[0])) if (!NOMS_PAYS.has(e) && !ACTEURS.has(e)) out.add(e); return out; };
+  /* Vocabulaire commun à toutes les attaques : « des hommes armés tuent » ou « une frappe de drone fait 17 morts » ne désigne aucun fait en particulier. */
+  const COURANTS = new Set(empreinte("lors suite alors pendant selon contre hommes armes gunmen armed tuent tuer tuees tues morts mort dead deadly meurtriere killed kills blesses blessed blessent injured wounded victimes personnes people civils civilians enfants children femmes soldats soldiers troops troupes militaires military armee army forces force attaque attaquent attack attacks frappe frappes frappent strike strikes drone drones missiles missile raid explosion bombardement enlevent enlevees kidnapped abducted lancent lance launch launches nouvelle nouveau nouvelles autre moins plusieurs dizaines dozens least groupe group defense droits rights officiel official officials responsables autorites region province nord sud est ouest centre north south east west central ville village villages city town jours heures dernieres terroristes terrorists operation operations revendique revendiquent claims annonce affirme affirment declare presume presumee"));
+  /* Deux sommets se ressemblent toujours : on regarde quelle organisation se réunit. */
+  const GENERIQUES = new Set(empreinte("sommet summit conference session ordinaire extraordinaire chefs etat etats reunion meeting"));
+  const ORGANISATIONS = [['aes', "aes|alliance des etats du sahel|confederation des etats du sahel|alliance of sahel states"], ['omvs', "omvs"], ['cedeao', "cedeao|ecowas"], ['uemoa', "uemoa|waemu"], ['ua', "union africaine|african union"], ['ue', "union europeenne|european union"], ['otan', "otan|nato"]].map(([k, re]) => [k, mots(re)]);
+  /* « Plus de 40 morts », puis « 43 morts » : le premier chiffre est un plancher. */
+  const RE_PLANCHER = new RegExp("(?:plus de|more than|over|au moins|at least) (" + NB + ")(?![a-z0-9%])", 'g');
+  function plancher(titre) { let v = 0; for (const m of milliers(norm(titre)).matchAll(RE_PLANCHER)) v = Math.max(v, NOMBRES[m[1]] || +m[1]); return v; }
   function grouper(items) {
-    // items : {titre, d (ms), s (source)} ; renvoie pour chacun {k: groupe, n: sources distinctes}
+    // items : {titre, d (ms), s (source), p (pays), c (conflits), y (type de fait)} ; renvoie pour chacun {k: groupe, n: sources distinctes}
     const ordre = items.map((_, i) => i).sort((x, y) => items[x].d - items[y].d);
-    const mots_ = items.map(it => empreinte(it.titre));
+    const mots_ = items.map(it => empreinte(it.titre)), gens = items.map(it => it.y ? effectifs(it.titre) : new Set()), lieux = items.map(it => it.y && a(it.p || [], ...AES) ? noms(it.titre) : new Set());
     const freq = new Map(); mots_.forEach(l => l.forEach(m => freq.set(m, (freq.get(m) || 0) + 1)));
     const index = new Map(), groupe = new Array(items.length).fill(-1), membres = [];
-    const FENETRE = 40 * HEURE;
+    const FENETRE = 40 * HEURE, LARGE = 60 * HEURE;
+    // Seuls comptent ici les pays écrits dans le titre : une dépêche locale reçoit sinon son propre pays d'office.
+    const nommes = items.map(it => { const T = norm(it.titre); return (it.p || []).filter(c => PAYS[c] && present(T, PAYS[c].re)); });
+    const duos = items.map(it => { const T = norm(it.titre), acte = it.y === 'rupture' && (T.match(/ (?:postes-)?front(?:iere|alier)|border/) || T.match(/ expuls| expel| rappel| recall| romp| rupture| sever/) || [])[0]; if (!acte) return []; return LISTE_PAYS.filter(p => present(T, p.re)).map(p => ({ expel: 'expuls', recall: 'rappel' }[acte.trim()] || (/front|border/.test(acte) ? 'frontiere' : acte.trim())) + p.code); });
+    const orgas = items.map(it => { const T = norm(it.titre); return ORGANISATIONS.filter(([, re]) => present(T, re)).map(([k]) => k); }), bas = items.map(it => it.y ? plancher(it.titre) : 0);
+    const propres = items.map(it => it.y ? noms(it.titre) : new Set());
+    const commun = (x, y) => (x || []).some(v => (y || []).includes(v));
     for (const i of ordre) {
       const l = mots_[i], vus = new Map();
       if (l.length >= 3) for (const m of l) {
         const f = freq.get(m); if (f > 400) continue;
-        for (const j of index.get(m) || []) if (items[i].d - items[j].d <= FENETRE) vus.set(j, (vus.get(j) || 0) + 1);
+        for (const j of index.get(m) || []) if (items[i].d - items[j].d <= (lieux[i].size > 1 ? LARGE : FENETRE)) vus.set(j, (vus.get(j) || 0) + 1);
       }
       let choix = -1, score = 0;
       for (const [j, n] of vus) {
-        // Il faut au moins un mot rare en commun, sinon « attaque Mali armée » rapprocherait tout.
-        if (n < 3) continue;
-        const s = n / Math.min(l.length, mots_[j].length), u = n / (l.length + mots_[j].length - n);
-        const rares = l.filter(m => mots_[j].includes(m) && freq.get(m) <= 60).length;
-        if (rares >= 2 && s >= 0.5 && u >= 0.33 && s > score) { score = s; choix = j; }
+        const eux = mots_[j], part = l.filter(m => eux.includes(m)), ecart = items[i].d - items[j].d; let s = 0;
+        const cites = nommes[i].length && nommes[j].length && !commun(nommes[i], nommes[j]), memes = (items[i].p || []).filter(v => (items[j].p || []).includes(v)).length, conflit = commun(items[i].c, items[j].c);
+        // Deux titres qui citent des pays sans rapport ne racontent pas le même fait, même s'ils partagent un chiffre et des mots de guerre.
+        if (cites && !memes && !conflit) continue;
+        if (orgas[i].length && orgas[j].length && !commun(orgas[i], orgas[j])) continue;
+        let max = Math.max(0, ...[...gens[i]].filter(v => gens[j].has(v)));
+        const opposes = propres[i].size && propres[j].size && ![...propres[i]].some(m => propres[j].has(m));
+        if (!max && !opposes && (propres[i].size && propres[j].size || part.filter(m => !RADICAUX_PAYS.has(m)).length >= 2)) for (const [x, y] of [[i, j], [j, i]]) if (bas[x] >= 20 && gens[x].has(bas[x])) for (const v of gens[y]) if (v > bas[x] && v <= bas[x] * 1.15) max = bas[x];
+        // Pour deux faits de violence, il faut un indice propre : un lieu, un nom, le même nombre de personnes ou deux pays en commun.
+        const violent = VIOLENCES.has(items[i].y) && VIOLENCES.has(items[j].y), propre_ = part.some(m => !COURANTS.has(m) && !NOMS_PAYS.has(m)) || max || memes > 1 || (n / (l.length + eux.length - n) >= .75 && !opposes && !(gens[i].size && gens[j].size));
+        // Il faut aussi des mots rares en commun, sinon « attaque Mali armée » rapprocherait tout.
+        if (n >= 3 && ecart <= FENETRE && (!violent || propre_) && part.filter(m => freq.get(m) <= 60 && (!GENERIQUES.has(m) || commun(orgas[i], orgas[j]))).length >= 2) {
+          const r = n / Math.min(l.length, eux.length), u = n / (l.length + eux.length - n);
+          if (r >= 0.5 && u >= 0.33) s = r;
+        }
+        if (!s && items[i].y && items[j].y && (memes || conflit)) {
+          const otages = items[i].y === 'otages' && items[j].y === 'otages';
+          // Deux pays en commun (« Alger remet six Chinois ») valent un indice de plus.
+          const indices = part.filter(m => !RADICAUX_PAYS.has(m)).length + (memes > 1 ? 1 : 0);
+          if (max && indices >= (max >= 10 || (otages && max >= 5) ? 1 : 2) && ecart <= (max >= 10 ? 40 : 24) * HEURE) s = .45 + indices / 100;
+          // Deux bilans différents au même endroit peuvent être deux faits : on ne les rapproche pas.
+          const ici = [...lieux[i]].filter(m => lieux[j].has(m) && freq.get(m) <= 40).length;
+          if (!s && ici >= 2 && (max || !gens[i].size || !gens[j].size)) s = .4 + ici / 100;
+        }
+        // Deux ruptures entre les deux mêmes pays en moins de deux jours : une frontière ne ferme pas deux fois.
+        if (ecart <= FENETRE && duos[i].filter(c => duos[j].includes(c)).length > 1) s = .95;
+        if (s > score) { score = s; choix = j; }
       }
       if (choix >= 0) { groupe[i] = groupe[choix]; membres[groupe[i]].push(i); }
       else { groupe[i] = membres.length; membres.push([i]); }
@@ -466,7 +559,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     const suite = r.slice(k + f).replace(/^[\s.:;,–—-]+/, ''); return suite.length < 30 ? '' : suite[0].toUpperCase() + suite.slice(1);
   }
   /* Certains sites écrivent en gras avec des lettres mathématiques : on rétablit l'alphabet ordinaire, sans quoi ni la recherche ni le classement ne les lisent. */
-  const alphabet = s => s.replace(/[\u{1D400}-\u{1D7FF}]/gu, c => c.normalize('NFKC')).normalize('NFC');
+  const alphabet = s => s.replace(/[\u{1D400}-\u{1D7FF}]/gu, c => c.normalize('NFKC')).replace(/[\u200B-\u200F\u2060\uFEFF]/g, '').normalize('NFC');
   /* « L'article X est apparu en premier sur Y » : formule ajoutée par le logiciel du site, qui n'apprend rien. */
   const sansFormule = s => { const r = s.replace(/(?:L[’']article|Cet article|The post|The article)\s(?:(?!L[’']article|The post).){0,300}?\s?(?:est apparu en premier sur|appeared first on|first appeared on)\s.{0,60}$/i, '').trim(); return r === s.trim() || !r || /[.!?…»)]$/.test(r) ? r : r + '…'; };
   /* Maliactu ouvre chaque résumé par sa propre présentation (« Informations sur le Mali… ») : le classement ne lit qu'à partir du titre. */
@@ -477,7 +570,8 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
      Regroupe les reprises, calcule les niveaux d'alerte et compte les alertes de chaque jour.
      L'agent la rappelle après la traduction, pour rapprocher une dépêche anglaise d'une dépêche française. */
   function finaliser(items, S, jours, maintenant) {
-    const G = grouper(items.map(it => ({ titre: it.f || it.t, d: Date.parse(it.d), s: it.s })));
+    items.forEach(it => { const q = gravite(it.t, it.h, it.c); if (q.g) { it.g = q.g; it.y = q.type; } else { delete it.g; delete it.y; } });
+    const G = grouper(items.map(it => ({ titre: it.f || it.t, d: Date.parse(it.d), s: it.s, p: it.p, c: it.c, y: it.y })));
     items.forEach((it, i) => { it.k = G[i].k; it.n = G[i].n; delete it.l; });
     // Au-delà de 60 heures, un conflit lointain ne garde que les faits graves, repris, ou venus d'un centre de recherche.
     items = items.filter(it => maintenant - Date.parse(it.d) < 2.5 * JOUR || it.g || it.n > 1 || (S[it.s] || {}).cote === 'A' || it.c.includes('c_aes') || a(it.p, ...AES));
@@ -509,6 +603,14 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
      bruts  : [{title, link, pubDate, description, sourceId}]
      sante  : { idSource : {n, e} }   n = articles reçus, e = message d'erreur
      Renvoie le nouvel état, sans modifier l'ancien. */
+  // Chaque changement est daté au premier passage qui l'applique. Les alertes sont recomptées sur toute l'archive : leur série change donc dès son premier jour entier.
+  // Le premier passage compte aussi les articles des sept derniers jours : c'est donc là que les séries changent, et non le jour du passage.
+  const PREMIER_JOUR = ms => jourDe(ms - DUREE_ARCHIVE + JOUR);
+  const RUPTURES = [{ t: 'Nouvelles règles d’alerte', d: PREMIER_JOUR }, { t: 'Sites officiels ajoutés', d: PREMIER_JOUR }];
+  function ruptures(avant, maintenant) {
+    const l = (avant || []).slice(); RUPTURES.forEach(r => { if (!l.some(x => x.t === r.t)) l.push({ d: r.d(maintenant), t: r.t }); });
+    return l.sort((x, y) => (x.d < y.d ? -1 : 1));
+  }
   function passage(etat, bruts, sante, sources, maintenant) {
     const S = {}; sources.forEach(s => S[s.id] = s);
     const jours = JSON.parse(JSON.stringify((etat.stats && etat.stats.jours) || {}));
@@ -582,7 +684,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     const repond = Object.values(sante).filter(r => r.n > 0).length;
     return {
       veille: { genere: iso, sources: { total: sources.length, repond }, items },
-      stats: { genere: iso, ruptures: (etat.stats && etat.stats.ruptures) || [], jours: Object.fromEntries(Object.entries(jours).sort((x, y) => (x[0] < y[0] ? -1 : 1))), sources: suivi },
+      stats: { genere: iso, ruptures: ruptures(etat.stats && etat.stats.ruptures, maintenant), jours: Object.fromEntries(Object.entries(jours).sort((x, y) => (x[0] < y[0] ? -1 : 1))), sources: suivi },
       vus,
       bilan: { nouveaux, sansDate, anciens, archives: items.length }
     };
@@ -599,14 +701,25 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     return { genere: veille.genere, sources: veille.sources, items: veille.items.filter(it => ids.has(it.id)).map(it => { if (!it.r || estAES(it)) return it; const c = Object.assign({}, it); delete c.r; return c; }) };
   }
 
+  /* ---------- SILENCE DES SOURCES ----------
+     Une semaine sans attaque relevée au Burkina Faso peut tenir aux médias plutôt qu'au terrain : en un mois et 40 000 articles,
+     un seul titre a rapporté des attaques dans le pays. On le dit donc au lecteur au lieu de laisser croire au calme. */
+  const ENDURE = mots("enlev\\w*|kidnap\\w*|abduct\\w*|incursions?|offensives? (?:terroristes?|jihadistes?|djihadistes?)|repouss\\w*|repels?|repelled|repuls\\w*"), LIBERE = mots("liber\\w*|freed|released|rescued");
+  function silence(items, fin) {
+    const l = items.filter(it => it.p.includes('BF') && fin - Date.parse(it.d) < 7 * JOUR);
+    // Un communiqué d'opération ou une libération d'otages ne montre pas que les attaques sont rapportées : seule une attaque, un enlèvement ou une incursion lève l'avertissement.
+    if (l.length < 30 || l.some(it => { const T = norm(it.t); return it.l && (it.y === 'attaque' || it.y === 'prise' || present(T, ENDURE) && !present(T, LIBERE)); })) return '';
+    return `Aucune attaque n’a été relevée au Burkina Faso depuis sept jours, alors que ${l.length} dépêches sont rattachées au pays. Les médias suivis rapportent rarement les attaques qui s’y produisent : ce silence ne prouve donc pas que la situation est calme.`;
+  }
+
   /* ---------- LECTURE STATISTIQUE ---------- */
   const somme = (jours, liste, f) => liste.reduce((s, j) => s + (jours[j] ? f(jours[j]) || 0 : 0), 0);
   function periode(jours, fin, n) { const out = []; const base = Date.parse(fin + 'T00:00Z'); for (let i = n - 1; i >= 0; i--) out.push(jourDe(base - i * JOUR)); return out; }
 
   racine.GW = {
     JOUR, HEURE, norm, mots, compte, present, PAYS, LISTE_PAYS, ZONES, ZONE, THEMES, THEME, COLONNES, MATRICE, pertinence,
-    DESKS, deskDeZone, BLOCS, CONFLITS, CONFLIT, AES, VOISINS, TYPES, TYPE, analyser, empreinte, grouper, proximite, niveau,
-    cle, jourDe, lireDate, propre, sansTitre, passage, reordonner, accueil, somme, periode,
+    DESKS, deskDeZone, BLOCS, CONFLITS, CONFLIT, AES, VOISINS, TYPES, TYPE, analyser, gravite, morts, effectifs, empreinte, grouper, proximite, niveau,
+    cle, jourDe, lireDate, propre, sansTitre, passage, reordonner, accueil, silence, somme, periode,
     NIVEAUX: { 3: 'Critique', 2: 'Élevée', 1: 'À suivre' }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

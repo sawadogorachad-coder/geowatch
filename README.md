@@ -14,12 +14,12 @@ Plateforme de veille géopolitique centrée sur le Burkina Faso et l’AES. Site
 | Carte | Conflits suivis et pays cités |
 | Livrables | Brief du jour, note de situation, revue de presse, bulletin (Word, impression, courriel) |
 | Hypothèses | Analyse des hypothèses concurrentes (ACH) |
-| Sources | Les 136 flux, leur cote et leur état |
+| Sources | Les 153 flux, dont les sites officiels, avec leur cote et leur état |
 | Méthode | Règles de la cellule, matrice de pertinence, sauvegarde des données |
 
 ## D’où viennent les données
 
-- `data/generated/veille.json`, `accueil.json` (son extrait léger, qui ouvre le site), `stats-history.json` et `memoire-agent.json` sont écrits par l’agent (`scripts/geowatch-agents.mjs`), que GitHub lance plusieurs fois par jour : toutes les trois heures en théorie, souvent avec du retard. Il ne faut pas les modifier à la main.
+- `data/generated/veille.json`, `accueil.json` (son extrait léger, qui ouvre le site), `stats-history.json`, `memoire-agent.json` et `courriel.json` sont écrits par l’agent (`scripts/geowatch-agents.mjs`). Comme GitHub saute la plupart des passages programmés, on lui en demande un tous les quarts d’heure. Pour ne pas travailler inutilement quand il les honore, l’agent ne relève les flux que si le dernier relevé a près de deux heures. Il ne faut pas les modifier à la main.
 - `data/generated/dossiers.json` contient les analyses rédigées. Une tâche séparée en réécrit quatre tous les trois jours.
 
 ## Régler l’outil
@@ -30,7 +30,7 @@ Plateforme de veille géopolitique centrée sur le Burkina Faso et l’AES. Site
 
 ## Courriel du matin
 
-Il est demandé pour 7 h 08 (heure de Ouagadougou), mais GitHub le lance souvent avec plusieurs heures de retard. Il ne part que si ces secrets existent dans les réglages du dépôt (Settings, Secrets and variables, Actions) : `EMAIL_TO`, `EMAIL_FROM`, et une clé parmi `RESEND_API_KEY`, `BREVO_API_KEY` ou `SENDGRID_API_KEY`.
+Il part au premier passage qui suit 7 h (heure de Ouagadougou), une fois la veille publiée, une seule fois par jour et avec trois essais au plus si l’envoi échoue. Le fichier `data/generated/courriel.json` garde la date du dernier courriel confié à l’envoi et, s’il n’est pas parti, la raison. Il ne contient aucune adresse. Le courriel ne part que si ces secrets existent dans les réglages du dépôt (Settings, Secrets and variables, Actions) : `EMAIL_TO`, `EMAIL_FROM`, et une clé parmi `RESEND_API_KEY`, `BREVO_API_KEY` ou `SENDGRID_API_KEY`.
 
 ## Polices
 

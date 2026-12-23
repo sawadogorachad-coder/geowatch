@@ -8,10 +8,9 @@ on:
         required: false
         default: "false"
   schedule:
-    # Minutes volontairement décalées de l'heure pile : GitHub saute surtout les passages demandés à l'heure ronde.
-    - cron: "17 */3 * * *"
-    # Passage du matin, le seul qui envoie le courriel.
-    - cron: "8 7 * * *"
+    # GitHub saute ou retarde la plupart des passages demandés. On en demande donc un tous les quarts d'heure :
+    # l'agent s'arrête aussitôt si le dernier relevé a moins de deux heures et si le courriel du matin est déjà parti.
+    - cron: "4,19,34,49 * * * *"
   # Quand les règles ou les sources changent, la veille est refaite aussitôt. Ce passage n’envoie aucun courriel.
   push:
     branches: [main]
@@ -30,12 +29,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      SEND_EMAIL: ${{ (github.event_name == 'schedule' && github.event.schedule == '8 7 * * *') || github.event.inputs.send_email == 'true' }}
-      EMAIL_TO: ${{ secrets.EMAIL_TO }}
-      EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
-      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
-      SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+      # Lancé à la main ou par un changement de règles, l'agent relève toujours, sans attendre les deux heures.
+      FORCER: ${{ github.event_name != 'schedule' }}
+      # « auto » : au premier passage qui suit 7 h. Les autres lancements n'envoient rien, sauf demande expresse.
+      COURRIEL: ${{ github.event_name == 'schedule' && 'auto' || github.event.inputs.send_email == 'true' && 'oui' || 'non' }}
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -49,19 +46,24 @@ jobs:
           node-version: "20"
 
       - name: Relever les sources
+        id: relever
         run: node scripts/geowatch-agents.mjs
 
       - name: Publier la veille
-        run: |
-          git config user.name "geowatch-agent"
-          git config user.email "geowatch-agent@users.noreply.github.com"
-          git add data/generated
-          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
-          git commit -m "Veille du $(date -u +'%d/%m/%Y %H:%M') UTC"
-          # Un dossier a pu être publié pendant la collecte : on se replace dessus avant d'envoyer.
-          for essai in 1 2 3; do
-            git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0
-            git rebase --abort 2>/dev/null || true
-            sleep 10
-          done
-          echo "Publication impossible après trois essais"; exit 1
+        run: bash scripts/publier.sh "Veille du $(date -u +'%d/%m/%Y %H:%M') UTC"
+
+      # Le courriel ne part que si l'étape précédente a réussi : la note qui empêche un second envoi est alors en ligne.
+      - name: Envoyer le courriel
+        id: envoyer
+        if: steps.relever.outputs.courriel == 'oui'
+        run: node scripts/geowatch-agents.mjs envoyer
+        env:
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+
+      - name: Noter un envoi manqué
+        if: steps.envoyer.outputs.rate == 'oui'
+        run: bash scripts/publier.sh "Courriel non parti le $(date -u +'%d/%m/%Y %H:%M') UTC"
