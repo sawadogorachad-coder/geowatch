@@ -7,7 +7,7 @@
      mais son récit des faits reste à recouper.
      A = centre de recherche ou organisation de référence · B = presse de référence
      C = presse locale ou généraliste · D = média d’État engagé dans un récit
-   Dernière révision de la liste : 22/12/2026.
+   Dernière révision de la liste : 23/12/2026.
    ========================================================================== */
 (function (racine) {
   const LISTE = [
@@ -29,6 +29,7 @@
     ['queenmafa', 'Queen Mafa (Burkina)', 'https://queenmafa.net/feed/', 'BF', 'fr', 'bf', 'Média', 'C', 0],
     ['sidwaya', 'Sidwaya', 'https://www.sidwaya.info/feed/', 'BF', 'fr', 'bf', 'Média', 'C', 1],
     ['wakatsera', 'Wakat Séra', 'https://www.wakatsera.com/feed/', 'BF', 'fr', 'bf', 'Média', 'C', 0],
+    ['yafa', 'Studio Yafa (Fondation Hirondelle, Burkina)', 'https://www.studioyafa.bf/feed', 'BF', 'fr', 'bf', 'Média', 'C', 0],
     // --- sahel
     ['presidence_ml', 'Présidence du Mali (Koulouba)', 'https://koulouba.ml/feed/', 'ML', 'fr', 'sahel', 'Source officielle', 'C', 1],
     ['primature_ml', 'Primature du Mali', 'https://primature.ml/feed/', 'ML', 'fr', 'sahel', 'Source officielle', 'C', 1],
@@ -110,6 +111,7 @@
     ['maison_blanche', 'Maison-Blanche', 'https://www.whitehouse.gov/news/feed/', 'US', 'en', 'occident', 'Source officielle', 'C', 1],
     ['pentagone', 'Pentagone (défense américaine)', 'https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=20', 'US', 'en', 'occident', 'Source officielle', 'C', 1],
     ['acled', 'ACLED — Armed Conflict Location & Event Data', 'https://acleddata.com/rss.xml', 'INT', 'en', 'occident', 'Centre de recherche', 'A', 0],
+    ['adf', 'Africa Defense Forum (magazine de l’AFRICOM)', 'https://adf-magazine.com/fr/feed/', 'US', 'fr', 'occident', 'Média', 'D', 1],
     ['atlantic', 'Atlantic Council', 'https://www.atlanticcouncil.org/feed/', 'US', 'en', 'occident', 'Centre de recherche', 'B', 0],
     ['bbc_africa', 'BBC Africa', 'https://feeds.bbci.co.uk/news/world/africa/rss.xml', 'UK', 'en', 'occident', 'Média', 'B', 1],
     ['bbc_afr', 'BBC Afrique (FR)', 'https://feeds.bbci.co.uk/afrique/rss.xml', 'UK', 'fr', 'occident', 'Média', 'B', 1],
@@ -117,6 +119,7 @@
     ['brookings', 'Brookings Institution', 'https://www.brookings.edu/feed/?post_type=article', 'US', 'en', 'occident', 'Centre de recherche', 'A', 0],
     ['cfr', 'CFR — Council on Foreign Relations', 'https://www.cfr.org/feed/', 'US', 'en', 'occident', 'Centre de recherche', 'A', 0],
     ['csis', 'CSIS — Center Strategic & Intl Studies', 'https://www.csis.org/rss.xml', 'US', 'en', 'occident', 'Centre de recherche', 'A', 0],
+    ['lwj', 'Long War Journal (Foundation for Defense of Democracies)', 'https://www.longwarjournal.org/feed', 'US', 'en', 'occident', 'Centre de recherche', 'B', 0],
     ['dw', 'Deutsche Welle (EN)', 'https://rss.dw.com/rdf/rss-en-world', 'DE', 'en', 'occident', 'Média', 'C', 1],
     ['ecfr', 'ECFR — European Council on Foreign Relations', 'https://ecfr.eu/feed/', 'EU', 'en', 'occident', 'Centre de recherche', 'A', 0],
     ['elpais', 'El País (Espagne, ES)', 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada', 'ES', 'es', 'occident', 'Média', 'C', 0],
