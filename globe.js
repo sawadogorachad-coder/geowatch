@@ -87,14 +87,14 @@
   }
   /* Le viseur, et le trait qui relie le titre lu au lieu dont il parle. */
   function viser(t) {
-    if (!cible) return; const p = point(cible.lo, cible.la); if (p[2] < .08) return;
+    if (!cible || cible.large) return; const p = point(cible.lo, cible.la); if (p[2] < .08) return;
     const g = Math.max(9, Math.min(17, V.r * .07)), [x, y] = p, k = Math.max(0, Math.min(1, (t - arrivee) / 900));
     c.strokeStyle = C.encre; c.lineWidth = 1.3; c.globalAlpha = V.a; c.beginPath(); c.arc(x, y, g, 0, 7); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(x + i * (g - 4), y + j * (g - 4)); c.lineTo(x + i * (g + 6), y + j * (g + 6)); } c.stroke();
     if (k < 1 && !calme.matches) sale = true; if (k > 0 && k < 1 && !calme.matches) { c.globalAlpha = V.a * (1 - k) * .8; c.beginPath(); c.arc(x, y, g + 46 * k, 0, 7); c.stroke(); }
     c.globalAlpha = V.a * V.k; if (V.k < .01) return;
     const q = ancre && ancre.isConnected && ancre.getBoundingClientRect(), o = toile.getBoundingClientRect(), b = q && { top: q.top - o.top, right: q.right - o.left, width: q.width, height: q.height };
     if (b && b.width && b.right < x - g) { const y0 = b.top + b.height / 2, x0 = b.right + 12, coude = Math.max(x0 + 14, Math.min(x - g - 10, x - g * .7 - Math.abs(y - y0) * .62)); const a = Math.atan2(y0 - y, coude - x); c.strokeStyle = C.orT; c.lineWidth = 1.1; c.beginPath(); c.moveTo(x0, y0); c.lineTo(coude, y0); c.lineTo(x + Math.cos(a) * g, y + Math.sin(a) * g); c.stroke(); c.fillStyle = C.orT; c.beginPath(); c.arc(x0, y0, 2.6, 0, 7); c.fill(); }
-    if (cible.nom) { c.font = '600 14px Montserrat,sans-serif'; c.textAlign = 'left'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = C.mer3; c.fillStyle = C.encre; const lx = x + g + 11, ly = y + 5; c.strokeText(cible.nom, lx, ly); c.fillText(cible.nom, lx, ly); }
+    if (cible.nom) { c.font = '600 14px Montserrat,sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = C.mer3; c.fillStyle = C.encre; const lx = x, ly = y + g + 24; c.strokeText(cible.nom, lx, ly); c.fillText(cible.nom, lx, ly); }
     c.globalAlpha = V.a;
   }
 
@@ -114,13 +114,13 @@
     const g = getComputedStyle(document.documentElement), l = n => g.getPropertyValue('--' + n).trim();
     C = { sombre: document.documentElement.dataset.theme !== 'clair', terre: l('terre'), vise: l('vise'), a1: l('a1'), a2: l('a2'), a3: l('a3'), orT: l('or-t'), encre: l('encre'), halo: l('halo'), mer1: l('mer1'), mer2: l('mer2'), mer3: l('mer3'), reseau: l('reseau') };
   }
-  function mesurer() { D = Math.min(1.75, devicePixelRatio || 1); L = innerWidth; H = innerHeight; toile.width = Math.round(L * D); toile.height = Math.round(H * D); toile.style.width = L + 'px'; toile.style.height = H + 'px'; }
+  function mesurer() { D = Math.min(1.75, devicePixelRatio || 1); L = toile.clientWidth || innerWidth; H = toile.clientHeight || innerHeight; toile.width = Math.round(L * D); toile.height = Math.round(H * D); }   // la feuille de style fixe la taille : un téléphone tourné reste juste
   B.installer = function (el, monde) { toile = el; c = el.getContext('2d'); anneaux = decoder(monde); couleurs(); mesurer(); ecouter(); reveiller(); };
   B.pret = () => !!anneaux;
   B.theme = () => { if (toile) { couleurs(); reveiller(); } };
   B.taille = () => { if (toile) { mesurer(); reveiller(); } };
   /* Où se tient le globe : centre, rayon, présence (a), et k = 1 quand il est en scène avec ses repères. */
-  B.poser = function (o, net) { Object.assign(W, o); if (net) { Object.assign(V, o); for (const n in o) Q[n] = 0; } touche = performance.now(); reveiller(); };
+  B.poser = function (o, net) { if (toile && toile.clientWidth && toile.clientWidth !== L) mesurer(); Object.assign(W, o); if (net) { Object.assign(V, o); for (const n in o) Q[n] = 0; } touche = performance.now(); reveiller(); };
   B.viser = function (o) { cible = o; base = 0; if (o) { W.lo = o.lo; W.la = Math.max(-32, Math.min(46, o.la * .82 + 3)); arrivee = performance.now() + 420; } touche = performance.now(); reveiller(); };
   B.repos = function (lo, la) { cible = null; W.lo = lo; W.la = la; reveiller(); };
   B.marquer = function (l) { marques = l; survol = null; reveiller(); };

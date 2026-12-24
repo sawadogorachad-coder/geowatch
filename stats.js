@@ -8,7 +8,7 @@
   const G = window.GW, A = window.GWApp, JOUR = G.JOUR, { esc, nb, i, pluriel, jourCourt, maj } = A;
   const pc = x => (x * 100).toLocaleString('fr-FR', { maximumFractionDigits: x < .1 ? 1 : 0, minimumFractionDigits: x && x < .1 ? 1 : 0 }) + ' %';
   const lit = j => jourCourt(j + 'T12:00Z');
-  let etat = { n: 14, portee: 't', trois: ['c_aes', 'c_iran_il', 'c_ukr'], table: false };
+  let etat = { n: 7, portee: 't', trois: ['c_aes', 'c_iran_il', 'c_ukr'] };
 
   /* ---------- CALCULS ---------- */
   A.mesurer = function (n) {
@@ -16,7 +16,7 @@
     const js = G.periode(J, veille, n).filter(j => J[j]), av = G.periode(J, G.jourDe(Date.parse(veille + 'T00:00Z') - n * JOUR), n).filter(j => J[j]);
     const S = f => G.somme(J, js, f), T = S(d => d.t), P = av.length >= n * .85 ? G.somme(J, av, d => d.t) : 0;
     // L'évolution compare des parts, et non des volumes : une journée de collecte incomplète ne la fausse donc pas.
-    const ligne = (id, nom, f, extra) => { const v = S(f), p = P ? G.somme(J, av, f) : 0; return Object.assign({ id, nom, v, part: T ? v / T : 0, avant: P ? p / P : null, evol: P && p >= 12 && T ? (v / T) / (p / P) - 1 : null, serie: js.map(j => f(J[j]) || 0) }, extra); };
+    const ligne = (id, nom, f, extra) => { const v = S(f), p = P ? G.somme(J, av, f) : 0; return Object.assign({ id, nom, v, part: T ? v / T : 0, avant: P ? p / P : null, evol: P && p >= 12 && T ? (v / T) / (p / P) - 1 : null }, extra); };
     const tri = l => l.sort((a, b) => b.v - a.v);
     return {
       n, js, av, J, T, P, ligne, debut: tous[0],
@@ -32,15 +32,18 @@
   };
   const evol = e => e === null ? '<span class="discret">non comparable</span>' : Math.abs(e) < .1 ? 'stable' : `${e > 0 ? '▲ +' : '▼ −'}${Math.round(Math.abs(e) * 100)} %`;
   A.evolution = evol;
+  /* Quand les sources ou les règles changent, une hausse peut venir du réglage : on le dit à côté des évolutions. */
+  A.prudence = M => { const d = M.P ? [...new Set(M.rupture.map(r => r.d))].map(j => new Date(j + 'T12:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })) : []; return d.length ? `Les réglages de l’agent ont changé le ${d.join(' et le ')} : ces évolutions se lisent donc avec prudence.` : ''; };
 
   /* ---------- LECTURE EN FRANÇAIS ---------- */
-  A.lecture = function (M) {
-    const c = M.conflits, hausse = c.filter(x => x.evol !== null && x.v >= 15).sort((a, b) => b.evol - a.evol)[0], p = [];
-    p.push(`Sur ${pluriel(M.js.length, 'jour', 'jours')}, l’agent a relevé ${nb(M.T)} articles, soit ${nb(Math.round(M.T / M.js.length))} par jour en moyenne.`);
-    p.push(`Le dossier ${c[0].nom} arrive en tête des conflits suivis avec ${nb(c[0].v)} articles, devant ${c[1].nom} (${nb(c[1].v)}) et ${c[2].nom} (${nb(c[2].v)}).`);
-    if (hausse && hausse.evol >= .1) p.push(hausse.id === c[0].id ? 'C’est aussi celui dont la part progresse le plus par rapport à la période précédente.' : `La plus forte progression revient toutefois à ${hausse.nom}, dont la part augmente de ${Math.round(hausse.evol * 100)} % par rapport à la période précédente.`);
+  /* Le brief donne le classement ; la page Évolution s'en passe, car la carte le montre déjà. */
+  A.lecture = function (M, page) {
+    const c = M.conflits, hausse = c.filter(x => x.evol !== null && x.v >= 15).sort((a, b) => b.evol - a.evol)[0], p = [], avant = `aux ${M.n} jours précédents`;
+    if (!page) p.push(`Sur ${pluriel(M.js.length, 'jour', 'jours')}, l’agent a relevé ${nb(M.T)} articles, soit ${nb(Math.round(M.T / M.js.length))} par jour en moyenne.`, `Parmi les conflits suivis, « ${c[0].nom} » arrive en tête avec ${nb(c[0].v)} articles, devant « ${c[1].nom} » (${nb(c[1].v)}) et « ${c[2].nom} » (${nb(c[2].v)}).`);
+    if (hausse && hausse.evol >= .1) p.push(page ? `Le conflit « ${hausse.nom} » est celui dont la part progresse le plus : elle augmente de ${Math.round(hausse.evol * 100)} % par rapport ${avant}.` : hausse.id === c[0].id ? `C’est aussi celui dont la part progresse le plus par rapport ${avant}.` : `La plus forte progression revient toutefois au conflit « ${hausse.nom} », dont la part augmente de ${Math.round(hausse.evol * 100)} % par rapport ${avant}.`);
     const ex = M.blocs.filter(b => !['bf', 'sahel'].includes(b.k)).sort((a, b) => b.aes - a.aes), ta = M.blocs.reduce((s, b) => s + b.aes, 0), loc = M.blocs.filter(b => ['bf', 'sahel'].includes(b.k)).reduce((s, b) => s + b.aes, 0);
-    if (ta >= 20) p.push(`L’AES occupe ${pc(M.aes.part)} de l’ensemble, et ${pc(loc / ta)} de ces articles viennent de sources sahéliennes ; hors de la région, c’est l’origine « ${ex[0].nom} » qui en parle le plus.`);
+    if (ta >= 20) p.push(`${page ? p.length ? `Quant aux articles sur l’AES, ${pc(loc / ta)}` : `Sur les articles consacrés à l’AES, ${pc(loc / ta)}` : `L’AES occupe ${pc(M.aes.part)} de l’ensemble, et ${pc(loc / ta)} de ces articles`} viennent de sources sahéliennes ; hors de la région, c’est l’origine « ${ex[0].nom} » qui en parle le plus.`);
+    if (hausse && hausse.evol >= .1 && A.prudence(M)) p.push(A.prudence(M));
     return p;
   };
 
@@ -55,7 +58,7 @@
     let s = axe(Math.max(1, ...tot), H, x0, x1, y);
     js.forEach((j, k) => {
       const x = x0 + pas * k + (pas - l) / 2; let cum = 0, m = ''; 
-      couches.forEach((c, n) => { const v = c.f(k); if (!v) return; const yb = y(cum), yh = y(cum + v), jeu = n && yb - yh > 3 ? 2 : 0; m += `<path class="m" d="${barre(x, yh, l, yb - yh - jeu, 0)}" fill="${o.partiel && o.partiel(j) ? c.pale || c.coul : c.coul}"${o.partiel && o.partiel(j) ? ' fill-opacity=".45"' : ''}/>`; cum += v; });
+      couches.forEach((c, n) => { const v = c.f(k); if (!v) return; const yb = y(cum), yh = y(cum + v), jeu = n && yb - yh > 3 ? 2 : 0; m += `<path class="m" d="${barre(x, yh, l, yb - yh - jeu, 0)}" fill="${c.coul}"${o.partiel && o.partiel(j) ? ' fill-opacity=".45"' : ''}/>`; cum += v; });
       s += `<g class="z" data-b="${esc(bulle(j, k))}"><rect x="${x0 + pas * k}" y="8" width="${pas}" height="${bas - 8}" fill="transparent"/>${m}</g>`;
       if ((js.length - 1 - k) % saut === 0) s += `<text x="${x0 + pas * k + pas / 2}" y="${H - 7}" text-anchor="middle">${lit(j)}</text>`;
     });
@@ -72,27 +75,25 @@
   }
   function barres(l, o = {}) {
     const max = Math.max(1, ...l.map(x => x.v));
-    return `<div class="barres${o.evol ? ' quatre' : ''}">${l.map(x => `<div>${o.url ? `<a href="${o.url(x)}">${esc(x.nom)}</a>` : esc(x.nom)}${x.cote ? ` <span class="cote">${x.cote}</span>` : ''}</div><div class="piste" data-b="${esc(`${x.nom}\n${pluriel(x.v, 'article', 'articles')}, soit ${pc(x.part)} du total${x.avant === null ? '' : ', contre ' + pc(x.avant) + ' sur la période précédente'}`)}"><i style="width:${(x.v / max * 100).toFixed(1)}%"></i></div><div class="n">${nb(x.v)}</div>${o.evol ? `<div class="evol">${evol(x.evol)}</div>` : ''}`).join('')}</div>`;
+    return `<div class="barres${o.evol ? ' quatre' : ''}">${l.map(x => `<div>${esc(x.nom)}${x.cote ? ` <span class="cote">${x.cote}</span>` : ''}</div><div class="piste" data-b="${esc(`${x.nom}\n${pluriel(x.v, 'article', 'articles')}, soit ${pc(x.part)} du total${x.avant === null ? '' : ', contre ' + pc(x.avant) + ' sur la période précédente'}`)}"><i style="width:${(x.v / max * 100).toFixed(1)}%"></i></div><div class="n">${nb(x.v)}</div>${o.evol ? `<div class="evol">${evol(x.evol)}</div>` : ''}`).join('')}</div>`;
   }
 
   /* ---------- PAGE ---------- */
   let suivi = null;
-  A.pages.statistiques = { titre: 'Statistiques', rendre(v, arg, q) {
-    if (!A.stats) { v.innerHTML = A.entete('Statistiques', '') + A.vide('Les statistiques n’ont pas pu être chargées.'); return; }
-    if (q.get('jours')) etat.n = [7, 14, 30].includes(+q.get('jours')) ? +q.get('jours') : 14;
-    const M = A.mesurer(etat.n); if (M.js.length < 2) { v.innerHTML = A.entete('Statistiques', '') + A.vide('Il faut au moins deux jours complets de relevés.'); return; }
-    const st = A.stats.sources || {}, ok = GW_SOURCES.filter(s => st[s.id] && !st[s.id].e).length, al = [0, 1, 2].map(k => M.al.reduce((s, a) => s + a[k], 0)), choix = (nom, val, l) => `<div class="choix" role="group" aria-label="${nom}">${l.map(([k, t]) => `<button type="button" data-c="${nom}" data-v="${k}" aria-pressed="${String(val) === String(k)}">${t}</button>`).join('')}</div>`;
+  A.pages.statistiques = { titre: 'Carte et chiffres', rendre(v, arg, q) {
+    const vue = q.get('vue') === 'themes' ? 'themes' : '', ici = '#/statistiques' + (vue ? '?vue=themes' : ''), haut = t => A.entete('Carte et chiffres', t) + A.volets(A.VOLETS.chiffres, ici);
+    if (!A.stats) { v.innerHTML = haut('') + A.vide('Les statistiques n’ont pas pu être chargées.'); return; }
+    if (q.get('jours')) etat.n = [7, 14, 30].includes(+q.get('jours')) ? +q.get('jours') : 7;
+    const M = A.mesurer(etat.n); if (M.js.length < 2) { v.innerHTML = haut('') + A.vide('Il faut au moins deux jours complets de relevés.'); return; }
+    const choix = (nom, val, l) => `<div class="choix" role="group" aria-label="${nom}">${l.map(([k, t]) => `<button type="button" data-c="${nom}" data-v="${k}" aria-pressed="${String(val) === String(k)}">${t}</button>`).join('')}</div>`;
     const tuile = (b, t, p) => `<div class="mesure"><b class="num">${b}</b><span>${t}</span>${p ? `<small>${p}</small>` : ''}</div>`, part = x => pc(x.part) + ' du total' + (x.avant === null ? '' : ', contre ' + pc(x.avant) + ' avant');
-    v.innerHTML = A.entete('Statistiques', `Du ${lit(M.js[0])} au ${lit(M.js[M.js.length - 1]).replace(/\.$/, '')}. Ces chiffres mesurent l’attention des médias suivis, et non la gravité des événements.`)
-      + `<div class="filtres">${choix('Période', etat.n, [[7, '7 jours'], [14, '14 jours'], [30, '30 jours']])}<button type="button" class="btn droite" id="s-table" aria-pressed="${etat.table}">${etat.table ? 'Voir les graphiques' : 'Voir les tableaux'}</button><button type="button" class="btn" id="s-csv">${i('telecharger')}Télécharger pour Excel</button></div>
+    v.innerHTML = haut(`Du ${lit(M.js[0])} au ${lit(M.js[M.js.length - 1]).replace(/\.$/, '')}. Ces chiffres mesurent l’attention des médias suivis, et non la gravité des événements.`)
+      + `<div class="filtres">${choix('Période', etat.n, [[7, '7 jours'], [14, '14 jours'], [30, '30 jours']])}${vue ? '' : `<button type="button" class="btn droite" id="s-csv">${i('telecharger')}Tous les chiffres pour Excel</button>`}</div>
       ${M.js.length < etat.n ? `<div class="avis">Les relevés commencent le ${lit(M.debut)} : la période demandée ne compte donc que ${M.js.length} jours complets, et la comparaison avec la période précédente n’est pas possible.</div>` : ''}<div class="pile">
-      <section class="bloc"><h2>Ce qu’il faut en retenir</h2><p class="accroche" style="margin-top:10px">${esc(A.lecture(M).join(' '))}</p></section>
-      <div class="mesures">${tuile(nb(M.T), 'articles relevés', nb(Math.round(M.T / M.js.length)) + ' par jour')}${tuile(nb(M.aes.v), 'sur l’AES', part(M.aes))}${tuile(nb(M.bf.v), 'sur le Burkina Faso', part(M.bf))}${tuile(nb(al[1] + al[2]), 'alertes élevées ou critiques', pluriel(al[0], 'autre à suivre', 'autres à suivre'))}${tuile(ok + ' / ' + GW_SOURCES.length, 'sources qui répondent', '<a href="#/sources">Voir lesquelles</a>')}</div>
-      ${etat.table ? tableaux(M) : graphiques(M, choix)}</div>
-      <p class="petit discret" style="margin-top:44px;max-width:95ch">Méthode : chaque article compte une fois, à sa date de publication. Le sport et le divertissement sont écartés des totaux, mais restent comptés dans l’activité de chaque source. Le pays, le thème et le conflit d’un article sont déduits automatiquement de son titre et de son résumé, ce qui laisse passer quelques erreurs de classement. L’évolution compare la part de chaque sujet dans l’ensemble des articles à celle de la période précédente, de sorte qu’un jour de collecte incomplet ne la fausse pas. Les relevés commencent le ${lit(M.debut)}${/\.$/.test(lit(M.debut)) ? '' : '.'}${(A.stats.ruptures || []).length ? ` Certains changements de réglage obligent toutefois à comparer avec prudence les jours qui les précèdent et ceux qui les suivent : ${A.stats.ruptures.map(r => `${r.t.toLowerCase()} (${lit(r.d)})`).join(', ')}.` : ''}</p>`.replace(/(\.)\.<\/p>$/, '$1</p>');
-    v.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (b.dataset.c === 'Période') { etat.n = +b.dataset.v; } else etat.portee = b.dataset.v; A.remplacer('#/statistiques?jours=' + etat.n); });
-    A.$('#s-table').onclick = () => { etat.table = !etat.table; A.afficher(true); }; A.$('#s-csv').onclick = () => csv(M);
-    if (etat.table) return;
+      ${vue ? themes(M) : `<div class="mesures">${tuile(nb(M.T), 'articles relevés', nb(Math.round(M.T / M.js.length)) + ' par jour')}${tuile(nb(M.aes.v), 'sur l’AES', part(M.aes))}${tuile(nb(M.bf.v), 'sur le Burkina Faso', part(M.bf))}</div><p class="accroche">${esc(A.lecture(M, true).join(' '))}</p>${evolution(M, choix)}`}
+      ${vue ? '' : `<details class="notice"><summary>Comment lire ces chiffres ?</summary><p class="petit">${`Chaque article compte une fois, à sa date de publication. Le sport et le divertissement sont écartés des totaux, mais restent comptés dans l’activité de chaque source. Le pays, le thème et le conflit d’un article sont déduits automatiquement de son titre et de son résumé, ce qui laisse passer quelques erreurs de classement. L’évolution compare la part de chaque sujet dans l’ensemble des articles à celle de la période précédente, de sorte qu’un jour de collecte incomplet ne la fausse pas. Les relevés commencent le ${lit(M.debut)}${/\.$/.test(lit(M.debut)) ? '' : '.'}${(A.stats.ruptures || []).length ? ` Certains changements de réglage obligent toutefois à comparer avec prudence les jours qui les précèdent et ceux qui les suivent : ${A.stats.ruptures.map(r => `${r.t.toLowerCase()} (${lit(r.d)})`).join(', ')}.` : ''}`}</p></details>`}</div>`;
+    v.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (b.dataset.c === 'Période') etat.n = +b.dataset.v; else etat.portee = b.dataset.v; A.remplacer(`#/statistiques?${vue ? 'vue=themes&' : ''}jours=${etat.n}`); });
+    if (vue) return; A.$('#s-csv').onclick = () => csv(M);
     v.querySelectorAll('[data-t]').forEach(s => s.onchange = () => { etat.trois[+s.dataset.t] = s.value; tracer(M); });
     tracer(M); if (window.ResizeObserver) { let w = 0; suivi = new ResizeObserver(() => { const l = A.$('#g-vol') && A.$('#g-vol').clientWidth; if (l && l !== w) { w = l; tracer(M); } }); suivi.observe(A.$('#g-vol')); }
   }, fin() { if (suivi) { suivi.disconnect(); suivi = null; } } };
@@ -103,30 +104,26 @@
     courbes(A.$('#g-cmp'), M.js, etat.trois.map((id, n) => ({ id, n })).filter((x, k, l) => x.id && l.findIndex(y => y.id === x.id) === k).map(x => ({ nom: G.CONFLIT[x.id].court, coul: `var(--s${x.n + 1})`, v: M.js.map(j => J[j].c[x.id] || 0) })));
     const N = ['à suivre', 'élevée', 'critique']; colonnes(A.$('#g-al'), M.js, [{ f: k => M.al[k][0], coul: 'var(--a1)' }, { f: k => M.al[k][1], coul: 'var(--a2)' }, { f: k => M.al[k][2], coul: 'var(--a3)' }], (j, k) => `${maj(A.jourLong(j + 'T12:00Z'))}\n${N.map((t, n) => maj(t) + ' : ' + M.al[k][n]).join('\n')}`, { h: 190, titre: 'Alertes par jour' });
   }
-  function graphiques(M, choix) {
-    const ta = M.blocs.reduce((s, b) => s + b.aes, 0) || 1, tt = M.blocs.reduce((s, b) => s + b.tout, 0) || 1, mb = Math.max(...M.blocs.map(b => Math.max(b.aes / ta, b.tout / tt)));
+  function evolution(M, choix) {
     const sel = n => `<select class="champ" data-t="${n}" aria-label="Conflit ${n + 1}">${n ? '<option value="">Aucun</option>' : ''}${G.CONFLITS.map(c => `<option value="${c.id}"${etat.trois[n] === c.id ? ' selected' : ''}>${esc(c.court)}</option>`).join('')}</select>`;
-    return `<section class="bloc"><header><h2>Articles relevés par jour</h2><div class="droite">${choix('Portée', etat.portee, [['t', 'Tout'], ['aes', 'AES'], ['bf', 'Burkina Faso']])}</div></header><div class="graphe" id="g-vol"></div>${M.partiels.length ? `<p class="petit discret" style="margin-top:6px">Les colonnes estompées signalent les journées où l’agent n’a pas tourné assez souvent : le volume réel était plus élevé.</p>` : ''}</section>
-      <div class="grille g2"><section class="bloc"><header><h2>Conflits les plus couverts</h2><span class="petit">Articles, et évolution de la part</span></header>${barres(M.conflits, { evol: 1, url: x => '#/dossiers/' + x.id })}</section>
-      <section class="bloc"><header><h2>Comparer trois conflits</h2></header><div class="filtres trois">${[0, 1, 2].map(n => `<label><i class="pave" style="background:var(--s${n + 1})"></i>${sel(n)}</label>`).join('')}</div><div class="graphe" id="g-cmp"></div></section></div>
-      <div class="grille g2"><section class="bloc"><header><h2>D’où viennent les articles ?</h2><span class="petit">Part de chaque origine</span></header><div class="legende"><span><i style="background:var(--s1)"></i>Articles sur l’AES</span><span><i style="background:var(--neutre)"></i>Tous les articles</span></div><div class="barres">${M.blocs.slice().sort((a, b) => b.aes - a.aes).map(b => `<div>${esc(b.nom)}</div><div class="double" data-b="${esc(`${b.nom}\nSur l’AES : ${nb(b.aes)} articles, ${pc(b.aes / ta)}\nEn tout : ${nb(b.tout)} articles, ${pc(b.tout / tt)}`)}"><i style="width:${(b.aes / ta / mb * 100).toFixed(1)}%;background:var(--s1)"></i><i style="width:${(b.tout / tt / mb * 100).toFixed(1)}%;background:var(--neutre)"></i></div><div class="n">${pc(b.aes / ta)}</div>`).join('')}</div></section>
-      <section class="bloc"><header><h2>Thèmes</h2><span class="petit">Articles, et évolution de la part</span></header>${barres(M.themes, { evol: 1 })}</section></div>
-      <section class="bloc"><header><h2>Quel thème dans quelle zone ?</h2><span class="petit">Nombre d’articles</span></header>${chaleur(M)}</section>
-      <section class="bloc"><header><h2>Alertes par jour</h2></header><div class="legende">${[['var(--a1)', 'À suivre'], ['var(--a2)', 'Élevée'], ['var(--a3)', 'Critique']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div><div class="graphe" id="g-al"></div></section>
-      <div class="grille g2"><section class="bloc"><header><h2>Pays les plus cités</h2><span class="petit">Quinze premiers</span></header>${barres(M.pays.slice(0, 15), { evol: 1, url: x => '#/depeches?sujet=p' + x.id })}</section>
-      <section class="bloc"><header><h2>Sources les plus actives</h2><span class="petit">Quinze premières, avec leur cote de fiabilité</span></header>${barres(M.sources.slice(0, 15))}</section></div>`;
+    return `<section class="bloc"><header><h2>Articles par jour</h2><div class="droite">${choix('Portée', etat.portee, [['t', 'Tout'], ['aes', 'AES'], ['bf', 'Burkina Faso']])}</div></header><div class="graphe" id="g-vol"></div>${M.partiels.length ? `<p class="petit discret" style="margin-top:6px">Les colonnes estompées signalent les journées où l’agent n’a pas tourné assez souvent : le volume réel était plus élevé.</p>` : ''}</section>
+      <div class="grille g2"><section class="bloc"><header><h2>Comparer trois conflits</h2></header><div class="filtres trois">${[0, 1, 2].map(n => `<label><i class="pave" style="background:var(--s${n + 1})"></i>${sel(n)}</label>`).join('')}</div><div class="graphe" id="g-cmp"></div></section>
+      <section class="bloc"><header><h2>Alertes par jour</h2></header><div class="legende">${[['var(--a1)', 'À suivre'], ['var(--a2)', 'Élevée'], ['var(--a3)', 'Critique']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div><div class="graphe" id="g-al"></div><p class="petit discret">Un fait qui se prolonge compte chaque jour où une dépêche en parle.</p></section></div>`;
   }
+  function themes(M) {
+    const ta = M.blocs.reduce((s, b) => s + b.aes, 0) || 1, tt = M.blocs.reduce((s, b) => s + b.tout, 0) || 1, mb = Math.max(...M.blocs.map(b => Math.max(b.aes / ta, b.tout / tt)));
+    return `<div class="grille g2"><section class="bloc"><header><h2>De quoi parle-t-on ?</h2><span class="petit">Articles, et évolution de la part</span></header>${barres(M.themes, { evol: 1 })}</section>
+      <section class="bloc"><header><h2>Qui en parle ?</h2><span class="petit">Part de chaque origine</span></header><div class="legende"><span><i style="background:var(--s1)"></i>Articles sur l’AES</span><span><i style="background:var(--neutre)"></i>Tous les articles</span></div><div class="barres">${M.blocs.slice().sort((a, b) => b.aes - a.aes).map(b => `<div>${esc(b.nom)}</div><div class="double" data-b="${esc(`${b.nom}\nSur l’AES : ${nb(b.aes)} articles, ${pc(b.aes / ta)}\nEn tout : ${nb(b.tout)} articles, ${pc(b.tout / tt)}`)}"><i style="width:${(b.aes / ta / mb * 100).toFixed(1)}%;background:var(--s1)"></i><i style="width:${(b.tout / tt / mb * 100).toFixed(1)}%;background:var(--neutre)"></i></div><div class="n">${pc(b.aes / ta)}</div>`).join('')}</div></section></div>
+      <section class="bloc"><header><h2>Quel thème dans quelle zone ?</h2><span class="petit">Nombre d’articles</span></header>${chaleur(M)}</section>`;
+  }
+  /* Dix-huit zones donneraient un tableau illisible : on les réunit en six régions, et le détail reste dans le fichier Excel. */
   function chaleur(M) {
-    const l = M.zt.filter(z => z.l.some(Boolean)), tout = l.flatMap(z => z.l).filter(Boolean).sort((a, b) => a - b), seuils = [.5, .8, .95].map(q => tout[Math.floor(q * (tout.length - 1))] || 1), rang = n => !n ? 0 : 1 + seuils.filter(s => n > s).length;
-    return `<div class="defile"><table class="chaleur"><thead><tr><th></th>${G.THEMES.map(t => `<th scope="col" title="${esc(t.label)}">${esc(t.label.split(/ & | /)[0])}</th>`).join('')}</tr></thead><tbody>${l.map(({ z, l }) => `<tr><th scope="row">${esc(z.court)}</th>${l.map((n, k) => { const r = rang(n); return `<td style="background:var(--q${r});color:var(--e${r})" data-b="${esc(`${z.label}\n${G.THEMES[k].label} : ${pluriel(n, 'article', 'articles')}`)}">${n ? nb(n) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><div class="echelle"><span>Peu</span>${[1, 2, 3, 4].map(k => `<i style="background:var(--q${k})"></i>`).join('')}<span>Beaucoup</span></div>`;
+    const R = G.DESKS.map(d => ({ nom: d.nom, l: G.THEMES.map((t, k) => M.zt.filter(z => d.zones.includes(z.z.id)).reduce((s, z) => s + z.l[k], 0)) })), T = G.THEMES.map((t, k) => ({ t, l: R.map(r => r.l[k]) })).sort((a, b) => b.l.reduce((s, n) => s + n, 0) - a.l.reduce((s, n) => s + n, 0));
+    const tout = R.flatMap(r => r.l).filter(Boolean).sort((a, b) => a - b), seuils = [.5, .8, .95].map(q => tout[Math.floor(q * (tout.length - 1))] || 1), rang = n => !n ? 0 : 1 + seuils.filter(s => n > s).length;
+    return `<div class="defile"><table class="chaleur"><thead><tr><th></th>${R.map(r => `<th scope="col">${esc(r.nom)}</th>`).join('')}</tr></thead><tbody>${T.map(({ t, l }) => `<tr><th scope="row">${esc(t.label)}</th>${l.map((n, k) => { const r = rang(n); return `<td style="background:var(--q${r});color:var(--e${r})" data-b="${esc(`${R[k].nom}\n${t.label} : ${pluriel(n, 'article', 'articles')}`)}">${n ? nb(n) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
 
-  /* ---------- TABLEAUX ET EXPORT ---------- */
-  function tableaux(M) {
-    const t = (nom, l) => `<section class="bloc"><h2>${nom}</h2><div class="defile"><table><thead><tr><th>Nom</th><th class="n">Articles</th><th class="n">Part</th>${M.P ? '<th class="n">Évolution</th>' : ''}</tr></thead><tbody>${l.map(x => `<tr><td>${esc(x.nom)}</td><td class="n">${nb(x.v)}</td><td class="n">${pc(x.part)}</td>${M.P ? `<td class="n">${evol(x.evol)}</td>` : ''}</tr>`).join('')}</tbody></table></div></section>`;
-    return `<section class="bloc"><h2>Jour par jour</h2><div class="defile"><table><thead><tr><th>Jour</th><th class="n">Articles</th><th class="n">AES</th><th class="n">Burkina Faso</th><th class="n">Alertes à suivre</th><th class="n">Élevées</th><th class="n">Critiques</th><th class="n">Heures sans relevé</th></tr></thead><tbody>${M.js.map((j, k) => `<tr><td>${lit(j)}</td><td class="n">${nb(M.J[j].t)}</td><td class="n">${nb(M.J[j].aes)}</td><td class="n">${nb(M.J[j].bf)}</td>${M.al[k].map(x => `<td class="n">${x}</td>`).join('')}<td class="n">${M.J[j].m ? Math.round(M.J[j].m) : 0}</td></tr>`).join('')}</tbody></table></div></section>
-      <div class="grille g2">${t('Conflits', M.conflits)}${t('Thèmes', M.themes)}${t('Pays', M.pays.slice(0, 40))}${t('Sources', M.sources.slice(0, 40))}</div>`;
-  }
+  /* ---------- EXPORT ---------- */
   function csv(M) {
     const q = x => /[;"\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x), fr = x => String(x).replace('.', ','), L = [['Tableau', 'Élément', 'Articles', 'Part du total (%)', 'Évolution de la part (%)']];
     [['Conflits', M.conflits], ['Thèmes', M.themes], ['Pays', M.pays], ['Sources', M.sources]].forEach(([t, l]) => l.forEach(x => L.push([t, x.nom, x.v, fr((x.part * 100).toFixed(2)), x.evol === null ? '' : fr((x.evol * 100).toFixed(1))])));

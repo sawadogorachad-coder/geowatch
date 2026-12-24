@@ -2,20 +2,17 @@
 
 Plateforme de veille géopolitique centrée sur le Burkina Faso et l’AES. Site statique, sans serveur ni bibliothèque externe.
 
-## Les dix pages
+## Les cinq pages
 
 | Page | Ce qu’on y trouve |
 |---|---|
-| Situation | Quatre écrans, une idée chacun : l’alerte à lire, le Burkina Faso et l’AES, le reste du monde, les priorités de la semaine |
-| Alertes | Faits graves des sept derniers jours, filtrables, avec affichage en grand écran |
-| Dépêches | Tous les articles conservés, avec recherche et filtres |
-| Dossiers | Dix conflits : analyse rédigée, dates repères, dernières dépêches |
-| Statistiques | Volumes, conflits, thèmes, zones, origine des médias, pays, sources, alertes |
-| Carte | Conflits suivis et pays cités |
-| Livrables | Brief du jour, note de situation, revue de presse, bulletin (Word, impression, courriel) |
-| Hypothèses | Analyse des hypothèses concurrentes (ACH) |
-| Sources | Les 155 flux, dont les sites officiels, avec leur cote et leur état |
-| Méthode | Règles de la cellule, matrice de pertinence, sauvegarde des données |
+| Accueil | Les priorités de la semaine, puis les dernières nouvelles de l’AES et du monde, sur un seul écran |
+| Actualité | Alertes : les faits graves des sept derniers jours. Chercher une dépêche : recherche et filtres |
+| Conflits | Dix analyses rédigées, avec l’enjeu et ce qui peut se passer ensuite |
+| Carte et chiffres | Où regardent les médias : carte, évolution, thèmes et origine des articles |
+| Documents | Brief (du jour ou de la semaine), note sur un conflit, revue de presse (Word, impression, courriel) |
+
+Un lien du bandeau, « Sources et méthode », donne les 155 flux avec leur cote et leur état, les sites à consulter soi-même et les règles de la veille.
 
 ## D’où viennent les données
 

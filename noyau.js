@@ -212,29 +212,29 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   ];
 
   const ZONES = [
-    [1, 'Sahel & Afrique de l’Ouest francophone', 'Sahel & AO francophone'], [2, 'Afrique de l’Ouest anglophone & côtière', 'AO anglophone'],
-    [3, 'Afrique centrale', 'Afrique centrale'], [4, 'Afrique des Grands Lacs', 'Grands Lacs'], [5, 'Corne & Afrique de l’Est', 'Corne de l’Afrique'],
-    [6, 'Afrique australe', 'Afrique australe'], [7, 'Maghreb & Afrique du Nord', 'Maghreb & Égypte'], [8, 'Moyen-Orient', 'Moyen-Orient'],
-    [9, 'Europe occidentale & centrale', 'Europe occidentale'], [10, 'Europe orientale, Balkans & Caucase', 'Europe orientale'], [11, 'Asie centrale', 'Asie centrale'],
+    [1, 'Sahel et Afrique de l’Ouest francophone', 'Sahel, Afrique de l’Ouest francophone'], [2, 'Afrique de l’Ouest anglophone', 'Afrique de l’Ouest anglophone'],
+    [3, 'Afrique centrale', 'Afrique centrale'], [4, 'Afrique des Grands Lacs', 'Grands Lacs'], [5, 'Corne de l’Afrique et Afrique de l’Est', 'Corne de l’Afrique'],
+    [6, 'Afrique australe', 'Afrique australe'], [7, 'Maghreb et Égypte', 'Maghreb et Égypte'], [8, 'Moyen-Orient', 'Moyen-Orient'],
+    [9, 'Europe occidentale et centrale', 'Europe occidentale'], [10, 'Europe orientale, Balkans et Caucase', 'Europe orientale'], [11, 'Asie centrale', 'Asie centrale'],
     [12, 'Asie du Sud', 'Asie du Sud'], [13, 'Asie du Sud-Est', 'Asie du Sud-Est'], [14, 'Extrême-Orient', 'Extrême-Orient'],
-    [15, 'Océanie & Pacifique', 'Océanie'], [16, 'Amérique du Nord', 'Amérique du Nord'], [17, 'Amérique centrale & Caraïbes', 'Amér. centrale'], [18, 'Amérique du Sud', 'Amérique du Sud']
+    [15, 'Océanie et Pacifique', 'Océanie'], [16, 'Amérique du Nord', 'Amérique du Nord'], [17, 'Amérique centrale et Caraïbes', 'Amérique centrale'], [18, 'Amérique du Sud', 'Amérique du Sud']
   ].map(([id, label, court]) => ({ id, label, court }));
   const ZONE = {}; ZONES.forEach(z => ZONE[z.id] = z);
 
   /* ---------- THÉMATIQUES (12 codes de la méthode SEMDE) ---------- */
   const THEMES = [
-    ['S', 'Sécurité & défense', "attaqu\\w*|attack\\w*|attentat\\w*|embuscade\\w*|ambush\\w*|frappe\\w*|airstrike\\w*|strikes?|missile\\w*|roquette\\w*|rocket\\w*|drones?|bombard\\w*|bombing\\w*|shelling|raids?|offensive\\w*|combat\\w*|fighting|clash\\w*|affrontement\\w*|armee\\w*|army|armed|military|militaire\\w*|soldat\\w*|soldiers?|troops?|troupes?|terroris\\w*|jihad\\w*|djihad\\w*|insurg\\w*|milices?|militia\\w*|rebel\\w*|rebelle\\w*|guerre|war|warfare|tues?|killed|kills?|enlevement\\w*|kidnap\\w*|abduct\\w*|otages?|hostages?|defense|defence|gendarm\\w*|securitaire\\w*|cessez-le-feu|ceasefire|jnim|gsim|eigs|boko haram|iswap|arme|armes|weapons?|vdp|bir"],
-    ['D', 'Diplomatie & alliances', "diplomat\\w*|sommet|summit|ambassad\\w*|embass\\w*|traite|treaty|accord|accords|agreement|negociat\\w*|negotiat\\w*|pourparlers|talks|mediat\\w*|sanctions?|resolution|conseil de securite|security council|cedeao|ecowas|onu|union africaine|african union|otan|nato|brics|partenariat\\w*|partnership\\w*|bilateral\\w*|cooperation|visite officielle|state visit|ministre des affaires etrangeres|foreign minister\\w*|affaires etrangeres|foreign affairs|souverainete|sovereignty|alliance\\w*|ultimatum"],
-    ['E', 'Économie & ressources', "econom\\w*|agricol\\w*|agriculture|cereali\\w*|recoltes?|cotonni\\w*|petrol\\w*|oil|crude|brent|opep|opec|gaz|gas|gold|orpaill\\w*|aurifere\\w*|coton|cotton|mine|mines|mining|minier\\w*|miniere\\w*|minerai\\w*|minerals?|uranium|lithium|cobalt|coltan|dette|debt|inflation|budget\\w*|fcfa|franc cfa|cfa|banque|bank|fmi|imf|investiss\\w*|invest\\w*|croissance|growth|pib|gdp|marches? financ\\w*|commerce|trade|tariff\\w*|droits de douane|export\\w*|import|imports|importations?|prix|prices?|carburant\\w*|fuel|bourse|stocks?|entreprises?|company|companies"],
-    ['L', 'Logistique & corridors', "corridor\\w*|ports?|portuaire\\w*|fret|freight|shipping|navires?|ships?|vessels?|tankers?|petroliers?|conteneurs?|containers?|douane|douanes|customs|route|routes|autoroute\\w*|rail|railway\\w*|chemin de fer|transport\\w*|transit|pipeline\\w*|oleoduc\\w*|gazoduc\\w*|detroit|strait|canal de suez|suez canal|aeroport\\w*|airport\\w*|blocus|blockade\\w*"],
-    ['H', 'Humanitaire & social', "humanitair\\w*|humanitarian|refugi\\w*|refugee\\w*|deplaces|deplacees|displac\\w*|famine|faim|hunger|malnutrition|insecurite alimentaire|food insecurity|food security|securite alimentaire|cholera|ebola|epidemi\\w*|epidemic|outbreak|sante|health|hopita\\w*|hospital\\w*|ecole\\w*|school\\w*|education|migrant\\w*|migration\\w*|aide humanitaire|aid|ocha|unhcr|hcr|unicef|pam|wfp|croix-rouge|red cross|pauvrete|poverty|greve|greves"],
-    ['I', 'Information & influence', "desinformation|disinformation|misinformation|propagande|propaganda|fake news|infox|influence\\w*|ingerence\\w*|interference|medias?|journalist\\w*|presse|press freedom|censure|censorship|suspend\\w* .{0,20}(?:rfi|bbc|tv5|voa|media\\w*)|soft power|narratif\\w*|narrative\\w*|reseaux sociaux|social media"],
-    ['C', 'Climat & environnement', "climat\\w*|climate|environnement\\w*|environment\\w*|secheresse\\w*|drought\\w*|inondation\\w*|flood\\w*|desertification|deforestation|cop3[0-9]|rechauffement|global warming|biodiversite|biodiversity|cyclone\\w*|seisme\\w*|earthquake\\w*|pluies|canicule|heatwave|pollution"],
-    ['N', 'Nucléaire & armes stratégiques', "nucleaire\\w*|nuclear|enrichissement|enrichment|aiea|iaea|ogive\\w*|warhead\\w*|balistique\\w*|ballistic|dissuasion|deterrence|hypersoni\\w*|armes chimiques|chemical weapons?|new start"],
+    ['S', 'Sécurité et défense', "attaqu\\w*|attack\\w*|attentat\\w*|embuscade\\w*|ambush\\w*|frappe\\w*|airstrike\\w*|strikes?|missile\\w*|roquette\\w*|rocket\\w*|drones?|bombard\\w*|bombing\\w*|shelling|raids?|offensive\\w*|combat\\w*|fighting|clash\\w*|affrontement\\w*|armee\\w*|army|armed|military|militaire\\w*|soldat\\w*|soldiers?|troops?|troupes?|terroris\\w*|jihad\\w*|djihad\\w*|insurg\\w*|milices?|militia\\w*|rebel\\w*|rebelle\\w*|guerre|war|warfare|tues?|killed|kills?|enlevement\\w*|kidnap\\w*|abduct\\w*|otages?|hostages?|defense|defence|gendarm\\w*|securitaire\\w*|cessez-le-feu|ceasefire|jnim|gsim|eigs|boko haram|iswap|arme|armes|weapons?|vdp|bir"],
+    ['D', 'Diplomatie et alliances', "diplomat\\w*|sommet|summit|ambassad\\w*|embass\\w*|traite|treaty|accord|accords|agreement|negociat\\w*|negotiat\\w*|pourparlers|talks|mediat\\w*|sanctions?|resolution|conseil de securite|security council|cedeao|ecowas|onu|union africaine|african union|otan|nato|brics|partenariat\\w*|partnership\\w*|bilateral\\w*|cooperation|visite officielle|state visit|ministre des affaires etrangeres|foreign minister\\w*|affaires etrangeres|foreign affairs|souverainete|sovereignty|alliance\\w*|ultimatum"],
+    ['E', 'Économie et ressources', "econom\\w*|agricol\\w*|agriculture|cereali\\w*|recoltes?|cotonni\\w*|petrol\\w*|oil|crude|brent|opep|opec|gaz|gas|gold|orpaill\\w*|aurifere\\w*|coton|cotton|mine|mines|mining|minier\\w*|miniere\\w*|minerai\\w*|minerals?|uranium|lithium|cobalt|coltan|dette|debt|inflation|budget\\w*|fcfa|franc cfa|cfa|banque|bank|fmi|imf|investiss\\w*|invest\\w*|croissance|growth|pib|gdp|marches? financ\\w*|commerce|trade|tariff\\w*|droits de douane|export\\w*|import|imports|importations?|prix|prices?|carburant\\w*|fuel|bourse|stocks?|entreprises?|company|companies"],
+    ['L', 'Logistique et corridors', "corridor\\w*|ports?|portuaire\\w*|fret|freight|shipping|navires?|ships?|vessels?|tankers?|petroliers?|conteneurs?|containers?|douane|douanes|customs|route|routes|autoroute\\w*|rail|railway\\w*|chemin de fer|transport\\w*|transit|pipeline\\w*|oleoduc\\w*|gazoduc\\w*|detroit|strait|canal de suez|suez canal|aeroport\\w*|airport\\w*|blocus|blockade\\w*"],
+    ['H', 'Humanitaire et social', "humanitair\\w*|humanitarian|refugi\\w*|refugee\\w*|deplaces|deplacees|displac\\w*|famine|faim|hunger|malnutrition|insecurite alimentaire|food insecurity|food security|securite alimentaire|cholera|ebola|epidemi\\w*|epidemic|outbreak|sante|health|hopita\\w*|hospital\\w*|ecole\\w*|school\\w*|education|migrant\\w*|migration\\w*|aide humanitaire|aid|ocha|unhcr|hcr|unicef|pam|wfp|croix-rouge|red cross|pauvrete|poverty|greve|greves"],
+    ['I', 'Information et influence', "desinformation|disinformation|misinformation|propagande|propaganda|fake news|infox|influence\\w*|ingerence\\w*|interference|medias?|journalist\\w*|presse|press freedom|censure|censorship|suspend\\w* .{0,20}(?:rfi|bbc|tv5|voa|media\\w*)|soft power|narratif\\w*|narrative\\w*|reseaux sociaux|social media"],
+    ['C', 'Climat et environnement', "climat\\w*|climate|environnement\\w*|environment\\w*|secheresse\\w*|drought\\w*|inondation\\w*|flood\\w*|desertification|deforestation|cop3[0-9]|rechauffement|global warming|biodiversite|biodiversity|cyclone\\w*|seisme\\w*|earthquake\\w*|pluies|canicule|heatwave|pollution"],
+    ['N', 'Nucléaire et armes stratégiques', "nucleaire\\w*|nuclear|enrichissement|enrichment|aiea|iaea|ogive\\w*|warhead\\w*|balistique\\w*|ballistic|dissuasion|deterrence|hypersoni\\w*|armes chimiques|chemical weapons?|new start"],
     ['M', 'Maritime', "maritime\\w*|naval\\w*|marine nationale|navy|flotte|fleet|mer rouge|red sea|mer noire|black sea|mer de chine|south china sea|pirate\\w*|piracy|piraterie|ormuz|hormuz|bab el-?mandeb|bab al-?mandab|sous-marin\\w*|submarine\\w*|garde-cotes?|coast guard|peche illegale"],
-    ['T', 'Technologie & cyber', "cyber\\w*|numerique\\w*|digital\\w*|semi-conducteurs?|semiconductor\\w*|chips?|satellite\\w*|intelligence artificielle|artificial intelligence|piratage informatique|hack\\w*|starlink|fibre optique|telecom\\w*|data cent\\w*|5g"],
-    ['P', 'Politique interne & gouvernance', "election\\w*|electoral\\w*|scrutin|vote|votes|voters?|ballot|referendum|transition|gouvernement|government|constitution\\w*|manifestation\\w*|manifestants?|protest\\w*|opposition|opposant\\w*|president|presidente|presidential|presidentielle\\w*|premier ministre|prime minister|remaniement|cabinet|reshuffle|parlement\\w*|parliament\\w*|assemblee|senat|senate|senator|depute\\w*|coup d'etat|putsch\\w*|coup|conseil des ministres|gouverneur|governor|junte|junta|party|parti politique"],
-    ['J', 'Justice & droit international', "cpi|icc|cour penale|criminal court|justice|judiciaire\\w*|proces|trial|tribunal|court|courts|juge|judge|enquete judiciaire|crimes? de guerre|war crimes?|condamne\\w*|sentenced|convicted|mandat d'arret|arrest warrant|poursuites|prosecut\\w*|inculp\\w*|charged|genocide|detention|prison\\w*|libere\\w*|corruption|efcc|droits de l'homme|droits humains|human rights"]
+    ['T', 'Technologie et cyber', "cyber\\w*|numerique\\w*|digital\\w*|semi-conducteurs?|semiconductor\\w*|chips?|satellite\\w*|intelligence artificielle|artificial intelligence|piratage informatique|hack\\w*|starlink|fibre optique|telecom\\w*|data cent\\w*|5g"],
+    ['P', 'Politique interne et gouvernance', "election\\w*|electoral\\w*|scrutin|vote|votes|voters?|ballot|referendum|transition|gouvernement|government|constitution\\w*|manifestation\\w*|manifestants?|protest\\w*|opposition|opposant\\w*|president|presidente|presidential|presidentielle\\w*|premier ministre|prime minister|remaniement|cabinet|reshuffle|parlement\\w*|parliament\\w*|assemblee|senat|senate|senator|depute\\w*|coup d'etat|putsch\\w*|coup|conseil des ministres|gouverneur|governor|junte|junta|party|parti politique"],
+    ['J', 'Justice et droit international', "cpi|icc|cour penale|criminal court|justice|judiciaire\\w*|proces|trial|tribunal|court|courts|juge|judge|enquete judiciaire|crimes? de guerre|war crimes?|condamne\\w*|sentenced|convicted|mandat d'arret|arrest warrant|poursuites|prosecut\\w*|inculp\\w*|charged|genocide|detention|prison\\w*|libere\\w*|corruption|efcc|droits de l'homme|droits humains|human rights"]
   ].map(([code, label, re]) => ({ code, label, re: mots(re) }));
   const THEME = {}; THEMES.forEach(t => THEME[t.code] = t);
 
@@ -249,19 +249,19 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
 
   /* ---------- DESKS ---------- */
   const DESKS = [
-    { id: 'A1', nom: 'Cœur AES', zones: [1], themes: 'S, P, D, I, J' },
-    { id: 'A2', nom: 'Façade & corridors', zones: [2], themes: 'L, E, S, M' },
-    { id: 'A3', nom: 'Afrique élargie', zones: [3, 4, 5], themes: 'S, D, E, H, M' },
-    { id: 'A4', nom: 'Maghreb & Méditerranée', zones: [7], themes: 'D, E, L, I, M' },
-    { id: 'A5', nom: 'Moyen-Orient & influences', zones: [8], themes: 'D, E, I, N, S' },
-    { id: 'A6', nom: 'Desk transverse (puissances & institutions)', zones: [6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], themes: 'D, E, I, J, T' }
+    { id: 'A1', nom: 'Sahel et Afrique de l’Ouest francophone', zones: [1], themes: 'S, P, D, I, J' },
+    { id: 'A2', nom: 'Afrique de l’Ouest anglophone', zones: [2], themes: 'L, E, S, M' },
+    { id: 'A3', nom: 'Afrique centrale et orientale', zones: [3, 4, 5], themes: 'S, D, E, H, M' },
+    { id: 'A4', nom: 'Maghreb et Égypte', zones: [7], themes: 'D, E, L, I, M' },
+    { id: 'A5', nom: 'Moyen-Orient', zones: [8], themes: 'D, E, I, N, S' },
+    { id: 'A6', nom: 'Reste du monde', zones: [6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], themes: 'D, E, I, J, T' }
   ];
   const deskDeZone = z => (DESKS.find(d => d.zones.includes(z)) || {}).id || null;
 
   /* ---------- ORIGINE DES MÉDIAS ---------- */
   const BLOCS = {
     bf: 'Burkina Faso', sahel: 'Sahel', afrique: 'Reste de l’Afrique', france: 'France', occident: 'Autres pays occidentaux',
-    moyen_orient: 'Moyen-Orient', russie: 'Russie', chine: 'Chine', turquie: 'Turquie', asie: 'Reste de l’Asie', international: 'ONU, OI et ONG'
+    moyen_orient: 'Moyen-Orient', russie: 'Russie', chine: 'Chine', turquie: 'Turquie', asie: 'Reste de l’Asie', international: 'ONU, organisations internationales et ONG'
   };
 
   /* ---------- CONFLITS SUIVIS ----------
@@ -272,41 +272,41 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   const ENJEU_AES = mots("armee|armees|fama|fds|vdp|bir|forces armees|forces de defense|forces combattantes|force unifiee|terroris\\w*|jihad\\w*|djihad\\w*|attaque\\w*|embuscade\\w*|frappes?|drones?|otages?|enleve\\w*|enlevement\\w*|securitaire|insecurite|combats?|blocus|militaires?|soldats?|hommes armes|groupes? armes?|engin explosif|confederation|confederal\\w*|diploma\\w*|affaires etrangeres|cedeao|ecowas|souverainete|sanctions?|coup d'etat|putsch|desinformation|ingerence|expuls\\w*|frontiere\\w*|deplaces internes|army|military|troops|soldiers?|airstrikes?|strikes?|attack\\w*|kidnap\\w*|hostages?|insurg\\w*|gunmen|junta|coup|border|expel\\w*|refugees");
   const ENJEU_EXTERIEUR = mots("sommet|summit|cooperation|partenariat|accords?|agreement|ambassad\\w*|embassy|visite|visit|audience|securite|security|aide|aid|ports?|corridor|mines?|or|gold|uranium|refugies");
   const CONFLITS = [
-    { id: 'c_aes', nom: 'Sahel — terrorisme dans l’espace AES', court: 'Sahel / AES', lat: 14.5, lng: -1, depuis: 2012,
+    { id: 'c_aes', nom: 'Sahel : terrorisme dans l’espace AES', court: 'Sahel', lat: 14.5, lng: -1, depuis: 2012,
       coeur: mots("sahel|sahelien\\w*|sahelian\\w*|jnim|gsim|eigs|isgs|aqmi|aqim|liptako\\w*|alliance des etats du sahel|alliance of sahel states|aes|africa corps|azawad\\w*|fama|vdp"),
       si: (p, th, T) => a(p, ...AES) && (present(T, ENJEU_AES) || (p.length > 1 && present(T, ENJEU_EXTERIEUR))) },
-    { id: 'c_iran_il', nom: 'Iran — Israël', court: 'Iran – Israël', lat: 32.4, lng: 53, depuis: 1979,
+    { id: 'c_iran_il', nom: 'Iran et Israël', court: 'Iran et Israël', lat: 32.4, lng: 53, depuis: 1979,
       coeur: mots("ormuz|hormuz|natanz|fordo|fordow|pasdaran|irgc|gardiens de la revolution|revolutionary guards?"),
       si: (p, th) => a(p, 'IR') && 'SDNELMI'.includes(th) },
-    { id: 'c_ukr', nom: 'Ukraine — Russie', court: 'Ukraine – Russie', lat: 48.6, lng: 34.5, depuis: 2014,
+    { id: 'c_ukr', nom: 'Ukraine et Russie', court: 'Ukraine et Russie', lat: 48.6, lng: 34.5, depuis: 2014,
       coeur: mots("donbas\\w*|donetsk|zaporij\\w*|zaporizh\\w*|crimee|zelensky\\w*|zelenskiy|guerre en ukraine|war in ukraine|ukraine war"),
       si: (p, th) => a(p, 'UA') || (a(p, 'RU') && 'SN'.includes(th) && !a(p, ...AES, 'CF', 'SD', 'LY', 'SY', 'IR', 'KP')) },
-    { id: 'c_gaza', nom: 'Israël — Hamas / Gaza et Liban', court: 'Gaza – Liban', lat: 31.6, lng: 34.6, depuis: 2023,
+    { id: 'c_gaza', nom: 'Israël et Hamas : Gaza et Liban', court: 'Gaza et Liban', lat: 31.6, lng: 34.6, depuis: 2023,
       coeur: mots("gaza|gazaoui\\w*|hamas|cisjordanie|west bank|rafah|hezbollah|khan younis|khan younes|unrwa"),
       si: (p, th) => a(p, 'PS') || (a(p, 'LB') && a(p, 'IL')) || (a(p, 'IL') && th === 'S' && !a(p, 'IR', 'SY', 'YE')) },
-    { id: 'c_sdn', nom: 'Soudan — guerre civile', court: 'Soudan', lat: 15.3, lng: 30.5, depuis: 2023,
+    { id: 'c_sdn', nom: 'Soudan : guerre civile', court: 'Soudan', lat: 15.3, lng: 30.5, depuis: 2023,
       coeur: mots("darfour|darfur|el-?\\s?fasher|kordofan|burhan|hemedti|hemeti|khartoum|port-soudan|port sudan"),
       si: p => a(p, 'SD') },
-    { id: 'c_cod', nom: 'RDC — Est (M23 / Rwanda)', court: 'RDC – Est', lat: -1.7, lng: 28.8, depuis: 2021,
+    { id: 'c_cod', nom: 'Est de la RDC (M23, Rwanda)', court: 'Est de la RDC', lat: -1.7, lng: 28.8, depuis: 2021,
       coeur: mots("m23|afc/m23|kivu|nord-kivu|sud-kivu|north kivu|south kivu|goma|bukavu|uvira|walikale|masisi|ituri|fardc|wazalendo"),
       si: p => a(p, 'CD') && a(p, 'RW') },
-    { id: 'c_yem', nom: 'Yémen — Houthis / mer Rouge', court: 'Yémen – mer Rouge', lat: 15.4, lng: 44.2, depuis: 2014,
+    { id: 'c_yem', nom: 'Yémen : Houthis et mer Rouge', court: 'Yémen et mer Rouge', lat: 15.4, lng: 44.2, depuis: 2014,
       coeur: mots("houthi\\w*|mer rouge|red sea|bab el-?mandeb|bab al-?mandab|hodeida\\w*|hudaydah|ras isa"),
       si: p => a(p, 'YE') },
-    { id: 'c_syr', nom: 'Syrie — transition post-Assad', court: 'Syrie', lat: 35, lng: 38.5, depuis: 2011,
+    { id: 'c_syr', nom: 'Syrie : l’après-Assad', court: 'Syrie', lat: 35, lng: 38.5, depuis: 2011,
       coeur: mots("al-?charaa|al-?sharaa|idleb|idlib|rojava|forces democratiques syriennes|syrian democratic forces"),
       si: p => a(p, 'SY') },
-    { id: 'c_tai', nom: 'Taïwan — Chine', court: 'Taïwan', lat: 23.7, lng: 121, depuis: 1949,
+    { id: 'c_tai', nom: 'Taïwan et Chine', court: 'Taïwan', lat: 23.7, lng: 121, depuis: 1949,
       coeur: mots("detroit de taiwan|taiwan strait|lai ching-te"),
       si: (p, th) => a(p, 'TW') && (a(p, 'CN') || 'SDNMTI'.includes(th)) },
-    { id: 'c_kor', nom: 'Péninsule coréenne — axe Russie / Corée du Nord', court: 'Corées', lat: 38.6, lng: 127.3, depuis: 1953,
+    { id: 'c_kor', nom: 'Péninsule coréenne : axe Russie et Corée du Nord', court: 'Corées', lat: 38.6, lng: 127.3, depuis: 1953,
       coeur: mots("coreedunord|pyongyang|kim jong"),
       si: (p, th) => a(p, 'KP') || (a(p, 'KR') && 'SN'.includes(th)) }
   ];
   const CONFLIT = {}; CONFLITS.forEach(c => CONFLIT[c.id] = c);
 
   /* ---------- ÉVÉNEMENTS (servent aux alertes) ---------- */
-  const HORS_SUJET = mots("football\\w*|foot|volley\\S*|handball\\w*|tournoi\\w*|tournament\\w*|championnat\\w*|frappe(?:nt)? fort|\\S+eme but|buts? contre|d1|d2|leopards|faso loto|loto|lonab|pmu'?b|tirage|faire-part|remerciements|necrologi\\w*|obituary|avis de recrutement|appel d'offres|avis d'appel|vente aux encheres|footballeur\\w*|coupe du monde|world cup|coupe d'afrique|afcon|can 20\\d\\d|fifa|caf|uefa|premier league|ligue 1|ligue 2|la liga|serie a|bundesliga|champions league|ligue des champions|europa league|matchs?|matches|buteur|striker|midfielder|goalkeeper|winger|hat-trick|entraineur|head coach|transfer window|mercato|olympi\\w*|athletisme|basket\\w*|nba|tennis|grand slam|cricket|t20|rugby|golf|cyclisme|cycling|tour du faso|boxing|boxe|formula 1|formula one|grand prix|marathon|super eagles|black stars|etalons|lions de la teranga|elephants de cote|manchester united|manchester city|chelsea|liverpool fc|tottenham|real madrid|fc barcelon\\w*|psg|juventus|ballon d'or|horoscope|la recette en|recettes? de cuisine|recettes? maison|recette pour|recipe\\w*|celebrity|celebrities|nollywood|hollywood|bollywood|box office|netflix|grammy\\w*|concert|album|singer|rapper|actress|actor|chanteur|chanteuse|miss univers\\w*|miss world|fashion|lottery|loterie|jeux video|wedding|mariage de");
+  const HORS_SUJET = mots("football\\w*|foot|secret story|reality (?:tv|show)|(?:emissions?|candidate?s?|finalistes?|vedettes?|stars?) (?:de |d'une )?tele-?\\s?realite|volley\\S*|handball\\w*|tournoi\\w*|tournament\\w*|championnat\\w*|frappe(?:nt)? fort|\\S+eme but|buts? contre|d1|d2|leopards|faso loto|loto|lonab|pmu'?b|tirage|faire-part|remerciements|necrologi\\w*|obituary|avis de recrutement|appel d'offres|avis d'appel|vente aux encheres|footballeur\\w*|coupe du monde|world cup|coupe d'afrique|afcon|can 20\\d\\d|fifa|caf|uefa|premier league|ligue 1|ligue 2|la liga|serie a|bundesliga|champions league|ligue des champions|europa league|matchs?|matches|buteur|striker|midfielder|goalkeeper|winger|hat-trick|entraineur|head coach|transfer window|mercato|olympi\\w*|athletisme|basket\\w*|nba|tennis|grand slam|cricket|t20|rugby|golf|cyclisme|cycling|tour du faso|boxing|boxe|formula 1|formula one|grand prix|marathon|super eagles|black stars|etalons|lions de la teranga|elephants de cote|manchester united|manchester city|chelsea|liverpool fc|tottenham|real madrid|fc barcelon\\w*|psg|juventus|ballon d'or|horoscope|la recette en|recettes? de cuisine|recettes? maison|recette pour|recipe\\w*|celebrity|celebrities|nollywood|hollywood|bollywood|box office|netflix|grammy\\w*|concert|album|singer|rapper|actress|actor|chanteur|chanteuse|miss univers\\w*|miss world|fashion|lottery|loterie|jeux video|wedding|mariage de");
   // « Arsenal », avec sa majuscule, est le club de Londres ; « arsenal » désigne l'armement.
   const horsSujet = (titre, T) => present(T, HORS_SUJET) || (/\bArsenal\b/.test(titre || '') && !/missile|nuclea|nuclear|rocket|roquette|weapon|militar|armement|drone/.test(T));
   const ANALYSE = mots("analyse|analysis|decryptage|retrospective|chronique|editorial|edito|tribune|entretien|interview|podcast|revue de presse|press review|que retenir|comprendre|pourquoi|why|how|comment|portrait|grand angle|debat|opinion|point de vue|billet|explained|explainer|timeline|a look back|histoire|history|anniversaire|anniversary|commemor\\w*|hommage|tribute|en images|in pictures|book review|quiz|fact-?\\s?check|ce que l'on sait|what we know|fausses? (?:video|image|information|photo)s?|fake|infox|intox|bilan de l'annee|year in review|dossier|lecon|lecons|lessons?|(?:un|deux|trois|quatre|cinq|dix|\\d+) ans? apres|(?:one|two|three|four|five|ten|\\d+) years? (?:after|on|later)");
@@ -330,11 +330,11 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     ['accord', 'Accord ou trêve', 3, "(?:signe\\w*|signs?|signing|conclu\\w*|agree|agrees|agreed|reach\\w*|accept\\w*|annonc\\w*|announc\\w*|declar\\w*|proclam\\w*|exten\\w*|prolong\\w*) (?:\\S+ ){0,6}?" + TREVE + "|" + TREVE + " (?:\\S+ ){0,3}?(?:signee?s?|signed|agreed|reached|announced|annoncee?s?|conclue?s?|takes effect|comes into force|en vigueur|prolongee?s?|extended)"],
     ['rupture', 'Rupture diplomatique ou frontière fermée', 3, "rupture des relations|rompt\\w* (?:ses |les )?relations|severs? (?:diplomatic )?(?:ties|relations)|cuts? (?:diplomatic )?ties|expuls\\w* (?:l'|un |une |des |the )?(?:ambassad\\w*|diplomat\\w*)|expels? \\w* ?(?:ambassador|diplomats?|envoy)|rappelle son ambassadeur|recalls? (?:its |their )?ambassador|se retire de la cedeao|(?<!une )(?<!la )ferme(?:nt|ra|ront)? (?:\\S+ ){0,4}?(?:postes-)?frontieres?|fermer (?:la |sa |ses |les |leurs? )?(?:postes-)?frontieres?|fermeture (?:\\S+ ){0,4}?(?:postes-)?frontieres?|(?:postes-)?frontieres? (?:(?!toujours|reste|restent|encore|une|rouv\\w*)\\S+ ){0,4}?fermee?s?|(?:shuts?|shutting|seals?|sealed|close|closes|closed|closing|closure of)(?! to ) (?:\\S+ ){0,3}?borders?|borders? (?:(?!remains?|still|reopen\\w*)\\S+ ){0,3}?(?:closed|shut|sealed|closure)"],
     ['humanitaire', 'Fait humanitaire ou sanitaire', 2, "famine|cholera|ebola|epidemie|outbreak|etat d'urgence|state of emergency|inondations meurtrieres|deadly floods?|seisme|earthquake|naufrage|shipwreck|capsiz\\w*|deplacement massif|mass displacement"],
-    ['sanction', 'Sanction, ultimatum ou blocus', 2, "ultimatum|donne\\w* (?:" + NB + ") (?:heures|jours) (?:\\S+ ){0,6}?(?:partir|quitter|evacuer)|sommen?t? (?:\\S+ ){0,6}?(?:partir|quitter|evacuer)|sanctionne\\w*(?! par \\W*une? )|impose\\w* (?:new |de nouvelles |des )?sanctions|nouvelles sanctions|new sanctions|embargo|blocus|blockade|gel des avoirs"]
+    ['sanction', 'Sanction, ultimatum ou blocus', 2, "ultimatum|donne\\w* (?:" + NB + ") (?:heures|jours) (?:\\S+ ){0,6}?(?:partir|quitter|evacuer)|sommen?t? (?:\\S+ ){0,6}?(?:partir|quitter|evacuer)|sanctionne\\w*(?! par \\W*une? )(?! (?:la |le |les |l'|une |un |cette |ce )?(?:fin|cloture|travaux|rencontre|session|atelier|formation|reunion|ceremonie|parcours))|impose\\w* (?:new |de nouvelles |des )?sanctions|nouvelles sanctions|new sanctions|embargo|blocus|blockade|gel des avoirs"]
   ].map(([id, label, poids, re]) => ({ id, label, poids, re: mots(re) }));
   const TYPE = {}; TYPES.forEach(t => TYPE[t.id] = t);
   // Accident, fait divers ou intempérie : ce sont des morts, pas un événement géopolitique.
-  const FAIT_DIVERS = mots("(?:orphelins?|veuves?|familles?|enfants|ayants droit|pupilles) (?:de |des |d'anciens )?(?:soldats|militaires|combattants|vdp|fds)|enlevements? (?:sur|de) la voie publique|deguerpi\\w*|installations (?:\\S+ ){0,2}?enlevees|ordures|gravats|accident\\w*|crash of bus|bus crash|car crash|road crash|collision|noyade\\w*|drown\\w*|incendie\\w*|house fire|market fire|foudre|lightning|robbers?|robbery|voleurs?|viol|rape\\w*|meurtre de|murder of|husband|wife|epoux|epouse|snake|chien\\w*|dogs?|suicide of|cult\\w* clash|heart attack|crise cardiaque|verbal attack|panic attack|cyber\\w*|(?:attacks?|attaque\\w*|slams?|blasts?) (?:\\S+ ){0,2}?(?:opposition|critics|president|gouvernement|government|ministre|minister)|vehicules (?:qui (?:seront|sont|ont ete) )?enleves|fourriere|attaques? contre la (?:liberte|democratie)");
+  const FAIT_DIVERS = mots("(?:orphelins?|veuves?|familles?|enfants|ayants droit|pupilles) (?:de |des |d'anciens )?(?:soldats|militaires|combattants|vdp|fds)|enlevements? (?:sur|de) la voie publique|deguerpi\\w*|installations (?:\\S+ ){0,2}?enlevees|ordures|gravats|accident\\w*|crash of bus|bus crash|car crash|road crash|collision|noyade\\w*|drown\\w*|incendie\\w*|house fire|market fire|foudre|lightning|robbers?|robbery|voleurs?|viol|rape\\w*|meurtre de|murder of|husband|wife|epoux|epouse|snake|chien\\w*|dogs?|suicide of|cult\\w* clash|heart attack|crise cardiaque|verbal attack|panic attack|cyber\\w*|(?:attacks?|attaque\\w*|slams?|blasts?) (?:\\S+ ){0,2}?(?:opposition|critics|president|gouvernement|government|ministre|minister)|vehicules (?:qui (?:seront|sont|ont ete) )?enleves|fourriere|attaques? contre la (?:liberte|democratie)|denonce\\w* (?:\\S+ ){0,3}?attaques? contre (?:sa|son|ses|leurs?) (?:famille|proches|personne|reputation|activites)");
   // Un verbe comme « attaquer » ne suffit pas : il faut des morts, un acteur armé ou un conflit suivi.
   const ARMES = mots("palais presidentiel|presidence|armee?s?|army|military|militaires?|soldats?|soldiers?|troops?|troupes?|terroris\\w*|jihad\\w*|djihad\\w*|jnim|gsim|eigs|iswap|boko haram|bandits?|gunmen|hommes armes|rebel\\w*|milic\\w*|militia\\w*|vdp|drones?|missiles?|roquettes?|rockets?|frappes?|airstrikes?|convois?|convoy|base|camp|village\\w*|civils?|civilians?|kamikaze|suicide bomber|ied|explosif\\w*|saute\\w* sur|landmine");
   const FERMETURE_ANCIENNE = mots("(?:fin de|levee? de|malgre|depuis|apres|face a|suite a|souffr\\w* de|victimes de|consequences de|impact de|(?:ans?|mois|semaines|jours) de) (?:la |sa |cette )?fermeture|leve\\w* (?:la |sa )?fermeture|reouverture|rouvr\\w*|rouvert\\w*|reopen\\w*|fermeture (?:\\S+ ){0,7}?(?:inquiet\\w*|penalis\\w*|asphyxi\\w*|pertes)|closure (?:\\S+ ){0,4}?(?:hits|hurts|anniversary)");
@@ -468,7 +468,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     const duos = items.map(it => { const T = norm(it.titre), acte = it.y === 'rupture' && (T.match(/ (?:postes-)?front(?:iere|alier)|border/) || T.match(/ expuls| expel| rappel| recall| romp| rupture| sever/) || [])[0]; if (!acte) return []; return LISTE_PAYS.filter(p => present(T, p.re)).map(p => ({ expel: 'expuls', recall: 'rappel' }[acte.trim()] || (/front|border/.test(acte) ? 'frontiere' : acte.trim())) + p.code); });
     const orgas = items.map(it => { const T = norm(it.titre); return ORGANISATIONS.filter(([, re]) => present(T, re)).map(([k]) => k); }), bas = items.map(it => it.y ? plancher(it.titre) : 0);
     const propres = items.map(it => it.y ? noms(it.titre) : new Set());
-    const commun = (x, y) => (x || []).some(v => (y || []).includes(v));
+    const commun = (x, y) => (x || []).some(v => (y || []).includes(v)), ponts = [];
     for (const i of ordre) {
       const l = mots_[i], vus = new Map();
       if (l.length >= 3) for (const m of l) {
@@ -503,12 +503,25 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
         }
         // Deux ruptures entre les deux mêmes pays en moins de deux jours : une frontière ne ferme pas deux fois.
         if (ecart <= FENETRE && duos[i].filter(c => duos[j].includes(c)).length > 1) s = .95;
+        // Un titre qui rejoint deux groupes par le même bilan et deux mots propres les rapproche ; la vérification a lieu plus bas.
+        if (max && items[i].y && items[j].y && (memes || conflit) && ecart <= 24 * HEURE && part.filter(m => !COURANTS.has(m) && !NOMS_PAYS.has(m)).length >= 2) ponts.push([i, j]);
         if (s > score) { score = s; choix = j; }
       }
       if (choix >= 0) { groupe[i] = groupe[choix]; membres[groupe[i]].push(i); }
       else { groupe[i] = membres.length; membres.push([i]); }
       for (const m of l) { if (!index.has(m)) index.set(m, []); index.get(m).push(i); }
     }
+    const chef = membres.map((_, k) => k), tete = k => { while (chef[k] !== k) k = chef[k]; return k; };
+    /* « Quatre morts à Zaporijia, le pont de Crimée visé » : un titre qui cite deux faits ne prouve pas qu'ils n'en font qu'un.
+       Ces titres mis à part, il faut donc encore deux titres, un de chaque côté, qui partagent deux mots propres au fait. */
+    const distinctif = m => !COURANTS.has(m) && !NOMS_PAYS.has(m), reunis = k => membres.flatMap((l, q) => tete(q) === k ? l : []);
+    const memeFait = (x, y) => {
+      const lien = new Set(ponts.filter(([i, j]) => { const p = tete(groupe[i]), q = tete(groupe[j]); return p === x && q === y || p === y && q === x; }).flat());
+      const u = reunis(x).filter(i => !lien.has(i)), v = reunis(y).filter(i => !lien.has(i));
+      return !u.length || !v.length || u.some(i => v.some(j => { const n = mots_[i].filter(m => distinctif(m) && mots_[j].includes(m)).length; return n >= 2 || n && (!VIOLENCES.has(items[i].y) || !VIOLENCES.has(items[j].y) || [...gens[i]].some(k => gens[j].has(k))); }));
+    };
+    for (const [i, j] of ponts) { const x = tete(groupe[i]), y = tete(groupe[j]); if (x !== y && memeFait(x, y)) chef[Math.max(x, y)] = Math.min(x, y); }
+    groupe.forEach((k, i) => { const t = tete(k); if (t !== k) { groupe[i] = t; membres[t].push(i); } });
     const nb = membres.map(l => new Set(l.map(i => items[i].s)).size);
     return groupe.map((k, i) => ({ k, n: nb[k] }));
   }
@@ -606,7 +619,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   // Chaque changement est daté au premier passage qui l'applique. Les alertes sont recomptées sur toute l'archive : leur série change donc dès son premier jour entier.
   // Le premier passage compte aussi les articles des sept derniers jours : c'est donc là que les séries changent, et non le jour du passage.
   const PREMIER_JOUR = ms => jourDe(ms - DUREE_ARCHIVE + JOUR);
-  const RUPTURES = [{ t: 'Nouvelles règles d’alerte', d: PREMIER_JOUR }, { t: 'Sites officiels ajoutés', d: PREMIER_JOUR }];
+  const RUPTURES = [{ t: 'Nouvelles règles d’alerte', d: PREMIER_JOUR }, { t: 'Sites officiels ajoutés', d: PREMIER_JOUR }, { t: 'Regroupement des reprises revu', d: PREMIER_JOUR }];
   function ruptures(avant, maintenant) {
     const l = (avant || []).slice(); RUPTURES.forEach(r => { if (!l.some(x => x.t === r.t)) l.push({ d: r.d(maintenant), t: r.t }); });
     return l.sort((x, y) => (x.d < y.d ? -1 : 1));
