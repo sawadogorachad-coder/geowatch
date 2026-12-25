@@ -33,23 +33,25 @@
   const evol = e => e === null ? '<span class="discret">non comparable</span>' : Math.abs(e) < .1 ? 'stable' : `${e > 0 ? '▲ +' : '▼ −'}${Math.round(Math.abs(e) * 100)} %`;
   A.evolution = evol;
   /* Quand les sources ou les règles changent, une hausse peut venir du réglage : on le dit à côté des évolutions. */
-  A.prudence = M => { const d = M.P ? [...new Set(M.rupture.map(r => r.d))].map(j => new Date(j + 'T12:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })) : []; return d.length ? `Les réglages de l’agent ont changé le ${d.join(' et le ')} : ces évolutions se lisent donc avec prudence.` : ''; };
+  A.prudence = M => { const d = M.P ? [...new Set(M.rupture.map(r => r.d))].map(j => new Date(j + 'T12:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })) : []; return d.length ? `Le programme de collecte a changé le ${d.length > 1 ? d.slice(0, -1).join(', le ') + ' et le ' + d[d.length - 1] : d[0]} : ces évolutions se lisent donc avec prudence.` : ''; };
 
   /* ---------- LECTURE EN FRANÇAIS ---------- */
   /* Le brief donne le classement ; la page Évolution s'en passe, car la carte le montre déjà. */
   A.lecture = function (M, page) {
     const c = M.conflits, hausse = c.filter(x => x.evol !== null && x.v >= 15).sort((a, b) => b.evol - a.evol)[0], p = [], avant = `aux ${M.n} jours précédents`;
-    if (!page) p.push(`Sur ${pluriel(M.js.length, 'jour', 'jours')}, l’agent a relevé ${nb(M.T)} articles, soit ${nb(Math.round(M.T / M.js.length))} par jour en moyenne.`, `Parmi les conflits suivis, « ${c[0].nom} » arrive en tête avec ${nb(c[0].v)} articles, devant « ${c[1].nom} » (${nb(c[1].v)}) et « ${c[2].nom} » (${nb(c[2].v)}).`);
+    if (!page) p.push(`Sur ${pluriel(M.js.length, 'jour', 'jours')}, le programme de collecte a relevé ${nb(M.T)} articles, soit ${nb(Math.round(M.T / M.js.length))} par jour en moyenne.`, `Parmi les conflits suivis, « ${c[0].nom} » arrive en tête avec ${nb(c[0].v)} articles, devant « ${c[1].nom} » (${nb(c[1].v)}) et « ${c[2].nom} » (${nb(c[2].v)}).`);
     if (hausse && hausse.evol >= .1) p.push(page ? `Le conflit « ${hausse.nom} » est celui dont la part progresse le plus : elle augmente de ${Math.round(hausse.evol * 100)} % par rapport ${avant}.` : hausse.id === c[0].id ? `C’est aussi celui dont la part progresse le plus par rapport ${avant}.` : `La plus forte progression revient toutefois au conflit « ${hausse.nom} », dont la part augmente de ${Math.round(hausse.evol * 100)} % par rapport ${avant}.`);
     const ex = M.blocs.filter(b => !['bf', 'sahel'].includes(b.k)).sort((a, b) => b.aes - a.aes), ta = M.blocs.reduce((s, b) => s + b.aes, 0), loc = M.blocs.filter(b => ['bf', 'sahel'].includes(b.k)).reduce((s, b) => s + b.aes, 0);
-    if (ta >= 20) p.push(`${page ? p.length ? `Quant aux articles sur l’AES, ${pc(loc / ta)}` : `Sur les articles consacrés à l’AES, ${pc(loc / ta)}` : `L’AES occupe ${pc(M.aes.part)} de l’ensemble, et ${pc(loc / ta)} de ces articles`} viennent de sources sahéliennes ; hors de la région, c’est l’origine « ${ex[0].nom} » qui en parle le plus.`);
+    if (ta >= 20) p.push(`${page ? p.length ? `Quant aux articles sur l’AES, ${pc(loc / ta)}` : `Sur les articles consacrés à l’AES, ${pc(loc / ta)}` : `L’AES occupe ${pc(M.aes.part)} de l’ensemble, et ${pc(loc / ta)} de ces articles`} viennent de sources sahéliennes ; hors de la région, la première origine est « ${ex[0].nom} ».`);
     if (hausse && hausse.evol >= .1 && A.prudence(M)) p.push(A.prudence(M));
     return p;
   };
 
   /* ---------- DESSIN ---------- */
-  const joli = m => { const e = Math.pow(10, Math.floor(Math.log10(m || 1))); return [1, 2, 2.5, 5, 10].map(k => k * e).find(k => k >= m) || m; };
-  function axe(max, h, x0, x1, y) { const haut = joli(max), n = /^2(?!5)/.test(haut) ? 4 : 5, pas = haut / n; let s = ''; for (let k = 0; k <= n; k++) { const v = pas * k; if (v % 1) continue; s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grille)" stroke-width="1"/><text x="${x0 - 7}" y="${y(v) + 4}" text-anchor="end">${nb(v)}</text>`; } return s; }
+  /* L'échelle s'arrête juste au-dessus du maximum : [haut de l'échelle, nombre d'intervalles]. */
+  const PAS = [[1, 5], [1.5, 3], [2, 4], [2.5, 5], [3, 3], [4, 4], [5, 5], [6, 3], [8, 4], [10, 5]];
+  const echelle = m => { const e = Math.pow(10, Math.floor(Math.log10(m || 1))), k = PAS.find(k => k[0] * e >= m * .9999) || [10, 5]; return [k[0] * e, k[1]]; }, joli = m => echelle(m)[0];
+  function axe(max, h, x0, x1, y) { const [haut, n] = echelle(max), pas = haut / n; let s = ''; for (let k = 0; k <= n; k++) { const v = pas * k; if (v % 1) continue; s += `<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grille)" stroke-width="1"/><text x="${x0 - 7}" y="${y(v) + 4}" text-anchor="end">${nb(v)}</text>`; } return s; }
   const barre = (x, y, l, h, r) => h <= 0 ? '' : r && h > r ? `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + l - r}Q${x + l},${y} ${x + l},${y + r}V${y + h}Z` : `M${x},${y}H${x + l}V${y + h}H${x}Z`;
   /* Colonnes par jour. couches : [{f(k), coul}], de bas en haut. */
   function colonnes(el, js, couches, bulle, o = {}) {
@@ -66,7 +68,7 @@
   }
   /* Courbes comparées : une seule échelle, noms écrits au bout des lignes. */
   function courbes(el, js, series) {
-    const W = Math.max(280, el.clientWidth), H = 240, x0 = 40, x1 = W - (W < 480 ? 86 : 118), bas = H - 26, max = Math.max(1, ...series.flatMap(s => s.v)), haut = joli(max), y = v => bas - v / haut * (bas - 14), x = k => x0 + (js.length < 2 ? 0 : k * (x1 - x0) / (js.length - 1)), saut = Math.ceil(js.length / Math.max(2, Math.floor((x1 - x0) / 62)));
+    const W = Math.max(280, el.clientWidth), H = 240, x0 = 40, x1 = W - 18 - 7.2 * Math.max(...series.map(q => q.nom.length)), bas = H - 26, max = Math.max(1, ...series.flatMap(s => s.v)), haut = joli(max), y = v => bas - v / haut * (bas - 14), x = k => x0 + (js.length < 2 ? 0 : k * (x1 - x0) / (js.length - 1)), saut = Math.ceil(js.length / Math.max(2, Math.floor((x1 - x0) / 62)));
     let s = axe(max, H, x0, x1, y); const bouts = series.map((q, n) => ({ n, y: y(q.v[q.v.length - 1]) })).sort((a, b) => a.y - b.y); for (let k = 1; k < bouts.length; k++) if (bouts[k].y - bouts[k - 1].y < 16) bouts[k].y = bouts[k - 1].y + 16;
     series.forEach(q => { const f = q.v[q.v.length - 1]; s += `<polyline points="${q.v.map((v, k) => x(k).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="${q.coul}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(js.length - 1)}" cy="${y(f)}" r="4" fill="${q.coul}" stroke="var(--fond)" stroke-width="2"/>`; });
     bouts.forEach(b => { s += `<text class="l" x="${x1 + 10}" y="${b.y + 4}">${esc(series[b.n].nom)}</text>`; });
@@ -81,7 +83,7 @@
   /* ---------- PAGE ---------- */
   let suivi = null;
   A.pages.statistiques = { titre: 'Carte et chiffres', rendre(v, arg, q) {
-    const vue = q.get('vue') === 'themes' ? 'themes' : '', ici = '#/statistiques' + (vue ? '?vue=themes' : ''), haut = t => A.entete('Carte et chiffres', t) + A.volets(A.VOLETS.chiffres, ici);
+    const vue = q.get('vue') === 'themes' ? 'themes' : '', ici = '#/statistiques' + (vue ? '?vue=themes' : ''), haut = t => A.entete('Carte et chiffres', '', A.choisir(A.VOLETS.chiffres, ici) + (t ? `<p>${t}</p>` : ''));
     if (!A.stats) { v.innerHTML = haut('') + A.vide('Les statistiques n’ont pas pu être chargées.'); return; }
     if (q.get('jours')) etat.n = [7, 14, 30].includes(+q.get('jours')) ? +q.get('jours') : 7;
     const M = A.mesurer(etat.n); if (M.js.length < 2) { v.innerHTML = haut('') + A.vide('Il faut au moins deux jours complets de relevés.'); return; }
@@ -106,14 +108,14 @@
   }
   function evolution(M, choix) {
     const sel = n => `<select class="champ" data-t="${n}" aria-label="Conflit ${n + 1}">${n ? '<option value="">Aucun</option>' : ''}${G.CONFLITS.map(c => `<option value="${c.id}"${etat.trois[n] === c.id ? ' selected' : ''}>${esc(c.court)}</option>`).join('')}</select>`;
-    return `<section class="bloc"><header><h2>Articles par jour</h2><div class="droite">${choix('Portée', etat.portee, [['t', 'Tout'], ['aes', 'AES'], ['bf', 'Burkina Faso']])}</div></header><div class="graphe" id="g-vol"></div>${M.partiels.length ? `<p class="petit discret" style="margin-top:6px">Les colonnes estompées signalent les journées où l’agent n’a pas tourné assez souvent : le volume réel était plus élevé.</p>` : ''}</section>
+    return `<section class="bloc"><header><h2>Articles par jour</h2><div class="droite">${choix('Portée', etat.portee, [['t', 'Tout'], ['aes', 'AES'], ['bf', 'Burkina Faso']])}</div></header><div class="graphe" id="g-vol"></div>${M.partiels.length ? `<p class="petit discret" style="margin-top:6px">Les colonnes estompées signalent les journées où la collecte n’a pas tourné assez souvent : le volume réel était plus élevé.</p>` : ''}</section>
       <div class="grille g2"><section class="bloc"><header><h2>Comparer trois conflits</h2></header><div class="filtres trois">${[0, 1, 2].map(n => `<label><i class="pave" style="background:var(--s${n + 1})"></i>${sel(n)}</label>`).join('')}</div><div class="graphe" id="g-cmp"></div></section>
       <section class="bloc"><header><h2>Alertes par jour</h2></header><div class="legende">${[['var(--a1)', 'À suivre'], ['var(--a2)', 'Élevée'], ['var(--a3)', 'Critique']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div><div class="graphe" id="g-al"></div><p class="petit discret">Un fait qui se prolonge compte chaque jour où une dépêche en parle.</p></section></div>`;
   }
   function themes(M) {
     const ta = M.blocs.reduce((s, b) => s + b.aes, 0) || 1, tt = M.blocs.reduce((s, b) => s + b.tout, 0) || 1, mb = Math.max(...M.blocs.map(b => Math.max(b.aes / ta, b.tout / tt)));
     return `<div class="grille g2"><section class="bloc"><header><h2>De quoi parle-t-on ?</h2><span class="petit">Articles, et évolution de la part</span></header>${barres(M.themes, { evol: 1 })}</section>
-      <section class="bloc"><header><h2>Qui en parle ?</h2><span class="petit">Part de chaque origine</span></header><div class="legende"><span><i style="background:var(--s1)"></i>Articles sur l’AES</span><span><i style="background:var(--neutre)"></i>Tous les articles</span></div><div class="barres">${M.blocs.slice().sort((a, b) => b.aes - a.aes).map(b => `<div>${esc(b.nom)}</div><div class="double" data-b="${esc(`${b.nom}\nSur l’AES : ${nb(b.aes)} articles, ${pc(b.aes / ta)}\nEn tout : ${nb(b.tout)} articles, ${pc(b.tout / tt)}`)}"><i style="width:${(b.aes / ta / mb * 100).toFixed(1)}%;background:var(--s1)"></i><i style="width:${(b.tout / tt / mb * 100).toFixed(1)}%;background:var(--neutre)"></i></div><div class="n">${pc(b.aes / ta)}</div>`).join('')}</div></section></div>
+      <section class="bloc"><header><h2>Qui en parle ?</h2><span class="petit">Le nombre écrit est la part des articles sur l’AES</span></header><div class="legende"><span><i style="background:var(--s1)"></i>Articles sur l’AES</span><span><i style="background:var(--neutre)"></i>Tous les articles</span></div><div class="barres">${M.blocs.slice().sort((a, b) => b.aes - a.aes).map(b => `<div>${esc(b.nom)}</div><div class="double" data-b="${esc(`${b.nom}\nSur l’AES : ${nb(b.aes)} articles, ${pc(b.aes / ta)}\nEn tout : ${nb(b.tout)} articles, ${pc(b.tout / tt)}`)}"><i style="width:${(b.aes / ta / mb * 100).toFixed(1)}%;background:var(--s1)"></i><i style="width:${(b.tout / tt / mb * 100).toFixed(1)}%;background:var(--neutre)"></i></div><div class="n">${pc(b.aes / ta)}</div>`).join('')}</div></section></div>
       <section class="bloc"><header><h2>Quel thème dans quelle zone ?</h2><span class="petit">Nombre d’articles</span></header>${chaleur(M)}</section>`;
   }
   /* Dix-huit zones donneraient un tableau illisible : on les réunit en six régions, et le détail reste dans le fichier Excel. */

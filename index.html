@@ -11,7 +11,7 @@
 window.GW_AVANCE={};['accueil.json','stats-history.json','dossiers.json'].forEach(function(n){GW_AVANCE[n]=fetch('data/generated/'+n,{cache:'no-cache'}).catch(function(){return null})});</script>
 <link rel="preload" href="polices/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261225a">
+<link rel="stylesheet" href="style.css?v=20261225d">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -19,33 +19,31 @@ window.GW_AVANCE={};['accueil.json','stats-history.json','dossiers.json'].forEac
   <symbol id="i-telecharger" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
   <symbol id="i-copier" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></symbol>
   <symbol id="i-imprimer" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z"/></symbol>
+  <symbol id="i-sortir" viewBox="0 0 24 24"><path d="M7 17L17 7M8.5 7H17v8.5"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></symbol>
 </svg>
 <canvas id="globe" aria-hidden="true"></canvas>
 <header id="bandeau">
   <a class="marque" href="#/">GéoWatch</a>
-  <span class="devise">Veille géopolitique vue du Burkina Faso</span>
-  <p class="releve"></p>
-  <nav aria-label="À propos"><a href="#/sources" data-p="sources methode">Sources et méthode</a></nav>
+  <nav id="menu" aria-label="Navigation principale"><div class="rail">
+    <a href="#/" data-p=" alertes depeches">Actualité</a>
+    <a href="#/dossiers" data-p="dossiers">Priorités<span class="grand"> et conflits</span></a>
+    <a href="#/carte" data-p="carte statistiques">Carte<span class="grand"> et chiffres</span></a>
+    <a href="#/livrables" data-p="livrables">Documents</a>
+  </div><i class="point"></i></nav>
+  <a class="annexe" href="#/sources" data-p="sources methode">Sources<span class="grand"> et méthode</span></a>
   <button type="button" id="b-theme">Fond clair</button>
 </header>
-<nav id="menu" aria-label="Navigation principale"><div class="rail">
-  <a href="#/" data-p=""><b>Accueil</b><small>Priorités et nouvelles</small></a>
-  <a href="#/alertes" data-p="alertes depeches"><b>Actualité</b><small>Alertes et dépêches</small></a>
-  <a href="#/dossiers" data-p="dossiers"><b>Conflits</b><small>Analyses et scénarios</small></a>
-  <a href="#/carte" data-p="carte statistiques"><b>Carte<span class="grand"> et chiffres</span></b><small>Où regardent les médias</small></a>
-  <a href="#/livrables" data-p="livrables"><b>Documents</b><small>Brief, note, revue de presse</small></a>
-</div><i class="point"></i></nav>
 <main id="vue" tabindex="-1"><p class="vide">Chargement de la veille…</p><noscript>GéoWatch a besoin de JavaScript pour s’afficher.</noscript></main>
 <div id="bulle" role="status"></div><div id="annonce" role="status"></div>
-<script src="noyau.js?v=20261225a"></script>
-<script src="sources.js?v=20261225a"></script>
-<script src="fiches.js?v=20261225a"></script>
-<script src="globe.js?v=20261225a"></script>
-<script src="app.js?v=20261225a"></script>
-<script src="stats.js?v=20261225a"></script>
-<script src="gen.js?v=20261225a"></script>
-<script src="methodo.js?v=20261225a"></script>
+<script src="noyau.js?v=20261225d"></script>
+<script src="sources.js?v=20261225d"></script>
+<script src="fiches.js?v=20261225d"></script>
+<script src="globe.js?v=20261225d"></script>
+<script src="app.js?v=20261225d"></script>
+<script src="stats.js?v=20261225d"></script>
+<script src="gen.js?v=20261225d"></script>
+<script src="methodo.js?v=20261225d"></script>
 <script>Promise.resolve().then(() => GWApp.demarrer()).catch(e => { console.error(e); document.getElementById('vue').innerHTML = '<p class="vide">GéoWatch n’a pas pu démarrer. Recharge la page ; si le message revient, mets ton navigateur à jour.</p>'; });</script>
 </body>
 </html>

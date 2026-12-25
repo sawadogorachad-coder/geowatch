@@ -137,7 +137,15 @@ async function traduire(items, langue) {
       pannes = 0;
     } catch (e) { if (++pannes === 1 && !l.repris) { l.repris = true; lots.push(l); } souci = e.message; }
   }
-  return { demandes: aFaire.length, faits, souci };
+  const corriges = items.filter(frappes).length;
+  return { demandes: aFaire.length, faits, corriges, souci };
+}
+// Le traducteur rend parfois « strikes » par « grèves » : dans un fait de guerre, ce sont des frappes. Une grève de médecins reste une grève.
+export function frappes(x) {
+  if (!x.f || !/\bstrikes?\b/i.test(x.t) || /\b(?:workers?|unions?|doctors?|nurses?|teachers?|drivers?|hunger|general|nationwide)\b/i.test(x.t)) return false;
+  if (!['attaque', 'operation'].includes(x.y) && !/\b(?:ukrain\w*|russia\w*|israel\w*|u\.?s\.?|american|saudi|iran\w*|drone|air|missile)(?:['’]s)?(?: latest| fresh| new)? strikes?\b/i.test(x.t)) return false;
+  const f = x.f.replace(/(?<![\p{L}])([Gg])r[èe]ve(s?)(?![\p{L}])/gu, (_, g, s) => (g === 'G' ? 'Frappe' : 'frappe') + s);
+  if (f === x.f) return false; x.f = f; return true;
 }
 
 /* ---------- Courriel quotidien (facultatif) ----------
@@ -202,7 +210,7 @@ async function principal() {
   if (repond < 10) throw new Error('Presque aucune source n’a répondu : rien n’est écrit.');
   const maintenant = Date.now(), r = GW.passage(etat, bruts, sante, sources, maintenant);
   const t = await traduire(r.veille.items, Object.fromEntries(sources.map(s => [s.id, s.langue])));
-  if (t.faits) GW.reordonner(r, sources, maintenant);
+  if (t.faits || t.corriges) GW.reordonner(r, sources, maintenant);
   console.log(`Articles nouveaux : ${r.bilan.nouveaux} (dont ${r.bilan.sansDate} sans date). Dépêches conservées : ${r.bilan.archives}. Titres traduits : ${t.faits} sur ${t.demandes}${t.souci ? ` (incident : ${t.souci})` : ''}.`);
   await fs.mkdir(SORTIE, { recursive: true });
   for (const [nom, contenu] of Object.entries(mettreEnForme(r, GW))) await fs.writeFile(path.join(SORTIE, nom), contenu, 'utf8');

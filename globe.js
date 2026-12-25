@@ -1,8 +1,8 @@
 /* ==========================================================================
    GéoWatch — GLOBE
    Le même fond que la page Carte (monde.json), replié en sphère et dessiné ici,
-   sans bibliothèque. Le globe reste en place d'une page à l'autre : il occupe la
-   scène d'accueil, puis se range à gauche des autres pages.
+   sans bibliothèque. Le globe reste en place d'une page à l'autre, sous les choix
+   de la colonne de gauche.
    Chaque couleur n'y dit qu'une chose : l'or montre le lieu dont parle le titre lu,
    le rouge et l'orange les autres alertes ; tout le reste de la terre est uni.
    ========================================================================== */
@@ -92,8 +92,8 @@
     c.strokeStyle = C.encre; c.lineWidth = 1.3; c.globalAlpha = V.a; c.beginPath(); c.arc(x, y, g, 0, 7); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(x + i * (g - 4), y + j * (g - 4)); c.lineTo(x + i * (g + 6), y + j * (g + 6)); } c.stroke();
     if (k < 1 && !calme.matches) sale = true; if (k > 0 && k < 1 && !calme.matches) { c.globalAlpha = V.a * (1 - k) * .8; c.beginPath(); c.arc(x, y, g + 46 * k, 0, 7); c.stroke(); }
     c.globalAlpha = V.a * V.k; if (V.k < .01) return;
-    const q = ancre && ancre.isConnected && ancre.getBoundingClientRect(), o = toile.getBoundingClientRect(), b = q && { top: q.top - o.top, right: q.right - o.left, width: q.width, height: q.height };
-    if (b && b.width && b.right < x - g) { const y0 = b.top + b.height / 2, x0 = b.right + 12, coude = Math.max(x0 + 14, Math.min(x - g - 10, x - g * .7 - Math.abs(y - y0) * .62)); const a = Math.atan2(y0 - y, coude - x); c.strokeStyle = C.orT; c.lineWidth = 1.1; c.beginPath(); c.moveTo(x0, y0); c.lineTo(coude, y0); c.lineTo(x + Math.cos(a) * g, y + Math.sin(a) * g); c.stroke(); c.fillStyle = C.orT; c.beginPath(); c.arc(x0, y0, 2.6, 0, 7); c.fill(); }
+    const q = ancre && ancre.isConnected && ancre.getBoundingClientRect(), o = toile.getBoundingClientRect(), b = q && { top: q.top - o.top, left: q.left - o.left, height: q.height };
+    if (b && b.height && b.left > x + g + 20 && b.top > 50) { const y0 = b.top + Math.min(b.height / 2, 14), x0 = b.left - 16, coude = x0 - 9, pente = (coude - x) * .55, y1 = y0 < y ? Math.max(y0, y - pente, V.y - V.r * .82) : Math.min(y0, y + pente), a = Math.atan2(y1 - y, coude - x); c.strokeStyle = C.orT; c.lineWidth = 1.1; c.beginPath(); c.moveTo(x0, y0); c.lineTo(coude, y0); c.lineTo(coude, y1); c.lineTo(x + Math.cos(a) * g, y + Math.sin(a) * g); c.stroke(); c.fillStyle = C.orT; c.beginPath(); c.arc(x0, y0, 2.6, 0, 7); c.fill(); }
     if (cible.nom) { c.font = '600 14px Montserrat,sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = C.mer3; c.fillStyle = C.encre; const lx = x, ly = y + g + 24; c.strokeText(cible.nom, lx, ly); c.fillText(cible.nom, lx, ly); }
     c.globalAlpha = V.a;
   }
@@ -120,20 +120,20 @@
   B.theme = () => { if (toile) { couleurs(); reveiller(); } };
   B.taille = () => { if (toile) { mesurer(); reveiller(); } };
   /* Où se tient le globe : centre, rayon, présence (a), et k = 1 quand il est en scène avec ses repères. */
-  B.poser = function (o, net) { if (toile && toile.clientWidth && toile.clientWidth !== L) mesurer(); Object.assign(W, o); if (net) { Object.assign(V, o); for (const n in o) Q[n] = 0; } touche = performance.now(); reveiller(); };
+  B.poser = function (o, net) { if (toile && toile.clientWidth && toile.clientWidth !== L) mesurer(); if (V.a < .06 && o.a) for (const n of ['x', 'y', 'r']) if (n in o) { V[n] = o[n]; Q[n] = 0; } Object.assign(W, o); if (net) { Object.assign(V, o); for (const n in o) Q[n] = 0; } touche = performance.now(); reveiller(); };
   B.viser = function (o) { cible = o; base = 0; if (o) { W.lo = o.lo; W.la = Math.max(-32, Math.min(46, o.la * .82 + 3)); arrivee = performance.now() + 420; } touche = performance.now(); reveiller(); };
   B.repos = function (lo, la) { cible = null; W.lo = lo; W.la = la; reveiller(); };
   B.marquer = function (l) { marques = l; survol = null; reveiller(); };
   B.redessiner = () => reveiller();
   B.relier = el => { ancre = el; reveiller(); };
-  B.surMarque = null; B.surPays = null; B.lirePays = null;
+  B.surMarque = null; B.lirePays = null;
   /* Quel pays se trouve sous la souris ? */
   function pays(x, y) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); let r = null; for (const a of anneaux) { c.beginPath(); if (tracer(a) && c.isPointInPath(x, y)) { r = a.code; break; } } c.restore(); return r; }
 
   /* On saisit le globe pour le tourner ; un point se lit au survol. */
   function ecouter() {
     const ou = e => { const k = V.k > .5; if (!k) return null; const b = toile.getBoundingClientRect(), X = e.clientX - b.left, Y = e.clientY - b.top; const loin = q => Math.hypot(X - q[0], Y - q[1]), m = places.filter(q => loin(q) < q[2] + 7).sort((a, b) => loin(a) - loin(b))[0]; if (m) return { m: m[3] }; return Math.hypot(X - V.x, Y - V.y) < V.r ? { g: 1, p: saisie ? null : pays(X, Y) } : null; };
-    toile.addEventListener('pointerdown', e => { const q = ou(e); if (!q) return; saisie = { x: e.clientX, y: e.clientY, lo: V.lo, la: V.la, m: q.m, p: q.p, loin: 0 }; toile.style.cursor = 'grabbing'; if (B.surPointe) B.surPointe(null); toile.setPointerCapture(e.pointerId); });
+    toile.addEventListener('pointerdown', e => { const q = ou(e); if (!q) return; saisie = { x: e.clientX, y: e.clientY, lo: V.lo, la: V.la, m: q.m, loin: 0 }; toile.style.cursor = 'grabbing'; if (B.surPointe) B.surPointe(null); toile.setPointerCapture(e.pointerId); });
     toile.addEventListener('pointermove', e => {
       touche = performance.now();
       if (saisie) { const dx = e.clientX - saisie.x, dy = e.clientY - saisie.y; saisie.loin = Math.max(saisie.loin, Math.hypot(dx, dy)); const f = 57 / V.r; V.lo = W.lo = saisie.lo - dx * f; V.la = W.la = Math.max(-60, Math.min(70, saisie.la + dy * f)); Q.lo = Q.la = 0; base = cible ? ((W.lo - cible.lo + 540) % 360 + 360) % 360 - 180 : 0; reveiller(); return; }
@@ -141,7 +141,7 @@
       if (id !== survol) { survol = id; reveiller(); }
       if (B.surPointe) B.surPointe(q && (q.m ? q.m.b : q.p && B.lirePays ? B.lirePays(q.p) : null), e.clientX, e.clientY);
     });
-    toile.addEventListener('pointerup', () => { const s = saisie; saisie = null; toile.style.cursor = ''; if (s && s.loin < 5) { if (s.m) B.surMarque && B.surMarque(s.m.id); else if (s.p) B.surPays && B.surPays(s.p); } reveiller(); });
+    toile.addEventListener('pointerup', () => { const s = saisie; saisie = null; toile.style.cursor = ''; if (s && s.loin < 5) { if (s.m && B.surMarque) B.surMarque(s.m.id); } reveiller(); });
     toile.addEventListener('pointercancel', () => { saisie = null; });
     toile.addEventListener('pointerleave', () => { survol = null; if (B.surPointe) B.surPointe(null); reveiller(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reveiller(); });

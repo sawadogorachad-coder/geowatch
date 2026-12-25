@@ -260,7 +260,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
 
   /* ---------- ORIGINE DES MÉDIAS ---------- */
   const BLOCS = {
-    bf: 'Burkina Faso', sahel: 'Sahel', afrique: 'Reste de l’Afrique', france: 'France', occident: 'Autres pays occidentaux',
+    bf: 'Burkina Faso', sahel: 'Reste du Sahel', afrique: 'Reste de l’Afrique', france: 'France', occident: 'Autres pays occidentaux',
     moyen_orient: 'Moyen-Orient', russie: 'Russie', chine: 'Chine', turquie: 'Turquie', asie: 'Reste de l’Asie', international: 'ONU, organisations internationales et ONG'
   };
 
@@ -308,7 +308,8 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   /* ---------- ÉVÉNEMENTS (servent aux alertes) ---------- */
   const HORS_SUJET = mots("football\\w*|foot|secret story|reality (?:tv|show)|(?:emissions?|candidate?s?|finalistes?|vedettes?|stars?) (?:de |d'une )?tele-?\\s?realite|volley\\S*|handball\\w*|tournoi\\w*|tournament\\w*|championnat\\w*|frappe(?:nt)? fort|\\S+eme but|buts? contre|d1|d2|leopards|faso loto|loto|lonab|pmu'?b|tirage|faire-part|remerciements|necrologi\\w*|obituary|avis de recrutement|appel d'offres|avis d'appel|vente aux encheres|footballeur\\w*|coupe du monde|world cup|coupe d'afrique|afcon|can 20\\d\\d|fifa|caf|uefa|premier league|ligue 1|ligue 2|la liga|serie a|bundesliga|champions league|ligue des champions|europa league|matchs?|matches|buteur|striker|midfielder|goalkeeper|winger|hat-trick|entraineur|head coach|transfer window|mercato|olympi\\w*|athletisme|basket\\w*|nba|tennis|grand slam|cricket|t20|rugby|golf|cyclisme|cycling|tour du faso|boxing|boxe|formula 1|formula one|grand prix|marathon|super eagles|black stars|etalons|lions de la teranga|elephants de cote|manchester united|manchester city|chelsea|liverpool fc|tottenham|real madrid|fc barcelon\\w*|psg|juventus|ballon d'or|horoscope|la recette en|recettes? de cuisine|recettes? maison|recette pour|recipe\\w*|celebrity|celebrities|nollywood|hollywood|bollywood|box office|netflix|grammy\\w*|concert|album|singer|rapper|actress|actor|chanteur|chanteuse|miss univers\\w*|miss world|fashion|lottery|loterie|jeux video|wedding|mariage de");
   // « Arsenal », avec sa majuscule, est le club de Londres ; « arsenal » désigne l'armement.
-  const horsSujet = (titre, T) => present(T, HORS_SUJET) || (/\bArsenal\b/.test(titre || '') && !/missile|nuclea|nuclear|rocket|roquette|weapon|militar|armement|drone/.test(T));
+  // Le Sabre national de lutte (Kokowa) parle de combats et d'arènes, sauf si un drame s'y produit.
+  const horsSujet = (titre, T) => present(T, HORS_SUJET) || (/ (?:kokowa|sabre national) /.test(T) && !/ (?:tue\w*|morts?|terroriste\w*|blesses?) /.test(T)) || (/\bArsenal\b/.test(titre || '') && !/missile|nuclea|nuclear|rocket|roquette|weapon|militar|armement|drone/.test(T));
   const ANALYSE = mots("analyse|analysis|decryptage|retrospective|chronique|editorial|edito|tribune|entretien|interview|podcast|revue de presse|press review|que retenir|comprendre|pourquoi|why|how|comment|portrait|grand angle|debat|opinion|point de vue|billet|explained|explainer|timeline|a look back|histoire|history|anniversaire|anniversary|commemor\\w*|hommage|tribute|en images|in pictures|book review|quiz|fact-?\\s?check|ce que l'on sait|what we know|fausses? (?:video|image|information|photo)s?|fake|infox|intox|bilan de l'annee|year in review|dossier|lecon|lecons|lessons?|(?:un|deux|trois|quatre|cinq|dix|\\d+) ans? apres|(?:one|two|three|four|five|ten|\\d+) years? (?:after|on|later)");
   const INCERTAIN = mots("pourrai\\w*|could|may|might|risk of|risque de|risks?|menace de|threaten\\w*|fears?|craint|craintes?|exercice\\w*|exercise|drill|drills|simulation|plaide|appelle a|calls? for|urges?|warns?|avertit|previent|prevent|eviter|projet de|sida|vih|hiv|aids|d'ici (?:a )?20\\d\\d|by 20\\d\\d");
   const TREVE = "(?:cessez-le-feu|ceasefire|cease-fire|treve|truce|accords? de paix|peace (?:deal|agreement|accord)|traite de paix|peace treaty)";
@@ -494,7 +495,9 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   /* Civils, soldats, terroristes : deux titres qui comptent des morts différents ne racontent pas la même attaque. */
   const CAT = [mots("civils?|civilians?|villageois|villagers?|commercants?|habitants|eleveurs?|passagers"), mots("soldats?|soldiers?|militaires?|troops|gendarmes?|policiers?|vdp|volontaires?|suppletifs?"), mots("terroristes?|terrorists?|jihadistes?|djihadistes?|combattants?|bandits?|insurges|militants?")];
   // « Attaque de bandits », « des terroristes tuent » : ce sont les auteurs, et non les victimes.
-  const COMBAT = "(?:terroristes?|terrorists?|jihadistes?|djihadistes?|combattants?|bandits?|insurges|militants?)", RE_BOURREAUX = new RegExp("(?<= )(?:(?:attaques?|embuscades?|assauts?|par|by) (?:(?:de|des|d'|les|the|presumes?|suspected|armed|groupes?|un|une|deux) )*" + COMBAT + "|" + COMBAT + " (?:attacks?|raids?|ambush)|" + COMBAT + " (?:\\S+ ){0,2}?(?:tuent|tue|kill|kills|attaquent|attack|abattent|massacrent|enlevent|abduct))(?![a-z])", 'g');
+  const COMBAT = "(?:terroristes?|terrorists?|jihadistes?|djihadistes?|combattants?|bandits?|insurges|militants?)", RE_BOURREAUX = new RegExp("(?<=[ '])(?:(?:attaques?|embuscades?|assauts?|par|by) (?:(?:de|des|d'|les|the|presumes?|suspected|armed|groupes?|un|une|deux) )*" + COMBAT + "|" + COMBAT + " (?:attacks?|raids?|ambush)|" + COMBAT + " (?:\\S+ ){0,2}?(?:tuent|tue|kill|kills|attaquent|attack|abattent|massacrent|enlevent|abduct))(?![a-z])", 'g');
+  // « 28 deaths », « puts the toll at 28 », « bilan porté à 28 » : le nombre suit ou précède un mot que RE_GENS ne lit pas.
+  const bilanDit = t => [...milliers(t).matchAll(/ (\d{2,3}) deaths? | (?:death )?(?:toll|bilan)(?: [a-z]+)? (?:at|to|a) (\d{2,3})(?!\d)/g)].map(m => +(m[1] || m[2]));
   const cat = T => { const V_ = T.replace(RE_BOURREAUX, ' '); return CAT.map((re, k) => present(V_, re) ? k : -1).filter(k => k >= 0); };
   function fichesFaits(items) {
     const courants = new Set(); items.forEach(it => { for (const m of sansAccent(it.titre + ' ' + (it.r || '')).matchAll(/(?<![A-Za-z'-])[a-z]{3,}/g)) courants.add(m[0]); });
@@ -502,7 +505,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
       if (!VIOLENCES.has(it.y)) return;
       const T = norm(it.titre), R = norm(it.r || ''); if (RE_DIRECT.test(T)) return;
       const m = morts(T);
-      F.push({ i, d: it.d, p: it.p || [], y: it.y, T, m, vague: RE_VAGUE.test(T) && m === 20, nt: nomsDe(it.titre, courants), n: nomsDe(it.titre + ' . ' + (it.r || ''), courants), gt: effectifs(it.titre), g: new Set([...effectifs(it.titre), ...effectifs(it.r || '')]), somme: present(T, CUMUL) || / (?:so far|this month|this week|ce mois|cette semaine|en (?:\w+ )?jours|in (?:\w+ )?days) /.test(T), j: datesDe(T + R, it.d), j0: datesDe(T + R, it.d, true), sahel: a(it.p || [], ...AES), a: auteurs(T), o: cible(T, it.p || []), cv: cat(T), pl: RE_PLURIEL.test(T) });
+      F.push({ i, d: it.d, p: it.p || [], y: it.y, T, m, vague: RE_VAGUE.test(T) && m === 20, nt: nomsDe(it.titre, courants), n: nomsDe(it.titre + ' . ' + (it.r || ''), courants), gt: effectifs(it.titre), g: new Set([...effectifs(it.titre), ...effectifs(it.r || ''), ...bilanDit(T + ' . ' + R)]), somme: present(T, CUMUL) || / (?:so far|this month|this week|ce mois|cette semaine|en (?:\w+ )?jours|in (?:\w+ )?days) /.test(T), j: datesDe(T + R, it.d), j0: datesDe(T + R, it.d, true), sahel: a(it.p || [], ...AES), a: auteurs(T), o: cible(T, it.p || []), cv: cat(T), pl: RE_PLURIEL.test(T) });
     });
     return F.sort((x, y) => x.d - y.d);
   }
@@ -770,7 +773,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
       const age = maintenant - Date.parse(it.d);
       const coeur = it.c.length || a(it.p, ...AES) || it.g;
       const voisin = a(it.p, ...VOISINS);
-      if (age > 3 * JOUR && it.r && !it.c.includes('c_aes') && !a(it.p, ...AES)) delete it.r;   // résumé inutile passé trois jours
+      if (age > 3 * JOUR && it.r && !it.y && !it.c.includes('c_aes') && !a(it.p, ...AES)) delete it.r;   // passé trois jours, seul le résumé d'un fait typé sert encore (memesFaits)
       return age <= (coeur ? DUREE_ARCHIVE : voisin ? 2 * JOUR : 1 * JOUR);
     });
     items = finaliser(items, S, jours, maintenant);
