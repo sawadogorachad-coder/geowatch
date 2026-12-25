@@ -68,6 +68,11 @@
     return [...m.values()].map(l => {
       const v = x => (x.l || 0) * 100 + rangCote((S[x.s] || {}).cote) * 10 + ((S[x.s] || {}).langue === 'fr' ? 6 : 0);
       const tri = l.slice().sort((a, b) => v(b) - v(a) || b.ms - a.ms);
+      // Quand le bilan a changé en cours de route, le titre qui donne le bilan précis le plus élevé passe devant les autres.
+      const haut = Math.max(...l.map(x => x.l || 0)), bilans = haut ? l.filter(x => (x.l || 0) === haut).map(x => ({ x, T: GW.norm(x.f || x.t) })).map(q => ({ ...q, m: GW.morts(q.T) })).filter(q => q.m) : [];
+      const precis = bilans.filter(q => !/ (?:dizaines?|centaines?|dozens|scores|hundreds|en direct|live) /.test(q.T)), fort = Math.max(...precis.map(q => q.m));   // « onze enfants tués » ne chasse pas « 28 morts »
+      const dernier = new Set(bilans.map(q => q.m)).size > 1 && precis.filter(q => q.m === fort).sort((a, b) => b.x.ms - a.x.ms)[0];
+      if (dernier) { const k = tri.findIndex(x => bilans.some(q => q.x === x && q.m === dernier.m)); tri.unshift(...tri.splice(k, 1)); }
       return { tete: tri[0], autres: tri.slice(1), c: [...new Set(l.flatMap(x => x.c))], n: new Set(l.map(x => x.s)).size, ms: Math.max(...l.map(x => x.ms)), l: Math.max(...l.map(x => x.l || 0)) };
     }).sort((a, b) => b.ms - a.ms);
   }

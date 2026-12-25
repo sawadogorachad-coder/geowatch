@@ -315,8 +315,12 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   const VICTIMES = "civils?|soldats?|militaires?|gendarmes?|policiers?|vdp|volontaires?|villageois|otages?|civilians?|soldiers?|villagers?|troops|police officers?";
   const COMBATTANTS = "terroristes?|terrorists?|jihadistes?|djihadistes?|jihadists?|combattants?|assaillants?|insurges|insurgents?|militants?|bandits?|fighters?|rebelles?|rebels?|jnim|gsim|eigs|iswap|boko haram|al-?shabaab|groupes? armes?";
   const NOMBRES = { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, 'dix-sept': 17, 'dix-huit': 18, 'dix-neuf': 19, vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, dizaine: 10, douzaine: 12, quinzaine: 15, vingtaine: 20, trentaine: 30, cinquantaine: 50, centaine: 100, dizaines: 20, centaines: 200, two: 2, three: 3, four: 4, five: 5, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, dozens: 20, scores: 20, hundreds: 200 };
-  const N = '(\\d{1,4}|' + Object.keys(NOMBRES).join('|') + ')';
-  const NB = '(?:\\d{1,4}|' + Object.keys(NOMBRES).join('|') + ')';
+  // De « vingt et un » à « soixante-neuf », et leurs équivalents anglais.
+  for (const [l, un, e] of [['vingt trente quarante cinquante soixante', ' et un', 'deux trois quatre cinq six sept huit neuf'], ['twenty thirty forty fifty sixty', '-one', 'two three four five six seven eight nine']])
+    for (const x of l.split(' ')) { NOMBRES[x + un] = NOMBRES[x] + 1; e.split(' ').forEach((u, k) => NOMBRES[x + '-' + u] = NOMBRES[x] + k + 2); }
+  const LETTRES = Object.keys(NOMBRES).sort((x, y) => y.length - x.length).join('|');   // les plus longs d'abord, sinon « dix-sept » se lirait « dix »
+  const N = '(\\d{1,4}|' + LETTRES + ')';
+  const NB = '(?:\\d{1,4}|' + LETTRES + ')';
   // Ces mots servent aussi à parler d'inondations ou de « combats justes » : seuls, ils ne valent que si une force armée ou des morts les accompagnent.
   const FRAPPENT = mots("frappent"), FRAPPE = mots("frappe"), CIBLES = / (?:villages?|villageois|civils?|base|camp|convois?|troupes?|frappes?) /g, ATTAQUE_FAIBLE = mots("(?<!s')attaquent"), COMBATS = mots("combats|fighting(?! for)"), COMBATS_LIEU = mots("(?:violents?|intenses?|nouveaux|recents|reprise des|poursuite des|intensification des) combats|combats (?:violents|intenses|signales|en cours|se poursuivent|font rage|opposent|a|au|aux|dans (?:la region|le|les environs)|pres|autour|entre)|(?:heavy|fierce|intense|renewed) fighting|fighting (?:erupts|rages|continues|near|between|in)");
   const FORCES = mots("groupes? armes?|m23|rsf|fsr|houthis?|hezbollah|hamas|wagner|africa corps|fama|fds|fardc|frn|forces|wazalendo|adf|al-?qaida|al-?qaeda|etat islamique|islamic state|daech|daesh|touaregs?|fla|azawad|russes|ukrainiens|israeliens|gangs?|separatistes?|separatists?|independantistes?|assaillants?|insurges|insurgents?");
@@ -456,8 +460,91 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   /* « Plus de 40 morts », puis « 43 morts » : le premier chiffre est un plancher. */
   const RE_PLANCHER = new RegExp("(?:plus de|more than|over|au moins|at least) (" + NB + ")(?![a-z0-9%])", 'g');
   function plancher(titre) { let v = 0; for (const m of milliers(norm(titre)).matchAll(RE_PLANCHER)) v = Math.max(v, NOMBRES[m[1]] || +m[1]); return v; }
+  /* ---------- MÊME FAIT, AUTRE TITRE ----------
+     Un titre ne suffit pas toujours : « des dizaines de civils tués dans l'est », puis « 30 morts près de Fada N'Gourma ». Pour les faits de violence,
+     on compare donc aussi le résumé : le lieu, le bilan et la date du fait. */
+  const sansAccent = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'");
+  const HORS_LIEUX = new Set(sansAccent("afp reuters rfi bbc cnn msf onu oms ocha hcr unicef amnesty international human rights watch médecins sans frontières nations unies union africaine européenne press associated anadolu tass xinhua ria studio tamani radio okapi noël christmas lundi mardi mercredi jeudi vendredi samedi dimanche monday tuesday wednesday thursday friday saturday sunday janvier février mars avril mai juin juillet août septembre octobre novembre décembre january february march april june july august september october november december état state islamique africa corps jnim gsim eigs iswap boko haram fama fds vdp codeco monusco rdc frn afc fardc idf ispr cgri irgc sahel hezbollah houthis houthi hamas taliban daech conseil sécurité défense ministère armée forces armées al-qaida al-qaeda qaida qaeda al-nusra nusrat ansar dine islam muslimin aqmi fla acled ong aes cedeao ecowas azawad état-major dougoukoloko centre-nord aib amap bir anp apa assimi sadio camara").split(' ').map(m => m.slice(0, 6)));
+  /* Noms propres d'un texte, sans les mots qu'on lit ailleurs en minuscules (débuts de phrase, titres anglais à majuscules). */
+  const LIEUX_LOIN = new Set(empreinte("ouagadougou bamako niamey traore goita tiani tchiani"));   // les villes de l'AES restent des lieux utiles, pas les capitales ni les dirigeants
+  LISTE_PAYS.forEach(p => { if (!AES.includes(p.code)) empreinte(p.nom + ' ' + p.formes.replace(/\\w\*|[\\?()|:]/g, ' ')).forEach(m => LIEUX_LOIN.add(m)); });
+  ['bank', 'west'].forEach(m => LIEUX_LOIN.delete(m));   // « West Bank » faisait disparaître Bankass
+  const jugesLoin = new Map(), loin = e => { if (!jugesLoin.has(e)) jugesLoin.set(e, [...LIEUX_LOIN, ...NOMS_PAYS].some(m => m === e || m.length > 3 && e.startsWith(m))); return jugesLoin.get(e); };
+  const nomsDe = (texte, courants) => { const out = new Set(); for (const m of sansAccent(texte).matchAll(/(?<![A-Za-z])[A-Z][A-Za-z-]{2,}/g)) { const w = m[0].toLowerCase(), e = w.slice(0, 6); if (!courants.has(w) && !HORS_LIEUX.has(e) && !loin(e)) out.add(e); } return out; };
+  const RANG_MOIS = {}; MOIS_MOTS.split('|').forEach(m => RANG_MOIS[m] = ['ja', 'f', 'mar', 'av|ap', 'ma[iy]', 'juin|june', 'juil|july', 'ao|au', 's', 'o', 'n', 'd'].findIndex(r => new RegExp('^(?:' + r + ')').test(m)) + 1);
+  // La date du fait est récente : au-delà de dix jours, c'est le rappel d'un événement passé.
+  const RE_DATES = new RegExp("(?<!\\d)(\\d{1,2})(?:er|st|nd|rd|th)?(?: au (\\d{1,2}))? (" + MOIS_MOTS + ")(?![a-z])|(" + MOIS_MOTS + ") (\\d{1,2})(?!\\d)", 'g');
+  function datesDe(t, ms, avec) {
+    const out = new Set(), pub = new Date(ms).getUTCDate();
+    for (const m of t.matchAll(RE_DATES)) for (const j of [m[1], m[2], m[5]]) if (j && (avec || +j !== pub)) { const mo = RANG_MOIS[m[3] || m[4]], u = new Date(ms), dd = (Date.UTC(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()) - Date.UTC(u.getUTCFullYear() - (mo > u.getUTCMonth() + 2 ? 1 : 0), mo - 1, +j)) / JOUR; if (dd >= 0 && dd <= 10) out.add(+j + '/' + mo); }
+    return out;
+  }
+  /* Qui frappe ? « Frappes russes », « Israeli strikes » : deux auteurs différents, deux faits différents. */
+  const COUPS = "(?:attaques?|frappes?|bombardements?|raids?|tirs?|missiles?|drones?|bombes?|offensives?)", RE_AUTEUR = [new RegExp(" " + COUPS + "((?: (?:de|des|d'|par|aerien(?:ne)?s?|nocturnes?|massives?|" + COUPS + "))*) ([a-z-]+)", 'g'), / ([a-z-]+) (?:air |drone |missile |military |army )*(?:attacks?|strikes?|raids?|shelling|bombing|bombardment|airstrikes?|drones?|missiles?)(?![a-z])/g];
+  const RE_ADJECTIF = /^(?:russ|ukrain|israel|americain|us$|american|saoud|saudi|iran|turc|turqu|turkish|pakistan|afghan|soudan|sudanese|syrien|syrian|chino|chinese|thai|camb|rwand|houth)/;
+  function auteurs(T) {
+    const out = new Set(); RE_AUTEUR.forEach((re, k) => { for (const m of T.matchAll(re)) { const w = m[k ? 1 : 2]; if (RE_ADJECTIF.test(w)) out.add(w.slice(0, 4).replace('turk', 'turq').replace('turc', 'turq').replace('saud', 'saou').replace('suda', 'soud').replace('us', 'amer')); } });
+    return out;
+  }
+  /* Où frappe-t-on ? « En Afghanistan » et « dans le nord du Pakistan » : deux frappes croisées, et non une seule. */
+  const CIBLES_PAYS = LISTE_PAYS.map(p => [p.code, new RegExp(" (?:en|au|aux|sur|contre|dans (?:le|la|l'|les) ?(?:[a-z-]+ )?(?:du|de|des)|(?:nord|sud|est|ouest|centre)(?:-est|-ouest)? (?:du|de|des)) (?:le |la |les |l')?" + norm(p.nom).trim().replace(/[^a-z' -]/g, '') + "(?![a-z])")]);
+  const cible = (T, pays) => { const l = CIBLES_PAYS.filter(([c, re]) => pays.includes(c) && re.test(T)).map(([c]) => c); return l.length === 1 ? l[0] : ''; };
+  const croisees = (x, y, px, py) => x && y && x !== y && py.includes(x) && px.includes(y);
+  const RE_PLURIEL = / (?:attaques|frappes|bombardements|raids|tirs|missiles|strikes|attacks|airstrikes|raids) /, RE_VAGUE = /(?:dizaines|dozens|scores) (?:de |d'|of )?/, RE_DIRECT = / (?:en direct|live|en bref|in brief|revue de presse|ce qu'il faut savoir|what to know) /;
+  /* Civils, soldats, terroristes : deux titres qui comptent des morts différents ne racontent pas la même attaque. */
+  const CAT = [mots("civils?|civilians?|villageois|villagers?|commercants?|habitants|eleveurs?|passagers"), mots("soldats?|soldiers?|militaires?|troops|gendarmes?|policiers?|vdp|volontaires?|suppletifs?"), mots("terroristes?|terrorists?|jihadistes?|djihadistes?|combattants?|bandits?|insurges|militants?")];
+  // « Attaque de bandits », « des terroristes tuent » : ce sont les auteurs, et non les victimes.
+  const COMBAT = "(?:terroristes?|terrorists?|jihadistes?|djihadistes?|combattants?|bandits?|insurges|militants?)", RE_BOURREAUX = new RegExp("(?<= )(?:(?:attaques?|embuscades?|assauts?|par|by) (?:(?:de|des|d'|les|the|presumes?|suspected|armed|groupes?|un|une|deux) )*" + COMBAT + "|" + COMBAT + " (?:attacks?|raids?|ambush)|" + COMBAT + " (?:\\S+ ){0,2}?(?:tuent|tue|kill|kills|attaquent|attack|abattent|massacrent|enlevent|abduct))(?![a-z])", 'g');
+  const cat = T => { const V_ = T.replace(RE_BOURREAUX, ' '); return CAT.map((re, k) => present(V_, re) ? k : -1).filter(k => k >= 0); };
+  function fichesFaits(items) {
+    const courants = new Set(); items.forEach(it => { for (const m of sansAccent(it.titre + ' ' + (it.r || '')).matchAll(/(?<![A-Za-z'-])[a-z]{3,}/g)) courants.add(m[0]); });
+    const F = []; items.forEach((it, i) => {
+      if (!VIOLENCES.has(it.y)) return;
+      const T = norm(it.titre), R = norm(it.r || ''); if (RE_DIRECT.test(T)) return;
+      const m = morts(T);
+      F.push({ i, d: it.d, p: it.p || [], y: it.y, T, m, vague: RE_VAGUE.test(T) && m === 20, nt: nomsDe(it.titre, courants), n: nomsDe(it.titre + ' . ' + (it.r || ''), courants), gt: effectifs(it.titre), g: new Set([...effectifs(it.titre), ...effectifs(it.r || '')]), somme: present(T, CUMUL) || / (?:so far|this month|this week|ce mois|cette semaine|en (?:\w+ )?jours|in (?:\w+ )?days) /.test(T), j: datesDe(T + R, it.d), j0: datesDe(T + R, it.d, true), sahel: a(it.p || [], ...AES), a: auteurs(T), o: cible(T, it.p || []), cv: cat(T), pl: RE_PLURIEL.test(T) });
+    });
+    return F.sort((x, y) => x.d - y.d);
+  }
+  const partage = (u, v) => [...u].some(e => v.has(e)), absents = (u, v) => [...u.nt].filter(e => !v.n.has(e)).length;
+  const seCroisent = (x, y) => x.a.size && y.a.size && !partage(x.a, y.a) || croisees(x.o, y.o, x.p, y.p);
+  /* Deux dépêches qui ne peuvent pas raconter le même fait : autres auteurs, frappes croisées, autres victimes, ou un lieu que l'autre ignore.
+     Au Sahel, un seul lieu étranger de chaque côté suffit : mieux vaut deux lignes pour une attaque qu'une ligne pour deux. */
+  function sOpposent(x, y) {
+    if (x.T === y.T) return false;
+    if (seCroisent(x, y)) return true;
+    if (x.m && y.m && x.cv.length && y.cv.length && !x.cv.some(k => y.cv.includes(k))) return true;
+    const u = absents(x, y), v = absents(y, x);
+    return !!(u && v) && (u === x.nt.size && v === y.nt.size || x.sahel && y.sahel && !partage(x.nt, y.nt));
+  }
+  function memesFaits(items, F = fichesFaits(items)) {
+    const freq = new Map(); F.forEach(f => f.n.forEach(e => freq.set(e, (freq.get(e) || 0) + 1)));
+    const paires = [];
+    for (let b = 1; b < F.length; b++) for (let a_ = b - 1; a_ >= 0; a_--) {
+      const x = F[a_], y = F[b], ecart = y.d - x.d; if (ecart > 96 * HEURE) break;
+      const memes = x.p.filter(p => y.p.includes(p)).length; if (!memes) continue;
+      if (sOpposent(x, y)) continue;
+      const lieux = [...x.n].filter(e => y.n.has(e) && freq.get(e) <= 40), egaux = [...x.g].filter(v => y.g.has(v)), net = Math.max(0, ...egaux.filter(v => v > 10 && v % 10));
+      // Un bilan « vague » (« des dizaines ») s'accorde avec tout nombre d'au moins vingt ; un bilan qui monte dans les 24 heures, avec le précédent.
+      const accord = x.m && y.m && (x.m === y.m || (x.vague && y.m >= 20) || (y.vague && x.m >= 20) || (ecart <= 24 * HEURE && y.m > x.m && y.m <= x.m * 1.6)), // Au Sahel, seuls les titres comptent : un résumé rappelle souvent le bilan de l'attaque précédente.
+        contraire = x.m && y.m && !accord && (x.sahel || y.sahel ? !partage(x.gt, y.gt) : !egaux.length || absents(x, y) || absents(y, x));
+      const jours = partage(x.j0, y.j);   // paru le jour même, puis rappelé le lendemain
+      let regle = '';
+      if (ecart <= 40 * HEURE && x.T === y.T) regle = 'titre';
+      else if (contraire) { /* deux bilans qui s'opposent : deux faits, sauf la vague nationale ci-dessous */ }
+      else if (net && lieux.length) regle = 'bilan+lieu';
+      else if (ecart > 40 * HEURE) continue;
+      else if (net && ecart <= 24 * HEURE && (net > 30 || x.gt.has(net) && y.gt.has(net) || (x.gt.has(net) || y.gt.has(net)) && (memes > 1 || x.a.size && y.a.size))) regle = 'bilan';
+      else if (jours && lieux.some(e => x.nt.has(e) || y.nt.has(e))) regle = 'lieu+date';
+      else if (lieux.length > 1 && (accord || egaux.length && lieux.some(e => x.nt.has(e) && y.nt.has(e)))) regle = 'lieux+bilan';
+      // Le bilan national d'une même journée monte d'heure en heure : même auteur, même pays visé, aucun lieu précis.
+      if (!regle && !x.somme && !y.somme && x.m >= 3 && y.m >= x.m && x.a.size && y.a.size && memes > 1 && x.pl && y.pl && !x.nt.size && !y.nt.size && Math.floor(x.d / JOUR + 1 / 12) === Math.floor(y.d / JOUR + 1 / 12)) regle = 'vague';
+      if (regle) paires.push([x.i, y.i, regle, lieux.join('+'), net]);
+    }
+    return paires;
+  }
   function grouper(items) {
-    // items : {titre, d (ms), s (source), p (pays), c (conflits), y (type de fait)} ; renvoie pour chacun {k: groupe, n: sources distinctes}
+    // items : {titre, r (résumé), d (ms), s (source), p (pays), c (conflits), y (type de fait)} ; renvoie pour chacun {k: groupe, n: sources distinctes}
     const ordre = items.map((_, i) => i).sort((x, y) => items[x].d - items[y].d);
     const mots_ = items.map(it => empreinte(it.titre)), gens = items.map(it => it.y ? effectifs(it.titre) : new Set()), lieux = items.map(it => it.y && a(it.p || [], ...AES) ? noms(it.titre) : new Set());
     const freq = new Map(); mots_.forEach(l => l.forEach(m => freq.set(m, (freq.get(m) || 0) + 1)));
@@ -467,7 +554,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     const nommes = items.map(it => { const T = norm(it.titre); return (it.p || []).filter(c => PAYS[c] && present(T, PAYS[c].re)); });
     const duos = items.map(it => { const T = norm(it.titre), acte = it.y === 'rupture' && (T.match(/ (?:postes-)?front(?:iere|alier)|border/) || T.match(/ expuls| expel| rappel| recall| romp| rupture| sever/) || [])[0]; if (!acte) return []; return LISTE_PAYS.filter(p => present(T, p.re)).map(p => ({ expel: 'expuls', recall: 'rappel' }[acte.trim()] || (/front|border/.test(acte) ? 'frontiere' : acte.trim())) + p.code); });
     const orgas = items.map(it => { const T = norm(it.titre); return ORGANISATIONS.filter(([, re]) => present(T, re)).map(([k]) => k); }), bas = items.map(it => it.y ? plancher(it.titre) : 0);
-    const propres = items.map(it => it.y ? noms(it.titre) : new Set());
+    const propres = items.map(it => it.y ? noms(it.titre) : new Set()), ou = items.map(it => it.y ? cible(norm(it.titre), it.p || []) : ''), qui = items.map(it => it.y ? auteurs(norm(it.titre)) : new Set());
     const commun = (x, y) => (x || []).some(v => (y || []).includes(v)), ponts = [];
     for (const i of ordre) {
       const l = mots_[i], vus = new Map();
@@ -480,15 +567,20 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
         const eux = mots_[j], part = l.filter(m => eux.includes(m)), ecart = items[i].d - items[j].d; let s = 0;
         const cites = nommes[i].length && nommes[j].length && !commun(nommes[i], nommes[j]), memes = (items[i].p || []).filter(v => (items[j].p || []).includes(v)).length, conflit = commun(items[i].c, items[j].c);
         // Deux titres qui citent des pays sans rapport ne racontent pas le même fait, même s'ils partagent un chiffre et des mots de guerre.
-        if (cites && !memes && !conflit) continue;
+        const violents = VIOLENCES.has(items[i].y) && VIOLENCES.has(items[j].y), sahel = violents && a(items[i].p || [], ...AES) && a(items[j].p || [], ...AES);
+        if (cites && !memes && (!conflit || sahel) || membres[groupe[j]].some(k => croisees(ou[i], ou[k], items[i].p || [], items[k].p || []))) continue;
+        // Deux auteurs différents, deux faits, sauf si les titres partagent un nom propre : la même tour de Riyad, le même pont.
+        if (qui[i].size && qui[j].size && !partage(qui[i], qui[j]) && ![...propres[i]].some(m => propres[j].has(m) && !HORS_LIEUX.has(m.slice(0, 6)))) continue;
+        // Au Burkina Faso, au Mali et au Niger, deux attaques situées en deux lieux différents restent séparées, quel que soit leur bilan.
+        if (sahel && lieux[i].size && lieux[j].size && !partage(lieux[i], lieux[j])) continue;
         if (orgas[i].length && orgas[j].length && !commun(orgas[i], orgas[j])) continue;
         let max = Math.max(0, ...[...gens[i]].filter(v => gens[j].has(v)));
         const opposes = propres[i].size && propres[j].size && ![...propres[i]].some(m => propres[j].has(m));
         if (!max && !opposes && (propres[i].size && propres[j].size || part.filter(m => !RADICAUX_PAYS.has(m)).length >= 2)) for (const [x, y] of [[i, j], [j, i]]) if (bas[x] >= 20 && gens[x].has(bas[x])) for (const v of gens[y]) if (v > bas[x] && v <= bas[x] * 1.15) max = bas[x];
         // Pour deux faits de violence, il faut un indice propre : un lieu, un nom, le même nombre de personnes ou deux pays en commun.
-        const violent = VIOLENCES.has(items[i].y) && VIOLENCES.has(items[j].y), propre_ = part.some(m => !COURANTS.has(m) && !NOMS_PAYS.has(m)) || max || memes > 1 || (n / (l.length + eux.length - n) >= .75 && !opposes && !(gens[i].size && gens[j].size));
+        const propre_ = part.some(m => !COURANTS.has(m) && !NOMS_PAYS.has(m)) || max || memes > 1 || (n / (l.length + eux.length - n) >= .75 && !opposes && !(gens[i].size && gens[j].size));
         // Il faut aussi des mots rares en commun, sinon « attaque Mali armée » rapprocherait tout.
-        if (n >= 3 && ecart <= FENETRE && (!violent || propre_) && part.filter(m => freq.get(m) <= 60 && (!GENERIQUES.has(m) || commun(orgas[i], orgas[j]))).length >= 2) {
+        if (n >= 3 && ecart <= FENETRE && (!violents || propre_) && part.filter(m => freq.get(m) <= 60 && (!GENERIQUES.has(m) || commun(orgas[i], orgas[j]))).length >= 2) {
           const r = n / Math.min(l.length, eux.length), u = n / (l.length + eux.length - n);
           if (r >= 0.5 && u >= 0.33) s = r;
         }
@@ -521,6 +613,9 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
       return !u.length || !v.length || u.some(i => v.some(j => { const n = mots_[i].filter(m => distinctif(m) && mots_[j].includes(m)).length; return n >= 2 || n && (!VIOLENCES.has(items[i].y) || !VIOLENCES.has(items[j].y) || [...gens[i]].some(k => gens[j].has(k))); }));
     };
     for (const [i, j] of ponts) { const x = tete(groupe[i]), y = tete(groupe[j]); if (x !== y && memeFait(x, y)) chef[Math.max(x, y)] = Math.min(x, y); }
+    // Une dépêche floue ne doit pas servir de pont entre deux faits qui s'opposent.
+    const F = fichesFaits(items), fiche = new Map(F.map(f => [f.i, f])), fiches = k => reunis(k).map(i => fiche.get(i)).filter(Boolean);
+    for (const [i, j, regle] of memesFaits(items, F)) { const x = tete(groupe[i]), y = tete(groupe[j]); if (x === y) continue; if (regle !== 'vague') { const v = fiches(y); if (fiches(x).some(p => v.some(q => p.sahel && q.sahel ? sOpposent(p, q) : seCroisent(p, q)))) continue; } chef[Math.max(x, y)] = Math.min(x, y); }
     groupe.forEach((k, i) => { const t = tete(k); if (t !== k) { groupe[i] = t; membres[t].push(i); } });
     const nb = membres.map(l => new Set(l.map(i => items[i].s)).size);
     return groupe.map((k, i) => ({ k, n: nb[k] }));
@@ -584,7 +679,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
      L'agent la rappelle après la traduction, pour rapprocher une dépêche anglaise d'une dépêche française. */
   function finaliser(items, S, jours, maintenant) {
     items.forEach(it => { const q = gravite(it.t, it.h, it.c); if (q.g) { it.g = q.g; it.y = q.type; } else { delete it.g; delete it.y; } });
-    const G = grouper(items.map(it => ({ titre: it.f || it.t, d: Date.parse(it.d), s: it.s, p: it.p, c: it.c, y: it.y })));
+    const G = grouper(items.map(it => ({ titre: it.f || it.t, r: it.r, d: Date.parse(it.d), s: it.s, p: it.p, c: it.c, y: it.y })));
     items.forEach((it, i) => { it.k = G[i].k; it.n = G[i].n; delete it.l; });
     // Au-delà de 60 heures, un conflit lointain ne garde que les faits graves, repris, ou venus d'un centre de recherche.
     items = items.filter(it => maintenant - Date.parse(it.d) < 2.5 * JOUR || it.g || it.n > 1 || (S[it.s] || {}).cote === 'A' || it.c.includes('c_aes') || a(it.p, ...AES));
@@ -731,7 +826,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
 
   racine.GW = {
     JOUR, HEURE, norm, mots, compte, present, PAYS, LISTE_PAYS, ZONES, ZONE, THEMES, THEME, COLONNES, MATRICE, pertinence,
-    DESKS, deskDeZone, BLOCS, CONFLITS, CONFLIT, AES, VOISINS, TYPES, TYPE, analyser, gravite, morts, effectifs, empreinte, grouper, proximite, niveau,
+    DESKS, deskDeZone, BLOCS, CONFLITS, CONFLIT, AES, VOISINS, TYPES, TYPE, analyser, gravite, morts, effectifs, empreinte, grouper, memesFaits, proximite, niveau,
     cle, jourDe, lireDate, propre, sansTitre, passage, reordonner, accueil, silence, somme, periode,
     NIVEAUX: { 3: 'Critique', 2: 'Élevée', 1: 'À suivre' }
   };
