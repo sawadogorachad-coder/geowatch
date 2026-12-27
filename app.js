@@ -18,7 +18,7 @@
   const TZ = { timeZone: 'Africa/Ouagadougou' };
   const jourCourt = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...TZ });
   const jourLong = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', ...TZ });
-  const dateFr = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', ...TZ });
+  const dateFr = d => d == null || isNaN(new Date(d)) ? '' : new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', ...TZ }).replace(/^1 /, '1er ');   // une date absente ne s'écrit pas
   const heure = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', ...TZ }).replace(':', ' h ').replace(/^0/, '');
   const quand = d => { const j = GW.jourDe(d), auj = GW.jourDe(Date.now()), hier = GW.jourDe(Date.now() - JOUR); return j === auj ? heure(d) : j === hier ? 'hier, ' + heure(d) : jourCourt(d) + ', ' + heure(d); };
   const maj = s => s ? s[0].toUpperCase() + s.slice(1) : '';
@@ -33,12 +33,14 @@
   let proposition = null;
   function proposer(p) { const a = $('#annonce'); proposition = p; clearTimeout(annoncer.t); a.innerHTML = `<button type="button">${p.texte}</button>`; a.classList.add('la', 'agir'); a.firstChild.onclick = () => { proposition = null; p.faire(); }; }
   function niv(l) { const t = GW.NIVEAUX[l]; return l ? `<span class="niv niv${l}">${l > 1 ? 'Alerte ' + t.toLowerCase() : t}</span>` : ''; }
-  /* Espaces insécables avant ; : ? ! et à l'intérieur des guillemets, pour qu'aucun signe ne parte seul à la ligne. */
-  function typo(el) { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/ [;:?!»]|« /.test(n.data)) n.data = n.data.replace(/ (?=[;:?!»])/g, '\u00a0').replace(/« /g, '«\u00a0'); }
+  /* Typographie : espaces insécables avant ; : ? ! et dans les guillemets, apostrophes courbes, dates et nombres qui ne se coupent pas. Les mots, eux, ne changent jamais. */
+  const LETTRE = [[/ (?=[;:?!»])/g, '\u00a0'], [/« /g, '«\u00a0'], [/(\p{L})'(?=[\p{L}\d« ])/gu, '$1’'], [/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0'], [/(\d{1,2}|1er) (?=(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b)/g, '$1\u00a0']];
+  function typo(el) { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/['«\d] ?| [;:?!»]/.test(n.data)) { const t = LETTRE.reduce((t, [r, x]) => t.replace(r, x), n.data); if (t !== n.data) n.data = t; } }
   const vide = t => `<p class="vide">${t}</p>`;
   function telecharger(nom, contenu, type) { const u = URL.createObjectURL(new Blob(['\ufeff', contenu], { type })), a = document.createElement('a'); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
   // Certains navigateurs interdisent la mémoire locale : le site doit alors fonctionner quand même.
   const memo = { lire(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+  A.version = ((document.currentScript || {}).src || '').replace(/^[^?]*/, '');   // le « ?v= » de la page, pour les fichiers chargés à la demande
   Object.assign(A, { $, esc, lien, i, nb, jourCourt, jourLong, dateFr, heure, quand, maj, pluriel, titre, nomSource, nomPays, annoncer, niv, vide, telecharger, memo, typo });
 
   /* ---------- DONNÉES ---------- */
@@ -48,7 +50,7 @@
     const [v, s, d] = await Promise.allSettled([json('veille.json'), json('stats-history.json'), json('dossiers.json')]);
     if (v.status === 'fulfilled') { poser(v.value); A.partiel = false; }
     if (s.status === 'fulfilled') A.stats = s.value;
-    if (d.status === 'fulfilled') A.dossiers = d.value;
+    if (d.status === 'fulfilled') A.dossiers = propre(d.value);
     A.controle = Date.now();
   }
   function poser(v) { v.items.forEach(x => { x.ms = Date.parse(x.d); }); A.veille = v; A.groupes = grouper(v.items); }
@@ -57,7 +59,7 @@
   A.entiere = Promise.resolve();
   async function ouvrir() {
     const [a, s, d] = await Promise.allSettled([json('accueil.json'), json('stats-history.json'), json('dossiers.json')]);
-    if (s.status === 'fulfilled') A.stats = s.value; if (d.status === 'fulfilled') A.dossiers = d.value; A.controle = Date.now();
+    if (s.status === 'fulfilled') A.stats = s.value; if (d.status === 'fulfilled') A.dossiers = propre(d.value); A.controle = Date.now();
     if (a.status !== 'fulfilled') { try { poser(await json('veille.json')); } catch (e) { console.error(e); } return; }
     poser(a.value); A.partiel = true;
     A.entiere = json('veille.json').catch(() => new Promise(r => setTimeout(r, 4000)).then(() => json('veille.json'))).then(v => { if (A.partiel) { poser(v); A.partiel = A.panne = false; } }).catch(e => { console.error(e); A.panne = true; });
@@ -72,8 +74,9 @@
       return { tete: tri[0], autres: tri.slice(1), c: [...new Set(l.flatMap(x => x.c))], n: new Set(l.map(x => x.s)).size, ms: Math.max(...l.map(x => x.ms)), l: Math.max(...l.map(x => x.l || 0)) };
     }).sort((a, b) => b.ms - a.ms);
   }
-  /* Un fait relève d'un conflit dès qu'une de ses dépêches y est rattachée ; les alertes élevées et critiques passent devant. */
-  A.duConflit = id => A.groupes.filter(g => g.c.includes(id)).sort((a, b) => (b.l > 1 && b.l) - (a.l > 1 && a.l) || b.ms - a.ms);
+  /* Un fait relève d'un conflit quand une part de ses dépêches y est rattachée (un quart, un dixième pour le Sahel) : une condamnation venue d'Israël ne fait pas d'une attaque au Tchad une nouvelle de Gaza. Les alertes élevées et critiques passent devant. */
+  const relie = (g, id) => g.tete.c.includes(id) || g.autres.filter(x => x.c.includes(id)).length * (id === 'c_aes' ? 10 : 4) >= g.autres.length + 1;
+  A.duConflit = id => A.groupes.filter(g => g.c.includes(id) && relie(g, id)).sort((a, b) => (b.l > 1 && b.l) - (a.l > 1 && a.l) || b.ms - a.ms);
   const TERRE = { c_aes: ['BF', 'ML', 'NE'], c_iran_il: ['IR', 'IL'], c_ukr: ['UA'], c_gaza: ['PS', 'LB', 'IL'], c_sdn: ['SD'], c_cod: ['CD'], c_yem: ['YE'], c_syr: ['SY'], c_tai: ['TW'], c_kor: ['KP', 'KR'] };
   /* Le lieu écrit dans le titre passe d'abord (« en Irak », « au Mali », « Irak : ») ; à défaut, le pays du conflit, puis le conflit lui-même
      (« otages chinois détenus au Sahel » ne se passe pas en Chine), enfin le premier pays cité. */
@@ -121,15 +124,28 @@
   /* ---------- SYNTHÈSE RÉDIGÉE : on la découpe pour la rendre lisible, sans en changer un mot ---------- */
   // Seule une suite (1), (2), (3)… fait une liste : « missiles balistiques (12) » reste dans sa phrase.
   const numerotes = t => { const s = String(t), c = []; for (const m of s.matchAll(/\((\d{1,2})\)/g)) if (+m[1] === c.length + 1) c.push([m.index, m.index + m[0].length]); return c.length > 1 ? { intro: s.slice(0, c[0][0]).trim(), l: c.map((p, k) => maj(s.slice(p[1], c[k + 1] ? c[k + 1][0] : undefined).trim().replace(/\s*;\s*$/, ''))) } : null; };
-  A.enListe = t => { const n = numerotes(t); return n ? `${n.intro ? `<p>${esc(n.intro)}</p>` : ''}<ul>${n.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(t)}</p>`; };
+  A.numerotes = numerotes;
+  /* Les analyses sont rédigées par une tâche automatique : une liste rendue comme un texte, ou l'inverse, ne doit jamais bloquer une page. */
+  const mot = x => x == null ? '' : typeof x === 'object' ? Object.values(x).map(mot).filter(Boolean).join(' : ') : String(x).trim();
+  /* Un texte se coupe aux points-virgules, sauf dans une parenthèse ou une citation. */
+  const morceaux = t => { const l = ['']; let p = 0; for (const c of t) { if (c === '(' || c === '«') p++; else if ((c === ')' || c === '»') && p) p--; if (!p && (c === ';' || c === '\n')) l.push(''); else l[l.length - 1] += c; } return p ? t.split(/[;\n]/) : l; };
+  const enListe = x => { if (typeof x === 'string') { const n = numerotes(x); x = n ? [/\p{L}/u.test(n.intro) ? n.intro : '', ...n.l] : morceaux(x); } return (Array.isArray(x) ? x : []).map(mot).filter(Boolean); };
+  const SEULE = /^(?:(?:situation|point)\s+)?(?:au\s+)?\d{1,2}(?:er)?\s+\p{L}+\s+\d{4}\s*[.:,]?$/iu;   // un premier élément qui n'est qu'une date annonce les autres
+  const enTexte = x => { if (!Array.isArray(x)) return mot(x); const l = x.map(mot).map(t => t.replace(/^\(\d{1,2}\)\s*/, '')).filter(Boolean), tete = l.length > 1 && SEULE.test(l[0]) ? l.shift().replace(/\s*[.:,]?$/, '. ') : ''; return tete + (l.length > 1 ? l.map((t, k) => `(${k + 1}) ${t}`).join(' ; ') : l.join('')); };
+  function propre(D) {
+    if (!D || typeof D !== 'object') return null; const par = {}; for (const [k, d] of Object.entries(D.byConflict || {})) if (GW.CONFLIT[k] && d && typeof d === 'object') { const n = par[k] = { ...d }; for (const c of ['titre', 'enjeu', 'confiance', 'maj']) n[c] = [].concat(d[c]).map(mot).filter(Boolean).join(' '); for (const c of ['situation', 'causes', 'consequencesAES']) n[c] = enTexte(d[c]); for (const c of ['acteurs', 'scenarios', 'surveiller', 'sources']) n[c] = enListe(d[c]); }
+    return { ...D, syntheseExecutive: [].concat(D.syntheseExecutive).map(mot).filter(Boolean).join(' '), byConflict: par };
+  }
   A.synthese = function () {
-    const t = A.dossiers && A.dossiers.syntheseExecutive; if (!t) return null;
-    // Deux façons d'écrire coexistent dans les synthèses : « Priorité 1 : » et « Première priorité : ».
-    const P = '(?:Priorité \\d+|(?:Première|Deuxième|Troisième|Quatrième|Cinquième) priorité)\\s*:', V = '(?:(?:Deux|Trois|Quatre|Cinq) p|P)oints? de vigilance\\s*:', tete = new RegExp('^' + P + '\\s*');
-    const seg = String(t).split(new RegExp(`(?=${P}|Effets? croisés?\\s*:|${V})`)).map(s => s.trim()).filter(Boolean);
+    let t = A.dossiers && A.dossiers.syntheseExecutive; if (!t) return null; t = String(t);
+    // Trois façons d'écrire coexistent dans les synthèses : « Priorité 1 : », « Première priorité : » et « 1) ». Un chiffre entre deux parenthèses, « (1) », numérote autre chose.
+    const P = '(?:Priorité \\d+|(?:Première|Deuxième|Troisième|Quatrième|Cinquième) priorité)\\s*:', E = '(?:Les e|E)ffets? croisés?(?:\\s*:|(?=\\s+\\p{Ll}))', V = '(?:(?:(?:Deux|Trois|Quatre|Cinq) p|P)oints? de vigilance|Vigilance)\\s*:', tete = new RegExp('^' + P + '\\s*');
+    if (!new RegExp(P).test(t)) { let n = 0; const u = t.replace(/(?<![(\d])(\d{1,2})\)\s+/g, (m, k) => +k === n + 1 ? `Priorité ${++n} : ` : m); if (n > 1) t = u; }
+    const seg = t.split(new RegExp(`(?=${P}|(?<=[.;]\\s+)${E}|${V})`, 'u')).map(s => s.trim()).filter(Boolean);
     const pri = seg.filter(s => tete.test(s)).map(s => maj(s.replace(tete, ''))); if (pri.length < 2) return { brut: t };
-    const autre = re => seg.filter(s => re.test(s)).map(s => s.replace(/^[^:]+:\s*/, '')).join(' ');
-    return { pri, croise: autre(/^Effet/), vigilance: autre(new RegExp('^' + V)) };
+    // « Les effets croisés passent par… » est une phrase entière : seul un intitulé suivi de deux-points s'efface.
+    const autre = (re, titre) => seg.filter(s => re.test(s)).map(s => s.replace(titre, '')).join(' ');
+    return { pri, croise: autre(new RegExp('^' + E, 'u'), /^Effets? croisés?\s*:\s*/), vigilance: autre(new RegExp('^' + V), new RegExp('^' + V + '\\s*')) };
   };
 
   /* ---------- LE GLOBE ET LES TEXTES ---------- */
@@ -160,7 +176,9 @@
 
   /* ---------- PRIORITÉS DE LA SEMAINE : la synthèse, rattachée aux conflits suivis ---------- */
   /* L'intitulé d'une priorité : ses premiers mots, repris tels quels jusqu'à la première ponctuation. */
-  function chapeau(p) { const re = /(?<!(?:^|[\s(])(?:\p{Lu}|MM|Dr|Mme|Mgr))\.(?=\s|$)|[,;:](?=\s|$)|\s\(/gu; re.lastIndex = 4; const m = re.exec(p); if (m && m.index < 96) return p.slice(0, m.index); const c = p.slice(0, 88); return p.length > 88 ? c.slice(0, c.lastIndexOf(' ')) + '…' : p; }
+  /* Un point après une initiale ou un titre abrégé (« le général A. Tiani », « M. Traoré ») ne termine pas une phrase. */
+  const ABREGE = A.ABREGE = '(?:^|[\\s(«’])(?:\\p{Lu}|MM|Mme|Mlle|Mgr|Dr|Pr|Me|St|Ste|Gal|Col|Cel|Cdt|Cne|Lt|Cf|cf|art|al|env|n°)';
+  function chapeau(p) { const re = new RegExp(`(?<!${ABREGE})\\.(?=\\s|$)|[,;:](?=\\s|$)|\\s\\(`, 'gu'); re.lastIndex = 4; const m = re.exec(p); if (m && m.index < 96) return p.slice(0, m.index); const c = p.slice(0, 88); return p.length > 88 ? c.slice(0, c.lastIndexOf(' ')) + '…' : p; }
   /* Le texte repart d'où l'intitulé s'arrête, pour ne pas le répéter ; si la phrase continue, on la donne entière. */
   function suite(p, t) { const r = p.slice(t.length); return t.endsWith('…') ? p : /^[.:]\s+\S/.test(r) ? maj(r.replace(/^[.:]\s+/, '')) : /^, où \S/.test(r) && !/ où /.test(r.slice(5)) ? maj(r.slice(5)) : r.length < 3 ? '' : p; }
   /* Les conflits dont parle une priorité : l'intitulé tranche ; s'il est général (« les médiations »), on lit la phrase morceau par morceau. */
@@ -253,7 +271,7 @@
   /* Le fait que l'on lit : un trait d'or devant son titre, et le même or sur le globe. */
   function suivre(z) {
     if (!z || z === vise) return; vise = z; document.querySelectorAll('li.vise').forEach(e => e.classList.remove('vise')); z.classList.add('vise');
-    const t = z.querySelector('.titre') || z, e = $('.entete');
+    const t = z.querySelector('.titre,h2') || z, e = $('.entete');
     // Le trait ne part que de la première colonne : de la seconde, il barrerait le texte.
     if (A.viser(z.dataset.v)) O.relier(e && t.getBoundingClientRect().left - e.getBoundingClientRect().right < 110 ? t : null); else { O.repos(-1.5, 12.3); O.relier(null); }
   }
@@ -261,47 +279,20 @@
   A.silence = () => (A.partiel || !A.veille ? '' : GW.silence(A.veille.items, Date.parse(A.veille.genere)));
   function direSilence() { const z = $('#silence'), t = z && A.silence(); if (t) { z.innerHTML = `<p class="mention">${esc(t)}</p>`; typo(z); } }
 
-  /* ---------- PAGE : PRIORITÉS ET CONFLITS ---------- */
+  /* ---------- POUR LA PAGE « PRIORITÉS ET CONFLITS » (analyses.js) ---------- */
+  Object.assign(A, { suivre, large, aller: h => { clic = true; location.hash = h; }, finSuivi: () => { O.relier(null); vise = null; } });
   /* Les scénarios sont rédigés avec les dossiers, sous quatre formes : « Probable - … », « Déclencheur : … Probabilité élevée… »,
      « … Probabilité : moyenne à trois mois », « … (probabilité moyenne) → … ». On en tire la probabilité et l'échéance, dites avec les mots de l'analyse : le degré de certitude ne change jamais. */
+  const DEGRE = '(?:très |assez |plutôt |extrêmement )?(?:faible|nulle|moyenne|modérée|élevée|forte|importante|incertaine)';
   A.scenarios = d => ((d && d.scenarios) || []).map(t => {
-    let s = String(t).trim(), k = 1, quand = '', mots = ''; const m = /^(Probable|Plausible|Possible|Moins probable[^-–—:]*|Peu probable[^-–—:]*)\s*[-–—:]\s*/i.exec(s), dit = /\(?\s*probabilité\s*:?\s*(faible|moyenne|élevée)(?:\s+à\s+(moyenne|élevée))?\s*(?:à|sur)?\s*([^().→]*)\)?\.?/i.exec(s), bas = x => x.toLowerCase();
-    if (m) { mots = maj(m[1].trim()); k = /^(moins|peu)/i.test(m[1]) ? 2 : /^prob/i.test(m[1]) ? 0 : 1; s = s.slice(m[0].length); const f = /\s*\(([^()]*\b(?:mois|ans?|semaines?)\b[^()]*)\)\.?$/.exec(s); if (f) { quand = f[1]; s = s.slice(0, f.index); } }
-    else if (dit) { mots = 'Probabilité ' + bas(dit[1]) + (dit[2] ? ' à ' + bas(dit[2]) : ''); k = bas(dit[1]) === 'faible' ? 2 : bas(dit[1]) === 'élevée' || bas(dit[2] || '') === 'élevée' ? 0 : 1; quand = dit[3].trim(); s = (s.slice(0, dit.index) + s.slice(dit.index + dit[0].length)).replace(/\s+/g, ' ').trim(); }
+    let s = String(t).trim(), k = 1, net2 = 0, quand = '', mots = ''; const m = /^(Quasi[- ]certaine?|(?:Très|Assez|Plutôt|Hautement) probable|Probable|Plausible|Possible|Improbable|(?:Très |Assez )?(?:Moins|Peu) probable[^-–—:]*)\s*[-–—:]\s*/i.exec(s), dit = new RegExp(`\\(?\\s*probabilité\\s*:?\\s*(${DEGRE})(?:\\s+à\\s+(${DEGRE}))?\\s*(?:à|sur)?\\s*([^().→]*)\\)?\\.?`, 'i').exec(s), bas = x => x.toLowerCase(), fort = x => /élevée|forte|importante/i.test(x || ''), bon = x => /faible|nulle/i.test(x || '');
+    if (m) { mots = maj(m[1].trim()); k = /moins|peu|improb/i.test(m[1]) ? 2 : /certain|prob/i.test(m[1]) ? 0 : 1; net2 = /certain|très|hautement/i.test(m[1]) ? (k === 2 ? 1 : -1) : 0; s = s.slice(m[0].length); const f = /\s*\(([^()]*\b(?:mois|ans?|semaines?)\b[^()]*)\)\.?$/.exec(s); if (f) { quand = f[1]; s = s.slice(0, f.index); } }
+    else if (dit) { mots = 'Probabilité ' + bas(dit[1]) + (dit[2] ? ' à ' + bas(dit[2]) : ''); k = bon(dit[1]) ? 2 : fort(dit[1]) || fort(dit[2]) ? 0 : 1; net2 = /très|extrêmement/i.test(dit[1]) ? (k === 2 ? 1 : -1) : 0; quand = dit[3].trim(); s = (s.slice(0, dit.index) + s.slice(dit.index + dit[0].length)).replace(/\s+/g, ' ').trim(); }
+    quand = quand.replace(/^horizon\s*:?\s*(?:de\s+|d[’']\s*)?/i, '');
     const [q, ...r] = s.replace(/^Déclencheur\s*:\s*/i, '').split('→'), net = x => maj(x.replace(/^\s*conséquence\s*:\s*/i, '').trim().replace(/[\s.;]+$/, ''));
-    return { k, mots, quand: quand && !/^(?:dans|d[’']ici|avant|jusqu)/.test(quand) ? 'd’ici ' + quand.replace(/^([\p{L}\d]+)\s*[-–]\s*(?=[\p{L}\d])/u, '$1 à ') : quand, si: net(q), alors: net(r.join('→')) };
-  }).sort((x, y) => x.k - y.k);
-  const scenario = x => `<div class="scenario c${x.k}"><p class="chance">${esc(x.mots || 'Scénario')}${x.quand ? `<span>${esc(x.quand)}</span>` : ''}</p><p class="si">${esc(x.si)}</p>${x.alors ? `<p class="alors"><b>Conséquence.</b> ${esc(x.alors)}</p>` : ''}</div>`;
-  A.pages.dossiers = { titre: 'Priorités et conflits', fin() { O.relier(null); vise = null; }, rendre(v, id, q) {
-    const c = GW.CONFLIT[id], ici = c ? '#/dossiers/' + id : '#/dossiers', L = [['#/dossiers', 'Priorités de la semaine'], ['', 'Dix conflits suivis'], ...GW.CONFLITS.map(k => ['#/dossiers/' + k.id, k.court])];
-    v.innerHTML = A.entete('Priorités et conflits', '', A.choisir(L, ici) + `<select class="champ choisir-tel" aria-label="Que lire ?">${L.filter(x => x[0]).map(([h, t]) => `<option value="${h}"${h === ici ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`) + (c ? conflit(c, q.get('voir') || '') : semaineEcrite());
-    v.querySelector('.choisir-tel').onchange = e => { clic = true; location.hash = e.target.value; };
-    v.querySelectorAll('[data-o]').forEach(b => b.onclick = () => A.remplacer(`#/dossiers/${id}${b.dataset.o ? '?voir=' + b.dataset.o : ''}`));
-    const p = !c && large() && v.querySelector('.priorites li[data-v]'); if (p) suivre(p);
-  } };
-  /* La synthèse entière, ouverte : rien à déplier. */
-  function semaineEcrite() {
-    const s = A.synthese(), date = A.dossiers && A.dossiers.generatedAt, vieille = date ? Date.now() - Date.parse(date) > 5 * JOUR : false; if (!s) return vide('La synthèse n’a pas pu être chargée. Vérifie la connexion, puis recharge la page.');
-    const boutons = c => !c.length ? '' : `<p class="liens">${c.map(k => `<a class="btn" href="#/dossiers/${k}">${c.length === 1 ? 'Lire l’analyse : ' : ''}${esc(GW.CONFLIT[k].court)}</a>`).join('')}</p>`;
-    return `<div><p class="mention"${vieille ? ' data-etat="vieux"' : ''}>Synthèse rédigée le ${dateFr(date)}${vieille ? ', à relire avec prudence' : ''}.</p>` + (s.brut ? `<p class="accroche">${esc(s.brut)}</p>`
-      : `<div class="synthese"><ol class="priorites">${A.priorites().map(p => `<li${p.conflits.length ? ` data-v="${p.conflits.join()}"` : ''}><h2>${esc(p.titre)}</h2>${p.texte ? `<p>${esc(p.texte)}</p>` : ''}${boutons(p.conflits)}</li>`).join('')}</ol>`
-      + (s.croise ? `<section class="bloc"><h2>Effets sur l’AES</h2><p>${esc(maj(s.croise))}</p></section>` : '') + (s.vigilance ? `<section class="bloc"><h2>À surveiller</h2>${A.enListe(s.vigilance)}</section>` : '') + '</div>') + '</div>';
-  }
-  const recentes = id => A.partiel ? vide(enAttente()) : A.veille ? liste(A.duConflit(id).slice(0, 8), { niveau: 1 }, 'Aucune dépêche sur sept jours.') : vide('Les dépêches n’ont pas pu être chargées.');
-  /* La date de rédaction est déjà sous le titre : on ne la répète pas en tête du texte, sans rien retirer d'autre. */
-  const sansDate = (t, d) => { const j = dateFr(d); if (!String(t).startsWith(j)) return t; const r = t.slice(j.length), m = /^ \(([^()]+)\)\. ?(?=\()/.exec(r); return m ? maj(m[1]) + '. ' + r.slice(m[0].length) : /^\. /.test(r) ? r.slice(2) : t; };
-  A.sansDate = sansDate;
-  /* Un conflit se lit en trois volets : comprendre, prévoir, suivre. */
-  function conflit(c, voir) {
-    const d = ((A.dossiers && A.dossiers.byConflict) || {})[c.id], F = (window.GW_FICHES || {})[c.id] || {}, ul = a => `<ul>${(a || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`, partie = (t, corps) => `<section class="bloc texte"><h2>${t}</h2>${corps}</section>`, deux = (a, b) => `<div class="grille g21"><div class="pile">${a}</div><div class="pile">${b}</div></div>`;
-    const VOIR = [['', 'Situation et causes'], ['scenarios', 'Effets et scénarios'], ['depeches', 'Dépêches et repères']]; if (!VOIR.some(x => x[0] === voir)) voir = '';
-    const absent = vide(A.dossiers ? 'Cette analyse n’a pas encore été rédigée.' : 'L’analyse n’a pas pu être chargée. Vérifie la connexion, puis recharge la page.');
-    const corps = voir === 'depeches' ? deux(`<section class="bloc"><h2>Dépêches</h2><p class="petit">Les alertes d’abord, puis les plus récentes.</p><div id="d-depeches" data-id="${c.id}">${recentes(c.id)}</div><p class="suite"><a class="btn" href="#/depeches?sujet=${c.id}">Voir toutes les dépêches</a></p></section>`, `${F.cle ? `<section class="bloc"><h2>Clé de lecture</h2><p class="petit">${esc(F.cle)}</p></section>` : ''}<section class="bloc"><h2>Dates repères</h2><ul class="frise">${(F.dates || []).slice().reverse().map(([j, t]) => `<li><time>${j.split('-').reverse().join('/')}</time><span>${esc(t)}</span></li>`).join('')}</ul></section>`)
-      : !d ? absent : voir === 'scenarios' ? deux(partie('Ce qui peut se passer', A.scenarios(d).map(scenario).join('')), partie('Effets sur l’AES', `<p>${esc(d.consequencesAES)}</p>`) + partie('À surveiller', ul(d.surveiller)))
-      : deux(partie('Situation', A.enListe(sansDate(d.situation, d.maj))) + partie('Causes', `<p>${esc(d.causes)}</p>`), partie('Acteurs', ul(d.acteurs)) + partie('Sources de l’analyse', ul(d.sources)));
-    return `<div><header class="sujet"><div><h2>${esc(c.nom)}</h2>${d ? `<p>${esc(d.enjeu)}</p><p class="petit discret">Analyse rédigée le ${dateFr(d.maj)}. Niveau de confiance : ${esc(d.confiance)}.</p>` : ''}</div><a class="btn fort" href="#/livrables?type=note&conflit=${c.id}">${i('document')}En faire une note</a></header>
-      <div class="filtres"><div class="choix" role="group" aria-label="Partie de l’analyse">${VOIR.map(([k, t]) => `<button type="button" data-o="${k}" aria-pressed="${k === voir}">${t}</button>`).join('')}</div></div>${corps}</div>`;
-  }
+    return { k, rang: k + net2 / 4, mots, quand: (!quand || /^(?:dans|d[’']ici|avant|après|jusqu|en |au |à |sur )/i.test(quand) ? quand : (/terme/i.test(quand) ? 'à ' : /\b(?:mois|ans?|semaines?|jours?)\b/i.test(quand) ? 'à l’horizon de ' : 'horizon : ') + quand.replace(/^([\p{L}\d]+)\s*[-–]\s*(?=[\p{L}\d])/u, '$1 à ')).replace(/\bde (?=une? )/, 'd’'), si: net(q), alors: net(r.join('→')) };
+  }).sort((x, y) => x.rang - y.rang);
+  const recentes = A.recentes = id => A.partiel ? vide(enAttente()) : A.veille ? liste(A.duConflit(id).slice(0, 6), { niveau: 1 }, 'Aucune dépêche sur sept jours.') : vide('Les dépêches n’ont pas pu être chargées.');
 
   /* ---------- PAGE : CARTE (fond Natural Earth intégré au site, projection Equal Earth) ---------- */
   let monde = null, attente = null; const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
