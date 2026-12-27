@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Seuls les fichiers du site ont le droit de s’exécuter. Les trois « sha256 » sont les empreintes des trois programmes écrits dans cette page : modifier l’un d’eux oblige à recalculer la sienne (voir CLAUDE.md). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/rZHN50olwcalHDY6rOxgihUmSwD3Z7kP0EBeuwPBNU=' 'sha256-g2CZtqMzgDf5KRNFA3Aa4TL2oMqtyTpuZdMe2sf6GNU=' 'sha256-RhNOMcpXw1tQ1EsfMXH+KiSmCPvGY+QN4wN91gJGqzM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>GéoWatch, veille géopolitique</title>
 <meta name="description" content="Veille géopolitique du Sahel et du monde, lue depuis le Burkina Faso.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23061c25'/%3E%3Cpath d='M22.500 11.500A8 8 0 1 0 24 17h-7' fill='none' stroke='%23f5f1e8' stroke-width='3'/%3E%3Cpath d='M0 30.500h32' stroke='%23c9a227' stroke-width='3'/%3E%3C/svg%3E">
@@ -11,7 +14,7 @@
 window.GW_AVANCE={};['accueil.json','stats-history.json','dossiers.json'].forEach(function(n){GW_AVANCE[n]=fetch('data/generated/'+n,{cache:'no-cache'}).catch(function(){return null})});</script>
 <link rel="preload" href="polices/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261225d">
+<link rel="stylesheet" href="style.css?v=20261227a">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -36,14 +39,14 @@ window.GW_AVANCE={};['accueil.json','stats-history.json','dossiers.json'].forEac
 </header>
 <main id="vue" tabindex="-1"><p class="vide">Chargement de la veille…</p><noscript>GéoWatch a besoin de JavaScript pour s’afficher.</noscript></main>
 <div id="bulle" role="status"></div><div id="annonce" role="status"></div>
-<script src="noyau.js?v=20261225d"></script>
-<script src="sources.js?v=20261225d"></script>
-<script src="fiches.js?v=20261225d"></script>
-<script src="globe.js?v=20261225d"></script>
-<script src="app.js?v=20261225d"></script>
-<script src="stats.js?v=20261225d"></script>
-<script src="gen.js?v=20261225d"></script>
-<script src="methodo.js?v=20261225d"></script>
+<script src="noyau.js?v=20261227a"></script>
+<script src="sources.js?v=20261227a"></script>
+<script src="fiches.js?v=20261227a"></script>
+<script src="globe.js?v=20261227a"></script>
+<script src="app.js?v=20261227a"></script>
+<script src="stats.js?v=20261227a"></script>
+<script src="gen.js?v=20261227a"></script>
+<script src="methodo.js?v=20261227a"></script>
 <script>Promise.resolve().then(() => GWApp.demarrer()).catch(e => { console.error(e); document.getElementById('vue').innerHTML = '<p class="vide">GéoWatch n’a pas pu démarrer. Recharge la page ; si le message revient, mets ton navigateur à jour.</p>'; });</script>
 </body>
 </html>

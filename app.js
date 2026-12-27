@@ -25,7 +25,9 @@
   const pluriel = (n, un, des) => nb(n) + ' ' + (n > 1 ? des : un);
   const titre = x => x.f || x.t;
   const nomSource = x => (S[x.s] || {}).nom || x.s;
-  const nomPays = c => (GW.PAYS[c] || {}).nom || c;
+  // Une adresse ou une donnée ne doit pas pouvoir nommer « constructor » et tomber sur un mécanisme interne du navigateur.
+  [GW.PAYS, GW.CONFLIT].forEach(o => Object.setPrototypeOf(o, null));
+  const nomPays = c => (GW.PAYS[c] || {}).nom || String(c).replace(/[^\w -]/g, '');
   function annoncer(t, ms = 2600) { const a = $('#annonce'); a.textContent = t; a.classList.remove('agir'); a.classList.add('la'); clearTimeout(annoncer.t); annoncer.t = setTimeout(() => proposition ? proposer(proposition) : a.classList.remove('la'), ms); }
   /* Une proposition attend une réponse : un message passager l'interrompt sans l'effacer. */
   let proposition = null;
@@ -66,13 +68,7 @@
   function grouper(items) {
     const m = new Map(); items.forEach(x => { const k = x.k || x.id; if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
     return [...m.values()].map(l => {
-      const v = x => (x.l || 0) * 100 + rangCote((S[x.s] || {}).cote) * 10 + ((S[x.s] || {}).langue === 'fr' ? 6 : 0);
-      const tri = l.slice().sort((a, b) => v(b) - v(a) || b.ms - a.ms);
-      // Quand le bilan a changé en cours de route, le titre qui donne le bilan précis le plus élevé passe devant les autres.
-      const haut = Math.max(...l.map(x => x.l || 0)), bilans = haut ? l.filter(x => (x.l || 0) === haut).map(x => ({ x, T: GW.norm(x.f || x.t) })).map(q => ({ ...q, m: GW.morts(q.T) })).filter(q => q.m) : [];
-      const precis = bilans.filter(q => !/ (?:dizaines?|centaines?|dozens|scores|hundreds|en direct|live) /.test(q.T)), fort = Math.max(...precis.map(q => q.m));   // « onze enfants tués » ne chasse pas « 28 morts »
-      const dernier = new Set(bilans.map(q => q.m)).size > 1 && precis.filter(q => q.m === fort).sort((a, b) => b.x.ms - a.x.ms)[0];
-      if (dernier) { const k = tri.findIndex(x => bilans.some(q => q.x === x && q.m === dernier.m)); tri.unshift(...tri.splice(k, 1)); }
+      const tri = GW.ordonner(l, S);
       return { tete: tri[0], autres: tri.slice(1), c: [...new Set(l.flatMap(x => x.c))], n: new Set(l.map(x => x.s)).size, ms: Math.max(...l.map(x => x.ms)), l: Math.max(...l.map(x => x.l || 0)) };
     }).sort((a, b) => b.ms - a.ms);
   }
@@ -204,7 +200,7 @@
   /* Un nom de pays trouve ce pays, et non le Nigeria pour « niger » ; tout autre mot se cherche par son début : « attaque » trouve « attaques ». */
   const ALIAS = { burkina: 'BF', congo: 'CD', rdc: 'CD', emirats: 'AE' };
   function chercheur(mot) {
-    let r = GW.norm(mot); const tests = [], entier = (n, c) => { const re = new RegExp(`(?<![a-z0-9])${n}(?![a-z0-9])`); tests.push(x => x.p.includes(c) || re.test(x.q[0])); };
+    let r = GW.norm(mot.slice(0, 200)); const tests = [], entier = (n, c) => { const re = new RegExp(`(?<![a-z0-9])${n}(?![a-z0-9])`); tests.push(x => x.p.includes(c) || re.test(x.q[0])); };
     GW.LISTE_PAYS.map(p => [GW.norm(p.nom), p.code]).sort((a, b) => b[0].length - a[0].length).forEach(([n, c]) => { if (r.includes(n)) { r = r.replace(n, ' '); entier(n.trim(), c); } });
     r.trim().split(/\s+/).filter(Boolean).forEach(m => { if (ALIAS[m]) return entier(m, ALIAS[m]); const re = new RegExp('(?<![a-z0-9])' + m.replace(/[^a-z0-9]/g, '\\$&')); tests.push(x => re.test(x.q[1])); });
     // x.q : le texte seul, puis le même avec le média et les pays. « Anadolu (Turquie) » ne fait pas de ses articles des nouvelles de la Turquie.
@@ -314,7 +310,7 @@
   /* Le cadre de la carte, puis les zones du classement : une carte large montre aussi les voisins, mais la liste s'en tient à la région. */
   const CADRES = { monde: ['Monde', -1560, -800, 3140, 1480], afrique: ['Afrique', -435, -480, 1120, 960, [1, 2, 3, 4, 5, 6, 7]], sahel: ['Afrique de l’Ouest', -345, -345, 510, 330, [1, 2]], orient: ['Moyen-Orient', 90, -560, 660, 440, [8]] };
   A.pages.carte = { titre: 'Carte et chiffres', async rendre(v, arg, q) {
-    const mode = q.get('vue') === 'pays' ? 'pays' : 'conflits', cadre = CADRES[q.get('cadre')] ? q.get('cadre') : 'monde', C = CADRES[cadre].slice(), bt = (n, nom, val, l) => `<div class="choix" role="group" aria-label="${nom}">${l.map(([k, t]) => `<button type="button" data-${n}="${k}" aria-pressed="${k === val}">${t}</button>`).join('')}</div>`;
+    const mode = q.get('vue') === 'pays' ? 'pays' : 'conflits', cadre = Object.hasOwn(CADRES, q.get('cadre') || '') ? q.get('cadre') : 'monde', C = CADRES[cadre].slice(), bt = (n, nom, val, l) => `<div class="choix" role="group" aria-label="${nom}">${l.map(([k, t]) => `<button type="button" data-${n}="${k}" aria-pressed="${k === val}">${t}</button>`).join('')}</div>`;
     v.innerHTML = A.entete('Carte et chiffres', '', A.choisir(A.VOLETS.chiffres, '#/carte') + `<p id="c-notice">Articles parus en sept jours. La flèche dit si la part ${mode === 'pays' ? 'du pays' : 'du conflit'} dans l’ensemble monte ou baisse d’une semaine à l’autre.</p><section id="c-detail" tabindex="-1" aria-label="Classement et détail"></section>`)
       + `<div class="filtres">${bt('m', 'Que compter', mode, [['conflits', 'Conflits suivis'], ['pays', 'Pays cités']])}<span class="barre"></span>${bt('z', 'Région', cadre, Object.entries(CADRES).map(([k, c]) => [k, c[0]]))}</div><section id="carte"><div class="toile">${vide('Chargement de la carte…')}</div>${mode === 'pays' ? `<div class="legende">${['Moins de 20', '20 à 99', '100 à 299', '300 et plus'].map((t, k) => `<span><i style="background:var(--q${k + 1})"></i>${t}</span>`).join('')}</div>` : ''}<p class="petit discret">Un nombre d’articles mesure l’attention des médias, et non la gravité. Fond : Natural Earth. Tracés très simplifiés, sans valeur de position sur les frontières ni sur les territoires contestés.</p></section>`;
     v.querySelectorAll('[data-m]').forEach(b => b.onclick = () => A.remplacer(`#/carte?vue=${b.dataset.m}&cadre=${cadre}`)); v.querySelectorAll('[data-z]').forEach(b => b.onclick = () => A.remplacer(`#/carte?vue=${mode}&cadre=${b.dataset.z}`));
@@ -361,7 +357,7 @@
     v.innerHTML = A.entete('Sources et méthode', main ? 'Ces sites comptent, mais aucun programme ne peut les lire. Voici donc leurs adresses.' : A.stats ? `Un programme automatique lit ${L.length} sources pour toi ; ${L.filter(l => !l.muette && !l.neuve).length} ont répondu au dernier relevé.` : 'Les chiffres du dernier relevé n’ont pas pu être chargés.', A.choisir(A.VOLETS.propos, main ? '#/sources/main' : '#/sources'))
       + (main ? `<div class="grille g2">${[['Sites officiels', GW_OFFICIELS_MANUELS], ['Médias et centres de recherche', GW_SOURCES_MANUELLES]].map(([t, l]) => `<section class="bloc"><h2>${t}</h2><ul class="simple">${l.map(s => `<li><a href="${lien(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.nom)}</a></li>`).join('')}</ul></section>`).join('')}</div>`
       : `<div class="cotes"><p>Chaque source porte une cote, de A à D :</p><ul>${Object.entries(A.COTES).map(([k, t]) => `<li><span class="cote">${k}</span> ${t}</li>`).join('')}</ul><details><summary>Qui reçoit quelle cote ?</summary><ul class="petit"><li>A : les grands centres de recherche et les agences internationales, dont celles de l’ONU.</li><li>B : la presse de référence, les ONG et les autres centres de recherche.</li><li>C : la presse locale ou généraliste, ainsi que le site de tout gouvernement et de toute armée, quel que soit le pays. Un tel site fait foi pour ses décisions, mais son récit des faits se recoupe.</li><li>D : un média qui exprime une position, notamment celle d’un État.</li></ul></details></div>
-        <form class="filtres" onsubmit="return false"><input type="search" data-f="q" placeholder="Chercher une source" aria-label="Chercher une source"><select data-f="etat" aria-label="Lesquelles"><option value="">Toutes les sources</option><option value="of">Sites officiels</option><option value="ok">Celles qui répondent</option><option value="ko">Celles qui ne répondent pas</option></select><button type="button" class="btn" id="s-tout"></button></form><div id="familles"></div>`);
+        <form class="filtres"><input type="search" data-f="q" placeholder="Chercher une source" aria-label="Chercher une source"><select data-f="etat" aria-label="Lesquelles"><option value="">Toutes les sources</option><option value="of">Sites officiels</option><option value="ok">Celles qui répondent</option><option value="ko">Celles qui ne répondent pas</option></select><button type="button" class="btn" id="s-tout"></button></form><div id="familles"></div>`);
     if (main) return;
     const tete = '<thead><tr><th>Source</th><th>Cote</th><th class="n">Articles en 7 jours</th><th>Dernier article</th><th>État</th></tr></thead>', rangee = ({ s, n, x, muette, vieux, neuve }) => `<tr><td><a href="${esc(new URL(s.url).origin)}" target="_blank" rel="noopener noreferrer">${esc(s.nom)}</a>${s.officiel ? ' <span class="petit discret">site officiel</span>' : s.etat ? ' <span class="petit discret">média public ou d’État</span>' : ''}</td><td><span class="cote">${s.cote}</span></td><td class="n">${neuve ? '' : nb(n)}</td><td>${x.d ? jourCourt(x.d) + (x.d.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + x.d.slice(0, 4) : '') : ''}</td><td>${muette ? `<span class="niv niv1">Ne répond pas</span> <span class="petit">${esc(panne(x.e))}${x.ok ? `, dernière réponse le ${jourCourt(x.ok)}` : ''}</span>` : neuve ? A.stats ? 'Pas encore lue' : '' : vieux ? 'Répond, mais ne publie plus' : 'Répond'}</td></tr>`;
     /* Une famille par origine, repliée avec son nombre ; une recherche les ouvre d'elle-même. */
@@ -370,6 +366,7 @@
       $('#familles').innerHTML = Object.entries(GW.BLOCS).map(([k, t]) => { const m = l.filter(x => x.s.bloc === k), ko = m.filter(x => x.muette).length; return m.length ? `<details class="famille"${ouvrir ? ' open' : ''}><summary><span class="nom">${esc(t)}</span><span class="combien">${pluriel(m.length, 'source', 'sources')}${ko ? `, dont ${ko > 1 ? nb(ko) + ' qui ne répondent pas' : 'une qui ne répond pas'}` : ''}</span></summary><div class="defile"><table>${tete}<tbody>${m.map(rangee).join('')}</tbody></table></div></details>` : ''; }).join('') || vide('Aucune source ne correspond.');
       $('#s-tout').textContent = voir.tout ? 'Tout replier' : 'Tout déplier'; $('#s-tout').hidden = !!(q || f.etat); typo($('#familles'));
     };
+    v.querySelector('form').onsubmit = e => e.preventDefault();
     $('#s-tout').onclick = () => { voir.tout = !voir.tout; dess(); };
     v.querySelectorAll('[data-f]').forEach(e => e.oninput = () => { f[e.dataset.f] = e.value; dess(); }); dess();
   } };
@@ -377,7 +374,7 @@
   /* ---------- NAVIGATION ---------- */
   let courante = null;
   function lireAdresse() { const [ch, q] = location.hash.replace(/^#\/?/, '').split('?'); let [p, ...r] = ch.split('/'); let arg = ''; try { arg = decodeURIComponent(r.join('/')); } catch (e) { /* adresse mal recopiée */ } if (p === 'hypotheses') { p = 'dossiers'; arg = ''; } if (p === 'methode' && arg === 'fiabilite') { p = 'sources'; arg = ''; }   // anciennes adresses : les scénarios sont dans chaque conflit, la cote dans les sources
-    return { p: A.pages[p] ? p : '', arg, q: new URLSearchParams(q || '') }; }
+    return { p: Object.hasOwn(A.pages, p) ? p : '', arg, q: new URLSearchParams(q || '') }; }
   function afficher(garder) {
     const { p, arg, q } = lireAdresse(), P = A.pages[p], v = $('#vue');
     if (courante && courante.fin) courante.fin(); courante = P; A.touche = false; masquerBulle(); proposition = null; $('#annonce').classList.remove('la', 'agir');

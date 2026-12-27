@@ -17,7 +17,7 @@ import vm from 'node:vm';
 
 const RACINE = process.cwd();
 const SORTIE = path.join(RACINE, 'data', 'generated');
-const EN_MEME_TEMPS = 12, DELAI = 25000, PAR_FLUX = 40;
+const EN_MEME_TEMPS = 12, DELAI = 25000, PAR_FLUX = 40, POIDS_MAX = 6e6;   // le flux le plus lourd pèse 0,8 Mo (27/12/2026)
 const TRADUIRE_MAX = Number(process.env.TRADUIRE_MAX || 500);
 const UA = 'Mozilla/5.0 (compatible; GeoWatch-Agent/4.0)';
 
@@ -53,39 +53,73 @@ function decoder(s) {
   return s.replace(/&#x([0-9a-f]+);/gi, (_, n) => caractere(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => caractere(+n))
     .replace(/&([a-z]+);/gi, (tout, n) => { const c = ENTITES[n] ?? ENTITES[n.toLowerCase()]; return c === undefined ? tout : n[0] !== n[0].toLowerCase() ? c.toUpperCase() : c; });
 }
-function texte(s) {
+/* Lecture des balises : chaque fonction avance sans jamais revenir en arrière. Un flux piégé, fait de milliers de balises jamais refermées,
+   prendrait sinon des heures à lire et bloquerait les 154 autres. */
+const BALISE = /<\/?[a-z!](?:[^<>]*|[^>]{0,500})>/gi;
+function decouper(xml, nom) {
+  const blocs = [], debut = new RegExp('<' + nom + '\\b', 'gi'), fin = new RegExp('</' + nom + '>', 'gi');
+  for (let m; blocs.length < PAR_FLUX && (m = debut.exec(xml)); debut.lastIndex = fin.lastIndex) {
+    fin.lastIndex = m.index; if (!fin.exec(xml)) break;
+    blocs.push(xml.slice(m.index, fin.lastIndex));
+  }
+  return blocs;
+}
+function sansCode(t) {
+  for (const nom of ['script', 'style']) {
+    const debut = new RegExp('<' + nom + '\\b', 'gi'), fin = new RegExp('</' + nom + '>', 'gi'); let r = '', i = 0;
+    for (let m; (m = debut.exec(t)); i = debut.lastIndex = fin.lastIndex) { r += t.slice(i, m.index) + ' '; fin.lastIndex = m.index; if (!fin.exec(t)) { i = t.length; break; } }   // jamais refermé : la suite est du code
+    t = r + t.slice(i);
+  }
+  return t;
+}
+function texte(s, max = 3000) {
   // Deux passages : beaucoup de flux encodent leur HTML une première fois, puis encodent encore le résultat.
-  let t = String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
-  for (let i = 0; i < 2; i++) t = decoder(t.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<\/?[a-z!][^>]*>/gi, ' '));
-  return t.replace(/<\/?[a-z!][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
+  let t = String(s || '').slice(0, max).replace(/<!\[CDATA\[|\]\]>/g, '');
+  for (let i = 0; i < 2; i++) t = decoder(sansCode(t).replace(BALISE, ' '));
+  return t.replace(BALISE, ' ').replace(/\s+/g, ' ').trim();
 }
 function balise(bloc, noms) {
-  for (const n of noms) { const m = bloc.match(new RegExp('<' + n + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + n + '>', 'i')); if (m && m[1].trim()) return m[1]; }
+  for (const n of noms) {
+    const o = new RegExp('<' + n + '(?:\\s[^<>]*)?>', 'i').exec(bloc); if (!o) continue;
+    const fin = new RegExp('</' + n + '>', 'gi'), i = fin.lastIndex = o.index + o[0].length, f = fin.exec(bloc);
+    if (f && bloc.slice(i, f.index).trim()) return bloc.slice(i, f.index);
+  }
   return '';
 }
 function lienDe(bloc) {
   const l = texte(balise(bloc, ['link'])); if (/^https?:/i.test(l)) return l;
-  const liens = [...bloc.matchAll(/<link\b([^>]*)>/gi)].map(m => m[1]);
+  const liens = [...bloc.matchAll(/<link\b([^<>]*)>/gi)].map(m => m[1]);
   const bon = liens.find(a => /rel=["']alternate/i.test(a)) || liens.find(a => !/rel=/i.test(a)) || liens[0] || '';
   const h = bon.match(/href=["']([^"']+)/i); if (h) return decoder(h[1]);
   const g = texte(balise(bloc, ['guid'])) || (bloc.match(/rdf:about=["']([^"']+)/i) || [])[1] || '';
   return /^https?:/i.test(g) ? g : '';
 }
 export function lireFlux(xml) {
-  let blocs = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(m => m[0]);
-  if (!blocs.length) blocs = [...xml.matchAll(/<entry\b[\s\S]*?<\/entry>/gi)].map(m => m[0]);
-  return blocs.slice(0, PAR_FLUX).map(b => ({
+  let blocs = decouper(xml, 'item'); if (!blocs.length) blocs = decouper(xml, 'entry');
+  return blocs.map(b => ({
     title: texte(balise(b, ['title'])), link: lienDe(b),
     // Aucune date inventée : si le flux n'en donne pas, le noyau l'indique.
     pubDate: texte(balise(b, ['pubDate', 'dc:date', 'published', 'updated', 'date'])),
-    description: texte(balise(b, ['description', 'summary', 'content:encoded', 'content']))
+    description: texte(balise(b, ['description', 'summary', 'content:encoded', 'content']), 60000)
   })).filter(x => x.title && x.link);
+}
+// Un site piraté ou en panne pourrait envoyer un fichier sans fin et bloquer toute la collecte : on coupe au-delà du poids permis.
+export async function lireCorps(res, max) {
+  if (!res.body) return new Uint8Array(0);
+  const morceaux = []; let poids = 0;
+  for (const lecteur = res.body.getReader(); ;) {
+    const { done, value } = await lecteur.read(); if (done) break;
+    if ((poids += value.length) > max) { await lecteur.cancel(); const e = new Error('réponse trop lourde'); e.definitif = true; throw e; }
+    morceaux.push(value);
+  }
+  const tout = new Uint8Array(poids); let i = 0; for (const m of morceaux) { tout.set(m, i); i += m.length; }
+  return tout;
 }
 async function telecharger(source) {
   const arret = AbortSignal.timeout(DELAI);
   const res = await fetch(source.url, { signal: arret, redirect: 'follow', headers: { 'user-agent': UA, accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5' } });
   if (!res.ok) { await res.body?.cancel(); const e = new Error('HTTP ' + res.status); e.definitif = res.status < 500 && res.status !== 429; throw e; }
-  const octets = new Uint8Array(await res.arrayBuffer());
+  const octets = await lireCorps(res, POIDS_MAX);
   const debut = new TextDecoder('latin1').decode(octets.slice(0, 200));
   const jeu = ((res.headers.get('content-type') || '').match(/charset=["']?([\w-]+)/i) || debut.match(/encoding=["']([\w-]+)/i) || [])[1] || 'utf-8';
   let t; try { t = new TextDecoder(jeu).decode(octets); } catch { t = new TextDecoder().decode(octets); }
@@ -128,12 +162,12 @@ async function traduire(items, langue) {
     // Une panne passagère ne condamne pas la suite ; trois d'affilée, si.
     if (Date.now() > fin || pannes > 2) break;
     try {
-      const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + l.langue + '&tl=fr&dt=t', { method: 'POST', signal: AbortSignal.timeout(12000), headers: { 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'q=' + encodeURIComponent(l.map(x => x.t).join('\n')) });
+      const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + l.langue + '&tl=fr&dt=t', { method: 'POST', signal: AbortSignal.timeout(12000), headers: { 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'q=' + encodeURIComponent(l.map(x => x.t).join('\n').toWellFormed()) });
       if (!res.ok) { await res.body?.cancel(); throw new Error('HTTP ' + res.status); }
       const lignes = (await res.json())[0].map(s => s[0]).join('').split('\n');
       // Un titre mal découpé ne doit pas faire perdre les autres : on recommence par moitiés.
       if (lignes.length !== l.length) { if (l.length > 1) { const m = Math.ceil(l.length / 2); lots.push(...[l.slice(0, m), l.slice(m)].map(z => Object.assign(z, { langue: l.langue }))); } continue; }
-      l.forEach((x, i) => { const f = lignes[i].trim(); if (f && f !== x.t) { x.f = f; faits++; } });
+      l.forEach((x, i) => { const f = lignes[i].trim().slice(0, 400); if (f && f !== x.t) { x.f = f; faits++; } });
       pannes = 0;
     } catch (e) { if (++pannes === 1 && !l.repris) { l.repris = true; lots.push(l); } souci = e.message; }
   }
@@ -153,7 +187,9 @@ export function frappes(x) {
 const net = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function courriel(veille, GW, sources) {
   const nom = Object.fromEntries(sources.map(s => [s.id, s.nom])), depuis = Date.parse(veille.genere) - 86400000;
-  const vus = new Set(), jour = veille.items.filter(x => Date.parse(x.d) >= depuis && !vus.has(x.k || x.id) && vus.add(x.k || x.id));
+  // Un fait, une ligne : la même dépêche le représente ici et sur le site.
+  const S = Object.fromEntries(sources.map(s => [s.id, s])), faits = new Map(); veille.items.forEach(x => { if (Date.parse(x.d) < depuis) return; const k = x.k || x.id; if (!faits.has(k)) faits.set(k, []); faits.get(k).push(x); });
+  const jour = [...faits.values()].map(l => GW.ordonner(l, S)[0]);
   const ligne = x => `<li style="margin:0 0 9px"><a href="${net(x.u)}" style="color:#1757ac;text-decoration:none">${net(x.f || x.t)}</a><br><span style="color:#667;font-size:12px">${net(nom[x.s] || x.s)}${x.n > 1 ? ` · ${x.n} sources en parlent` : ''}${x.l ? ` · alerte ${GW.NIVEAUX[x.l].toLowerCase()}` : ''}</span></li>`;
   const bloc = (titre, l, vide) => `<h2 style="font-size:16px;color:#0e3d7e;margin:22px 0 10px">${titre}</h2>` + (l.length ? `<ul style="padding-left:18px;margin:0">${l.map(ligne).join('')}</ul>` : `<p style="color:#667;margin:0">${vide}</p>`);
   const alertes = jour.filter(x => x.l >= 2).sort((a, b) => b.l - a.l || (a.d < b.d ? 1 : -1)).slice(0, 8), pris = new Set(alertes.map(x => x.id));

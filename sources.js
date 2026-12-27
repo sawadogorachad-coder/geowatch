@@ -171,7 +171,7 @@
     ['cgtn', 'CGTN (Chine, EN)', 'https://www.cgtn.com/subscribe/rss/section/world.xml', 'CN', 'en', 'chine', 'Média', 'D', 1],
     ['globaltimes', 'Global Times (Chine)', 'https://www.globaltimes.cn/rss/outbrain.xml', 'CN', 'en', 'chine', 'Média', 'D', 1],
     ['scmp', 'South China Morning Post', 'https://www.scmp.com/rss/91/feed', 'CN', 'en', 'chine', 'Média', 'B', 0],
-    ['xinhua', 'Xinhua, en anglais', 'http://www.xinhuanet.com/english/rss/worldrss.xml', 'CN', 'en', 'chine', 'Média', 'D', 1],
+    ['xinhua', 'Xinhua, en anglais', 'https://www.xinhuanet.com/english/rss/worldrss.xml', 'CN', 'en', 'chine', 'Média', 'D', 1],
     // --- asie
     ['dawn', 'Dawn (Pakistan)', 'https://www.dawn.com/feed', 'PK', 'en', 'asie', 'Média', 'B', 0],
     ['nikkei', 'Nikkei Asia', 'https://asia.nikkei.com/rss/feed/nar', 'JP', 'en', 'asie', 'Média', 'B', 0],

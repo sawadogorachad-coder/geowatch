@@ -649,8 +649,18 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   /* ---------- OUTILS DE DATE ET D'IDENTIFIANT ---------- */
   function hacher(s) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); return (h1 >>> 0).toString(36).padStart(7, '0').slice(-7); }
   function cle(lien) { return hacher(String(lien || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/#.*$/, '').replace(/[?&](?:utm_[^&]*|at_[^&]*|xtor=[^&]*|traffic_source=[^&]*|CMP=[^&]*)/gi, '').replace(/[?/]+$/, '').toLowerCase()); }
+  /* Un média ne peut parler que pour son propre site : un lien qui mène ailleurs reçoit un numéro à part, si bien qu'un flux piraté ne peut pas faire passer la dépêche d'un autre pour déjà lue.
+     Le navigateur et l'agent partagent ce fichier : pas d'objet URL ici, l'agent n'en dispose pas. */
+  const MEME_MEDIA = { __proto__: null, 'bbci.co.uk': 'bbc.com', 'bbc.co.uk': 'bbc.com', 'sputnikglobe.com': 'ria.ru', 'rtenfrancais.tv': 'rt.com', 'mediaguinee.com': 'mediaguinee.org', 'war.gov': 'defense.gov' };
+  function domaine(u) {
+    const m = /^https?:\/\/(?:[^/?#@]*@)?([^/:?#]+)/i.exec(u || ''); if (!m) return '';
+    const p = m[1].toLowerCase().split('.'), n = p.length > 2 && p[p.length - 1].length === 2 && /^(?:com?|org|net|gov|gouv|gob|ac|edu)$/.test(p[p.length - 2]) ? 3 : 2, d = p.slice(-n).join('.');
+    return MEME_MEDIA[d] || d;
+  }
+  const numero = (lien, src) => cle(domaine(lien) === domaine(src.url) ? lien : src.id + '|' + lien);
+  const LIEN_MAX = 1000;   // le plus long lien réel compte 257 caractères (27/12/2026)
   const jourDe = ms => new Date(ms).toISOString().slice(0, 10);
-  const MOIS = { january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11, janvier: 0, fevrier: 1, mars: 2, avril: 3, mai: 4, juin: 5, juillet: 6, aout: 7, septembre: 8, octobre: 9, novembre: 10, decembre: 11 };
+  const MOIS = { __proto__: null, january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11, janvier: 0, fevrier: 1, mars: 2, avril: 3, mai: 4, juin: 5, juillet: 6, aout: 7, septembre: 8, octobre: 9, novembre: 10, decembre: 11 };
   /* Renvoie une date en millisecondes, ou null : une date illisible n'est JAMAIS remplacée par « maintenant ». */
   function lireDate(v) {
     const s = String(v == null ? '' : v).trim(); if (!s) return null;
@@ -670,12 +680,28 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     const suite = r.slice(k + f).replace(/^[\s.:;,–—-]+/, ''); return suite.length < 30 ? '' : suite[0].toUpperCase() + suite.slice(1);
   }
   /* Certains sites écrivent en gras avec des lettres mathématiques : on rétablit l'alphabet ordinaire, sans quoi ni la recherche ni le classement ne les lisent. */
-  const alphabet = s => s.replace(/[\u{1D400}-\u{1D7FF}]/gu, c => c.normalize('NFKC')).replace(/[\u200B-\u200F\u2060\uFEFF]/g, '').normalize('NFC');
+  const alphabet = s => s.replace(/[\u{1D400}-\u{1D7FF}]/gu, c => c.normalize('NFKC')).replace(/[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, '').replace(/[\uD800-\uDFFF]/gu, '').normalize('NFC');   // sont aussi retirés les demi-caractères et les marques qui inversent le sens d'écriture
   /* « L'article X est apparu en premier sur Y » : formule ajoutée par le logiciel du site, qui n'apprend rien. */
   const sansFormule = s => { const r = s.replace(/(?:L[’']article|Cet article|The post|The article)\s(?:(?!L[’']article|The post).){0,300}?\s?(?:est apparu en premier sur|appeared first on|first appeared on)\s.{0,60}$/i, '').trim(); return r === s.trim() || !r || /[.!?…»)]$/.test(r) ? r : r + '…'; };
   /* Maliactu ouvre chaque résumé par sa propre présentation (« Informations sur le Mali… ») : le classement ne lit qu'à partir du titre. */
   const sansEnTete = (resume, titre) => { const k = titre.length < 12 ? -1 : resume.toLowerCase().indexOf(titre.toLowerCase()); return k > 0 ? resume.slice(k) : resume; };
-  const propre = (s, max) => { const t = alphabet(String(s == null ? '' : s)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); if (t.length <= max) return t; const c = t.slice(0, max); return c.slice(0, Math.max(max - 25, c.lastIndexOf(' '))).trim() + '…'; };
+  const BALISE = /<(?:[^<>]*|[^>]{0,500})>/g;   // écrit ainsi, un texte fait de milliers de « < » ne bloque pas la lecture
+  const propre = (s, max) => { const t = alphabet(String(s == null ? '' : s)).replace(BALISE, ' ').replace(/\s+/g, ' ').trim(); if (t.length <= max) return t; const c = t.slice(0, max); return c.slice(0, Math.max(max - 25, c.lastIndexOf(' '))).replace(/[\uD800-\uDBFF]$/, '').trim() + '…'; };
+
+  /* ---------- QUI REPRÉSENTE UN FAIT ----------
+     Range les dépêches d'un même fait, la plus sûre d'abord : niveau, cote de la source, français, puis la plus récente.
+     Quand le bilan a changé en cours de route, le titre qui donne le bilan précis le plus élevé passe devant, à condition d'être appuyé :
+     une source cotée A ou B, ou deux sources dont les bilans sont proches. Un seul média, piraté ou trompé, ne peut donc pas imposer son chiffre. */
+  function ordonner(l, S) {
+    const cote = x => (S[x.s] || {}).cote, ms = x => x.ms || Date.parse(x.d), v = x => (x.l || 0) * 100 + 'EDCBA'.indexOf(cote(x)) * 10 + ((S[x.s] || {}).langue === 'fr' ? 6 : 0);
+    const tri = l.slice().sort((x, y) => v(y) - v(x) || ms(y) - ms(x)), haut = Math.max(...l.map(x => x.l || 0)); if (!haut) return tri;
+    const bilans = l.filter(x => (x.l || 0) === haut).map(x => ({ x, T: norm(x.f || x.t) })).map(q => ({ ...q, m: morts(q.T) })).filter(q => q.m); if (new Set(bilans.map(q => q.m)).size < 2) return tri;
+    const precis = bilans.filter(q => !/ (?:dizaines?|centaines?|dozens|scores|hundreds|en direct|live) /.test(q.T));   // « onze enfants tués » ne chasse pas « 28 morts »
+    const appuye = q => /^[AB]$/.test(cote(q.x) || '') || new Set(precis.filter(p => Math.abs(p.m - q.m) <= .25 * Math.max(p.m, q.m)).map(p => p.x.s)).size > 1;
+    const surs = precis.filter(appuye); if (!surs.length) return tri;
+    const fort = Math.max(...surs.map(q => q.m)), k = tri.findIndex(x => bilans.some(q => q.x === x && q.m === fort)); tri.unshift(...tri.splice(k, 1));
+    return tri;
+  }
 
   /* ---------- MISE EN ORDRE ----------
      Regroupe les reprises, calcule les niveaux d'alerte et compte les alertes de chaque jour.
@@ -731,9 +757,9 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     let nouveaux = 0, sansDate = 0, anciens = 0;
 
     for (const b of bruts) {
-      const src = S[b.sourceId]; if (!src || !b.title || !/^https?:\/\//i.test(b.link || '')) continue;
-      const id = cle(b.link); let d = lireDate(b.pubDate), inconnue = false;
-      if (vus[id]) { if (d === null) vus[id] = jourDe(maintenant); continue; }   // un article sans date reste « déjà vu » tant que le flux le montre
+      const src = S[b.sourceId]; if (!src || !b.title || !/^https?:\/\//i.test(b.link || '') || b.link.length > LIEN_MAX) continue;
+      const id = numero(b.link, src); let d = lireDate(b.pubDate), inconnue = false; if (!Number.isFinite(d)) d = null;
+      if (vus[id]) { if (d === null || d > maintenant + JOUR) vus[id] = jourDe(maintenant); continue; }   // un article sans date, ou daté de l'avenir, reste « déjà vu » tant que le flux le montre
       if (d === null || d > maintenant + JOUR) { d = maintenant; inconnue = true; sansDate++; }
       else if (d > maintenant) d = maintenant;                              // décalage horaire mal déclaré
       if (maintenant - d > DUREE_ARCHIVE) { anciens++; continue; }
@@ -829,7 +855,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
 
   racine.GW = {
     JOUR, HEURE, norm, mots, compte, present, PAYS, LISTE_PAYS, ZONES, ZONE, THEMES, THEME, COLONNES, MATRICE, pertinence,
-    DESKS, deskDeZone, BLOCS, CONFLITS, CONFLIT, AES, VOISINS, TYPES, TYPE, analyser, gravite, morts, effectifs, empreinte, grouper, memesFaits, proximite, niveau,
+    DESKS, deskDeZone, BLOCS, CONFLITS, CONFLIT, AES, VOISINS, TYPES, TYPE, analyser, gravite, morts, effectifs, empreinte, grouper, memesFaits, proximite, niveau, ordonner,
     cle, jourDe, lireDate, propre, sansTitre, passage, reordonner, accueil, silence, somme, periode,
     NIVEAUX: { 3: 'Critique', 2: 'Élevée', 1: 'À suivre' }
   };

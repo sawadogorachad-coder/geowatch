@@ -35,15 +35,15 @@ jobs:
       COURRIEL: ${{ github.event_name == 'schedule' && 'auto' || github.event.inputs.send_email == 'true' && 'oui' || 'non' }}
     steps:
       - name: Récupérer le dépôt
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0, version figée : personne ne peut la remplacer à notre insu
         with:
           # L’état de la branche au moment du passage, et non celui du déclenchement : un passage mis en attente partirait sinon de données périmées.
           ref: ${{ github.ref_name }}
 
       - name: Installer Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0, même raison
         with:
-          node-version: "20"
+          node-version: "24"   # la version 20 ne reçoit plus de corrections de sécurité depuis avril 2026
 
       - name: Relever les sources
         id: relever

@@ -54,7 +54,7 @@
   };
 
   A.pages.livrables = { titre: 'Documents', rendre(v, arg, q) {
-    if (q.get('type') && DOC[q.get('type')]) e.type = q.get('type'); if (G.CONFLIT[q.get('conflit')]) e.conflit = q.get('conflit');
+    if (Object.hasOwn(DOC, q.get('type') || '')) e.type = q.get('type'); if (G.CONFLIT[q.get('conflit')]) e.conflit = q.get('conflit');
     const opt = (l, val) => l.map(([k, t]) => `<option value="${k}"${String(k) === String(val) ? ' selected' : ''}>${esc(t)}</option>`).join(''), cf = G.CONFLITS.map(c => [c.id, c.court]);
     const choix = e.type === 'note' ? `<label>Quel conflit ?<select class="champ" data-o="conflit">${opt(cf, e.conflit)}</select></label>` : e.type === 'revue' ? `<label>Quel sujet ?<select class="champ" data-o="sujet">${opt([['bf', 'Burkina Faso'], ['aes', 'AES'], ...cf.filter(c => c[0] !== 'c_aes')], e.sujet)}</select></label><label>Depuis quand ?<select class="champ" data-o="jours">${opt([[1, '24 heures'], [3, 'Trois jours'], [7, 'Sept jours']], e.jours)}</select></label>` : '';
     v.innerHTML = A.entete('Documents', '', A.choisir([['jour', 'Brief du jour'], ['hebdo', 'Brief de la semaine'], ['note', 'Note sur un conflit'], ['revue', 'Revue de presse']].map(([k, t]) => ['#/livrables?type=' + k, t]), '#/livrables?type=' + e.type, 'Quel document ?') + (choix ? `<div class="reglages">${choix}</div>` : '') + `<p>${TYPES[e.type]} Tu peux corriger directement sur la feuille.</p>`)
