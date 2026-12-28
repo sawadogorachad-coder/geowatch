@@ -199,15 +199,16 @@
   A.vitrine = vitrine;
   /* « L'essentiel » tient en un écran : un titre n'est coupé que si la place manque vraiment. */
   function ajuster() { document.querySelectorAll('.essentiel section').forEach(s => { s.classList.add('entier'); if (document.documentElement.scrollHeight > innerHeight + 1) s.classList.remove('entier'); }); }
-  /* Deux listes, une par lieu, les faits graves d'abord : une nouvelle ne peut donc figurer que dans une seule.
+  /* Deux listes, une par lieu : une nouvelle ne peut donc figurer que dans une seule. D'abord les dernières vingt-quatre heures, les faits graves en tête ;
+     la veille ne vient que compléter, et rien n'est plus ancien : Rachad ouvrait le site sur des nouvelles d'avant-hier.
      Au-delà de trois alertes, seules les critiques entrent : les autres se lisent sous « Alertes », et la place revient à l'actualité importante. */
   const doser = l => { const a = l.filter(g => g.l > 1), k = new Set(a.filter((g, n) => n < 3 || g.l === 3)); return l.filter(g => g.l < 2 || k.has(g)).slice(0, 7).map(vitrine); };
   function essentiel() {
-    const mnt = Date.parse(A.veille.genere), age = g => (mnt - g.tete.ms) / HEURE, grave = g => g.l > 1 ? g.l : 0, poids = g => (g.c.includes('c_aes') ? 3 : 0) + Math.min(g.n, 5) + g.l * 2 - age(g) / 8;
-    const aes = doser(A.groupes.filter(g => age(g) <= 48 && groupeAES(g)).sort((a, b) => grave(b) - grave(a) || poids(b) - poids(a)));
+    const mnt = Date.parse(A.veille.genere), hier = Date.parse(GW.jourDe(mnt - 24 * HEURE) + 'T00:00Z'), age = g => (mnt - g.tete.ms) / HEURE, admis = g => g.tete.ms >= hier, frais = g => age(g) <= 24, grave = g => g.l > 1 ? g.l : 0, poids = g => (g.c.includes('c_aes') ? 3 : 0) + Math.min(g.n, 5) + g.l * 2 - age(g) / 8;
+    const aes = doser(A.groupes.filter(g => admis(g) && groupeAES(g)).sort((a, b) => frais(b) - frais(a) || grave(b) - grave(a) || poids(b) - poids(a)));
     /* Ailleurs, un seul fait par lieu, pour que ces nouvelles donnent une vue d'ensemble. */
     const portee = g => g.n + (g.c.length ? 2 : 0) + (GW.pertinence(g.tete.z, g.tete.h) === 'A' ? 2 : 0) + GW.proximite(g.tete.p, g.tete.c), vus = new Set();
-    const monde = doser(A.groupes.filter(g => !groupeAES(g) && (g.l > 1 ? age(g) <= 48 : g.n >= 3 && g.tete.h && age(g) <= 36)).sort((a, b) => grave(b) - grave(a) || portee(b) - portee(a) || b.ms - a.ms).filter(g => { const q = nomLieu(g.tete); return !vus.has(q) && vus.add(q); }));
+    const monde = doser(A.groupes.filter(g => !groupeAES(g) && admis(g) && (g.l > 1 || g.n >= 3 && g.tete.h)).sort((a, b) => frais(b) - frais(a) || grave(b) - grave(a) || portee(b) - portee(a) || b.ms - a.ms).filter(g => { const q = nomLieu(g.tete); return !vus.has(q) && vus.add(q); }));
     return [aes, monde];
   }
   const VUES = [['', '#/', 'L’essentiel'], ['alertes', '#/alertes', 'Alertes'], ['aes', '#/depeches?sujet=aes', 'Burkina Faso et AES'], ['hors', '#/depeches?sujet=hors', 'Ailleurs dans le monde']];
@@ -234,7 +235,7 @@
     const poserPoints = (l, suite) => { const li = [...z.querySelectorAll('li[data-v]')]; O.marquer(l.map((g, n) => { const r = g.l > 1 && li[n] && li[n].offsetParent && repere(lieu(g.tete)); return r && { id: n, lo: r.lo, la: r.la, coul: 'a' + g.l, b: `${nomLieu(g.tete)}\n${titre(g.tete)}` }; }).filter(Boolean)); O.surMarque = n => { const e = li[n]; if (!e) return; suivre(e); e.scrollIntoView({ block: 'nearest', behavior: calme() }); }; if (!suite && li[0] && large()) suivre(li[0]); };
     const montrer = {
       essentiel() {
-        const [aes, monde] = essentiel(), une = (t, l) => `<section><h2>${t}</h2>${l.length ? `<ul class="depeches">${l.map((g, k) => ligne(g, { une: !k, bref: 1 })).join('')}</ul>` : vide('Aucun fait marquant sur les dernières 48 heures.')}</section>`;
+        const [aes, monde] = essentiel(), une = (t, l) => `<section><h2>${t}</h2>${l.length ? `<ul class="depeches">${l.map((g, k) => ligne(g, { une: !k, bref: 1 })).join('')}</ul>` : vide('Aucun fait marquant depuis hier.')}</section>`;
         z.innerHTML = `<div class="grille g2 essentiel">${une('Burkina Faso et AES', aes)}${une('Ailleurs dans le monde', monde)}</div>`; return [...aes, ...monde];
       },
       alertes() {
@@ -247,11 +248,11 @@
       },
       depeches() {
         if (A.partiel) { z.innerHTML = vide(enAttente()); return []; }
-        const oui = mot && chercheur(mot), mnt = Date.parse(A.veille.genere), haut = g => !mot && g.l > 1 && mnt - g.tete.ms <= 2 * JOUR ? g.l : 0, o = { resume: 1, niveau: 1, pays: 1 };
+        const oui = mot && chercheur(mot), mnt = Date.parse(A.veille.genere), haut = g => !mot && g.l > 1 && mnt - g.tete.ms <= JOUR ? g.l : 0, o = { resume: 1, niveau: 1, pays: 1 };
         /* Une recherche montre la dépêche qui contient le mot, même si le fait se lit d'ordinaire sous un autre titre. */
         const trouve = g => { if (oui(g.tete)) return g; const m = g.autres.find(oui); return m && { ...g, tete: m, autres: membres(g).filter(x => x !== m) }; };
         const l = (mot ? A.groupes.map(trouve).filter(Boolean) : A.groupes.filter(duSujet(sujet))).sort((a, b) => !!a.tete.i - !!b.tete.i || haut(b) - haut(a) || b.tete.ms - a.tete.ms);   // sans date, un article ne peut pas passer pour le plus récent
-        z.innerHTML = !l.length ? vide(mot ? `Aucune dépêche ne correspond à « ${esc(mot)} ». Essaie un mot plus court, ou un nom de pays.` : 'Aucune dépêche ne correspond.') : `<p class="mention">${pluriel(l.length, 'fait', 'faits')}${mot ? ` pour « ${esc(mot)} », du plus récent au plus ancien` : l.some(haut) ? ' : les alertes des deux derniers jours d’abord, puis le reste du plus récent au plus ancien' : ', du plus récent au plus ancien'}. Une dépêche est gardée un à sept jours selon son importance.</p><div id="silence"></div>` + liste(l.slice(0, vus), o) + (l.length > vus ? `<p class="suite"><button type="button" class="btn" id="plus">Afficher la suite</button></p>` : '');
+        z.innerHTML = !l.length ? vide(mot ? `Aucune dépêche ne correspond à « ${esc(mot)} ». Essaie un mot plus court, ou un nom de pays.` : 'Aucune dépêche ne correspond.') : `<p class="mention">${pluriel(l.length, 'fait', 'faits')}${mot ? ` pour « ${esc(mot)} », du plus récent au plus ancien` : l.some(haut) ? ' : les alertes des dernières vingt-quatre heures d’abord, puis le reste du plus récent au plus ancien' : ', du plus récent au plus ancien'}. Une dépêche est gardée un à sept jours selon son importance.</p><div id="silence"></div>` + liste(l.slice(0, vus), o) + (l.length > vus ? `<p class="suite"><button type="button" class="btn" id="plus">Afficher la suite</button></p>` : '');
         const p = $('#plus'); if (p) p.onclick = () => { const u = z.querySelector('.depeches'), n = vus; u.insertAdjacentHTML('beforeend', l.slice(n, etendue = vus += 40).map(g => ligne(g, o)).join('')); typo(u); if (vus >= l.length) p.parentNode.remove(); poserPoints(l.slice(0, vus), 1); u.children[n].querySelector('.titre').focus({ preventScroll: true }); };
         if (!mot && ['aes', 'bf'].includes(sujet)) direSilence(); return l.slice(0, vus);
       }

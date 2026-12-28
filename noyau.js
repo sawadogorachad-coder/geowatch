@@ -833,7 +833,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     const fin = Date.parse(veille.genere), G = {}, estAES = it => a(it.p, ...AES) || it.c.includes('c_aes'); veille.items.forEach(it => { const k = it.k || it.id; (G[k] = G[k] || []).push(it); });
     const L = Object.values(G).map(l => ({ l, ms: Math.max(...l.map(it => Date.parse(it.d))), n: new Set(l.map(it => it.s)).size })), age = g => (fin - g.ms) / HEURE;
     const forts = L.filter(g => g.l.some(it => it.l) || age(g) <= 50 && g.l.some(estAES)), pris = new Set(forts);
-    const repris = L.filter(g => !pris.has(g) && age(g) <= 40 && g.n >= 3).sort((x, y) => y.n - x.n || y.ms - x.ms).slice(0, 15), ids = new Set();
+    const repris = L.filter(g => !pris.has(g) && age(g) <= 48 && g.n >= 3).sort((x, y) => (age(y) <= 24) - (age(x) <= 24) || y.n - x.n || y.ms - x.ms).slice(0, 30), ids = new Set();
     forts.concat(repris).forEach(g => g.l.forEach(it => ids.add(it.id)));
     return { genere: veille.genere, sources: veille.sources, items: veille.items.filter(it => ids.has(it.id)).map(it => { if (!it.r || estAES(it)) return it; const c = Object.assign({}, it); delete c.r; return c; }) };
   }
