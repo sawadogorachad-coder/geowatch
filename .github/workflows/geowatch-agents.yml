@@ -7,6 +7,10 @@ on:
         description: "Envoyer le brief par courriel (true ou false)"
         required: false
         default: "false"
+      minuterie:
+        description: "Rempli par relance.yml : le passage suit alors les mêmes règles qu'un passage programmé"
+        required: false
+        default: "non"
   schedule:
     # GitHub saute ou retarde la plupart des passages demandés. On en demande donc un tous les quarts d'heure :
     # l'agent s'arrête aussitôt si le dernier relevé a moins de deux heures et si le courriel du matin est déjà parti.
@@ -30,9 +34,9 @@ jobs:
     timeout-minutes: 15
     env:
       # Lancé à la main ou par un changement de règles, l'agent relève toujours, sans attendre les deux heures.
-      FORCER: ${{ github.event_name != 'schedule' }}
+      FORCER: ${{ github.event_name != 'schedule' && github.event.inputs.minuterie != 'oui' }}
       # « auto » : au premier passage qui suit 7 h. Les autres lancements n'envoient rien, sauf demande expresse.
-      COURRIEL: ${{ github.event_name == 'schedule' && 'auto' || github.event.inputs.send_email == 'true' && 'oui' || 'non' }}
+      COURRIEL: ${{ (github.event_name == 'schedule' || github.event.inputs.minuterie == 'oui') && 'auto' || github.event.inputs.send_email == 'true' && 'oui' || 'non' }}
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0, version figée : personne ne peut la remplacer à notre insu

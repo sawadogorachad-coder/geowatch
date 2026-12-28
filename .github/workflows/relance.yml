@@ -1,0 +1,48 @@
+name: GeoWatch minuterie
+
+# GitHub saute la plupart des passages programmés : huit heures sans relevé le 28/12/2026.
+# Ce programme attend une demi-heure, réveille l'agent, puis se relance lui-même. L'attente ne consomme rien :
+# elle est tenue par l'environnement « minuterie » (Settings, Environments, Wait timer : 30), créé par Rachad.
+# L'agent garde sa propre règle : il s'arrête aussitôt si le dernier relevé a moins de 110 minutes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/relance.yml"]
+  # Filet de sécurité : si la chaîne se rompt, un passage programmé la remet en route.
+  schedule:
+    - cron: "27 */4 * * *"
+
+permissions:
+  actions: write
+
+concurrency:
+  group: geowatch-minuterie
+  cancel-in-progress: false
+
+jobs:
+  relance:
+    runs-on: ubuntu-latest
+    environment: minuterie
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DEPOT: ${{ github.repository }}
+      PASSAGE: ${{ github.run_id }}
+    steps:
+      # Sans l'attente, le programme se relancerait en boucle : on s'arrête donc si elle n'a pas eu lieu.
+      - name: Vérifier l'attente
+        id: attente
+        run: |
+          debut=$(gh api "repos/$DEPOT/actions/runs/$PASSAGE" --jq .created_at)
+          minutes=$(( ( $(date +%s) - $(date -d "$debut" +%s) ) / 60 ))
+          echo "Attente : $minutes minutes"
+          if [ "$minutes" -ge 15 ]; then echo "suite=oui" >> "$GITHUB_OUTPUT"; else echo "::warning::La minuterie n'a pas attendu : vérifier l'environnement « minuterie »."; fi
+
+      # Une seule chaîne à la fois : on ne se relance que si aucun autre passage n'attend déjà.
+      - name: Réveiller l'agent
+        if: steps.attente.outputs.suite == 'oui'
+        run: |
+          autres=$(gh api "repos/$DEPOT/actions/workflows/relance.yml/runs?per_page=20" --jq "[.workflow_runs[] | select(.status != \"completed\" and .id != $PASSAGE)] | length")
+          if [ "$autres" -eq 0 ]; then gh api -X POST "repos/$DEPOT/actions/workflows/relance.yml/dispatches" -f ref=main; fi
+          gh api -X POST "repos/$DEPOT/actions/workflows/geowatch-agents.yml/dispatches" -f ref=main -f "inputs[minuterie]=oui"
