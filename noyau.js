@@ -375,13 +375,19 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   const SOUTIEN = / (?:au chevet|solidarite|soutien|condoleances|compassion|reconfort\w*) (?:\S+ ){0,3}?(?:familles?|veuves?|orphelins?|proches) (?:des |de |d')(?:\S+ ){1,4}?(?:tombee?s|tuee?s|morts|victimes) (?:\S+ ){0,3}?(?:des |d'|d' |les )(?:attaques|attentats)(?: terroristes)? *$/, AUTRE_FAIT = mots("attaquee?s?|attaquent|attentats?|embuscades?|assauts?|frappes?|explosions?|raids?|tuee?s?|morts?|blesse\\w*");
   const sansSoutien = T => { const reste = T.replace(SOUTIEN, ' '); return reste === T || present(reste, AUTRE_FAIT) ? T : reste; };
 
+  /* « Attaques de systèmes financiers » (Le Pays, 28/12/2026) : du piratage informatique, sans violence. Comme pour les gestes de soutien, on n'ôte que ces mots :
+     une vraie attaque citée dans le même titre alerte toujours. Un système peut aussi être frappé par des armes : la formule ambiguë ne s'efface donc que sans arme, force armée ni mort. */
+  const PIRATES = "(?:hackers?|pirates? informatiques?|cybercriminels?)", INFORMATIQUE = new RegExp(" (?:(?:attaques?|raids?|assauts?) (?:informatiques?|numeriques?|(?:par|au|aux|de|d'|via) ?(?:un |une |des |le )?(?:rancongiciels?|ransomwares?|logiciels? (?:malveillants?|espions?)|maliciels?|virus informatiques?|deni de service|hameconnage|phishing|ddos)|(?:de |des |d'|par |par des )" + PIRATES + ")|(?:ransomware|malware|phishing|hacking|hacker|ddos|denial-of-service|computer|software) attack(?:s|ed)?|" + PIRATES + " (?:attaquent|attack(?:s|ed)?))(?= )", 'g'),
+    SYSTEMES = new RegExp(" (?:attaques? (?:de|des|du|contre|sur|visant) ?(?:les |le |des |un |nos |leurs |ses )?(?:systemes?|reseaux?|serveurs?) (?:financiers?|bancaires?|informatiques?|numeriques?|d'informations?|de paiement)|attacks? (?:on|against|targeting) (?:the )?(?:financial|banking|payment|computer|it|information) (?:systems?|networks?|servers?))(?= )", 'g');
+  const sansPiratage = T => { const U = T.replace(INFORMATIQUE, ' '); return present(U, ARMES) || present(U, FORCES) || morts(U) ? U : U.replace(SYSTEMES, ' '); };
+
   const RE_MASSE = /(?<!\d)(?:\d{2,3} \d{3}|\d{5,}) (?:\w+ ){0,3}?(?:morts?|tues?|tuees?|dead|killed)(?![a-z])/;   // dizaines de milliers de morts : le total d'une guerre
 
   /* ---------- GRAVITÉ D'UN FAIT ----------
      Uniquement d'après le titre, car le corps d'un article emploie ces mots de façon abstraite.
      L'agent la recalcule à chaque passage : une règle corrigée vaut donc aussitôt pour toute la semaine affichée. */
   function gravite(titre, theme, conflits) {
-    const T = sansSoutien(norm(titre)), rien = { g: 0, type: null }; let type = null, g = 0;
+    const T = sansPiratage(sansSoutien(norm(titre))), rien = { g: 0, type: null }; let type = null, g = 0;
     if (horsSujet(titre, T) || present(T, ANALYSE) || present(T, FAIT_DIVERS)) return rien;
     for (const t of TYPES) if (present(T, t.re) && t.poids > g) { g = t.poids; type = t.id; }
     const m = morts(T);
