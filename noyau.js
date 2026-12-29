@@ -370,13 +370,18 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   // « Un nouveau rapport » ou « le deuxième semestre » annoncent un bilan ; seule une « nouvelle attaque » est un fait.
   const RECORD = mots("(?<!pays )(?:la|le|les) (?:plus|premiere?s?|pire)|first|deadliest|worst|most|biggest|largest|(?:nouvel(?:le)?s?|nouveaux?|deuxieme|troisieme|quatrieme|cinquieme|second|third|fourth|fifth|another|new) (?:\\S+ ){0,2}?(?:attaque\\w*|attack\\w*|embuscade\\w*|ambush\\w*|massacre\\w*|tuerie\\w*|attentat\\w*|frappes?|strikes?|raids?|assauts?|combats|affrontements|bombardements?|bombings?|incidents?|morts)|sans precedent|unprecedented|jamais vu|s'alourdit|otages?|hostages?");
 
+  /* « Au chevet des familles des policiers tombés au cours des attaques terroristes » : un geste de soutien, sans attaque précise. On n'ôte que ces mots,
+     et seulement s'ils ferment le titre : un lieu, un bilan ou une attaque au singulier laissent l'alerte, car une visite aux blessés est parfois le premier signe d'une vraie attaque. */
+  const SOUTIEN = / (?:au chevet|solidarite|soutien|condoleances|compassion|reconfort\w*) (?:\S+ ){0,3}?(?:familles?|veuves?|orphelins?|proches) (?:des |de |d')(?:\S+ ){1,4}?(?:tombee?s|tuee?s|morts|victimes) (?:\S+ ){0,3}?(?:des |d'|d' |les )(?:attaques|attentats)(?: terroristes)? *$/, AUTRE_FAIT = mots("attaquee?s?|attaquent|attentats?|embuscades?|assauts?|frappes?|explosions?|raids?|tuee?s?|morts?|blesse\\w*");
+  const sansSoutien = T => { const reste = T.replace(SOUTIEN, ' '); return reste === T || present(reste, AUTRE_FAIT) ? T : reste; };
+
   const RE_MASSE = /(?<!\d)(?:\d{2,3} \d{3}|\d{5,}) (?:\w+ ){0,3}?(?:morts?|tues?|tuees?|dead|killed)(?![a-z])/;   // dizaines de milliers de morts : le total d'une guerre
 
   /* ---------- GRAVITÉ D'UN FAIT ----------
      Uniquement d'après le titre, car le corps d'un article emploie ces mots de façon abstraite.
      L'agent la recalcule à chaque passage : une règle corrigée vaut donc aussitôt pour toute la semaine affichée. */
   function gravite(titre, theme, conflits) {
-    const T = norm(titre), rien = { g: 0, type: null }; let type = null, g = 0;
+    const T = sansSoutien(norm(titre)), rien = { g: 0, type: null }; let type = null, g = 0;
     if (horsSujet(titre, T) || present(T, ANALYSE) || present(T, FAIT_DIVERS)) return rien;
     for (const t of TYPES) if (present(T, t.re) && t.poids > g) { g = t.poids; type = t.id; }
     const m = morts(T);
@@ -546,6 +551,38 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     }
     return paires;
   }
+  /* ---------- UNE VISITE, UN SEUL FAIT ----------
+     La visite du général Chanegriha à Niamey (25 et 26/12/2026) occupait dix lignes : « un partenariat renforcé », « Tiani reçoit… », « à Kafra… ». Deux dépêches sur une visite
+     n'en font qu'une si elles citent les deux mêmes pays et le même visiteur, ou la même fonction, en trois jours au plus. Un autre nom, une autre date ou un autre pays d'accueil les sépare. */
+  const RENCONTRE = mots("visites?|visits?|visited|visiting|recoit|recoivent|recue?s?|receives?|received|audience|delegation|s'est rendue?|echanges entre|entretiens?|s'est entretenue?");
+  const FONCTIONS = [['defense', "chef d'etat-? ?major|chief of (?:general )?staff|army chief|ministre (?:(?!affaires|homologue)\\S+ ){0,9}?defense|(?:defen[cs]e) minister"], ['diplomatie', "(?:ministre|ministres|chef|chefs) (?:(?!defense|homologue)\\S+ ){0,3}?(?:affaires etrangeres|diplomatie)|foreign ministers?"], ['ambassade', "ambassad(?:eur|rice)s?|ambassadors?"], ['gouvernement', "premier ministre|prime minister"], ['energie', "ministre (?:(?!affaires|defense)\\S+ ){0,6}?(?:energie|hydrocarbures|mines|petrole)|(?:energy|oil) minister"]].map(([k, re]) => [k, mots(re)]);
+  const ARMEES = mots("cooperation militaire|military cooperation|forces armees"), MOIS_VISITE = MOIS_MOTS + "|dec|janv|fevr|sept|oct|nov", RE_JOUR = new RegExp("(?<!\\d)(\\d{1,2})(?:er|st|nd|rd|th)? (" + MOIS_VISITE + ")(?![a-z])|(?<![a-z])(" + MOIS_VISITE + ") (\\d{1,2})(?!\\d)", 'g');
+  const TITRES_CIVILS = "(?:[Gg]eneral|GENERAL|[Cc]olonel|[Aa]miral|[Mm]inistre|MINISTRE|[Mm]inister|[Aa]mbassadeur|[Aa]mbassador|[Pp]resident|M\\.|Mme)", SUITE_NOM = "([A-Z][A-Za-z'-]+(?: [A-Z][A-Za-z'-]+){0,3})";
+  const RE_PERSONNE = [new RegExp(TITRES_CIVILS + "(?: d'[Aa]rmee| de [Cc]orps d'[Aa]rmee| de [Dd]ivision| de [Bb]rigade| [Mm]ajor)?,? " + SUITE_NOM, 'g'), new RegExp("[Mm]ini(?:stre|ster)[^.;]{0,90}?, ([A-Z][a-z'-]+(?: [A-Z][A-Za-z'-]+){1,2})(?= ?[,.;]| a | est )", 'g')];
+  const PAS_UN_NOM = new Set("delegue deleguee affaires etrangeres defense nationale national etat major armee chef ministre president general son excellence republique conseil gouvernement securite energie mines hydrocarbures interieur".split(' '));
+  const personnes = texte => { const out = new Set(), t = sansAccent(texte); for (const re of RE_PERSONNE) for (const m of t.matchAll(re)) { const w = m[1].toLowerCase().replace(/'s$/, '').split(' '), nom = w[w.length - 1]; if (nom.length > 2 && !w.some(x => PAS_UN_NOM.has(x) || loin(x.slice(0, 6)))) out.add(nom); } return [...out]; };
+  // « Chanegriha » et « Chengriha » : deux façons d'écrire le même nom.
+  function ecartNoms(u, v) { let l = [...Array(v.length + 1).keys()]; for (let i = 1; i <= u.length; i++) { const n = [i]; for (let j = 1; j <= v.length; j++) n[j] = Math.min(l[j] + 1, n[j - 1] + 1, l[j - 1] + (u[i - 1] !== v[j - 1])); l = n; } return l[v.length]; }
+  const memeNom = (u, v) => u === v || u.length > 7 && v.length > 7 && u.slice(0, 2) === v.slice(0, 2) && ecartNoms(u, v) <= 2;
+  function ficheVisite(it, i) {
+    if (it.y || (it.p || []).length !== 2) return null;
+    const T = norm(it.titre), X = T + ' . ' + norm(it.r || ''); if (!present(X, RENCONTRE)) return null;
+    const jour = Math.floor(it.d / JOUR), an = new Date(it.d).getUTCFullYear(), dits = [...X.matchAll(RE_JOUR)].map(m => { const mo = ['ja', 'f', 'mar', 'av|ap', 'ma[iy]', 'juin|june', 'juil|july', 'ao|au', 's', 'o', 'n', 'd'].findIndex(q => new RegExp('^(?:' + q + ')').test(m[2] || m[3])), j = Date.UTC(an, mo, +(m[1] || m[4])) / JOUR; return j > jour + 200 ? Date.UTC(an - 1, mo, +(m[1] || m[4])) / JOUR : j; });
+    const jours = dits.filter(j => j <= jour && jour - j <= 4); if (dits.length && !jours.length) return null;   // le rappel d'une visite plus ancienne
+    const de = t => FONCTIONS.filter(([, re]) => present(t, re)).map(([k]) => k), chez = t => { const l = it.p.filter(c => PAYS[c] && [...t.matchAll(/ (?:a|au|aux|en|in|to) (\S+)/g)].some(m => present(' ' + m[1] + ' ', PAYS[c].re))); return l.length === 1 ? l[0] : ''; };
+    const f = { i, d: it.d, p: it.p.slice().sort().join(), noms: personnes(it.titre + ' . ' + (it.r || '')), f: de(T).length ? de(T) : de(X), jours, jour: jours.length ? jours : [jour], hote: chez(T) || chez(X), armees: present(X, ARMEES) };
+    // Le titre doit parler de la visite (« reçoit », « le général X à Niamey »), ou le résumé en donner le jour : sinon, ce n'est qu'une déclaration faite le même jour.
+    const dit = present(T, RENCONTRE) || jours.length || chez(T) && (de(T).length || f.noms.some(n => T.includes(' ' + n + ' ')));
+    return dit && (f.noms.length || f.f.length || f.armees) ? f : null;
+  }
+  const nomsCommuns = (x, y) => x.noms.filter(u => y.noms.some(v => memeNom(u, v))).length;
+  const autreVisite = (x, y) => x.p !== y.p || Math.abs(x.d - y.d) > 72 * HEURE || !!(x.hote && y.hote && x.hote !== y.hote) || !!(x.noms.length && y.noms.length && !nomsCommuns(x, y)) || !!(x.jours.length && y.jours.length && !x.jours.some(u => y.jours.some(v => Math.abs(u - v) <= 1)));
+  function memeVisite(x, y) {
+    if (autreVisite(x, y)) return false;
+    const n = nomsCommuns(x, y), role = x.f.some(k => y.f.includes(k)), militaire = q => q.armees || q.f.includes('defense');
+    if (x.f.length && y.f.length && !role || n < x.noms.length && n < y.noms.length) return false;   // chacun nomme quelqu'un que l'autre ignore
+    return !!n || role || militaire(x) && militaire(y) && x.jour.some(u => y.jour.includes(u));
+  }
   function grouper(items) {
     // items : {titre, r (résumé), d (ms), s (source), p (pays), c (conflits), y (type de fait)} ; renvoie pour chacun {k: groupe, n: sources distinctes}
     const ordre = items.map((_, i) => i).sort((x, y) => items[x].d - items[y].d);
@@ -619,6 +656,13 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     // Une dépêche floue ne doit pas servir de pont entre deux faits qui s'opposent.
     const F = fichesFaits(items), fiche = new Map(F.map(f => [f.i, f])), fiches = k => reunis(k).map(i => fiche.get(i)).filter(Boolean);
     for (const [i, j, regle] of memesFaits(items, F)) { const x = tete(groupe[i]), y = tete(groupe[j]); if (x === y) continue; if (regle !== 'vague') { const v = fiches(y); if (fiches(x).some(p => v.some(q => p.sahel && q.sahel ? sOpposent(p, q) : seCroisent(p, q)))) continue; } chef[Math.max(x, y)] = Math.min(x, y); }
+    // Les visites, en dernier : un groupe qui contient un fait typé (attaque, accord, rupture…) n'est jamais touché.
+    const V = items.map(ficheVisite), visites = V.filter(Boolean);
+    for (let b = 1; b < visites.length; b++) for (let c = 0; c < b; c++) {
+      const x = tete(groupe[visites[c].i]), y = tete(groupe[visites[b].i]); if (x === y || !memeVisite(visites[c], visites[b])) continue;
+      const u = reunis(x), v = reunis(y); if (u.concat(v).some(i => items[i].y) || u.some(i => V[i] && v.some(j => V[j] && autreVisite(V[i], V[j])))) continue;
+      chef[Math.max(x, y)] = Math.min(x, y);
+    }
     groupe.forEach((k, i) => { const t = tete(k); if (t !== k) { groupe[i] = t; membres[t].push(i); } });
     const nb = membres.map(l => new Set(l.map(i => items[i].s)).size);
     return groupe.map((k, i) => ({ k, n: nb[k] }));
