@@ -20,7 +20,8 @@
     const tri = l => l.sort((a, b) => b.v - a.v);
     return {
       n, js, av, J, T, P, ligne, debut: tous[0],
-      conflits: tri(G.CONFLITS.map(c => ligne(c.id, c.court, d => d.c[c.id]))),
+      // Un conflit entré en cours de route n'est comparé qu'à des semaines où il était déjà compté : sinon, son entrée passerait pour une hausse.
+      conflits: tri(G.CONFLITS.map(c => { const x = ligne(c.id, c.court, d => d.c[c.id]), des = c.compte; if (des && !(av[0] >= des)) x.evol = x.avant = null; return x; })),
       themes: tri(G.THEMES.map(t => ligne(t.code, t.label, d => d.h[t.code]))),
       pays: tri(G.LISTE_PAYS.map(p => ligne(p.code, p.nom, d => d.p[p.code]))).filter(x => x.v),
       sources: tri(GW_SOURCES.map(s => ligne(s.id, s.nom, d => (d.s || {})[s.id], { cote: s.cote }))).filter(x => x.v),
@@ -107,7 +108,7 @@
     const N = ['à suivre', 'élevée', 'critique']; colonnes(A.$('#g-al'), M.js, [{ f: k => M.al[k][0], coul: 'var(--a1)' }, { f: k => M.al[k][1], coul: 'var(--a2)' }, { f: k => M.al[k][2], coul: 'var(--a3)' }], (j, k) => `${maj(A.jourLong(j + 'T12:00Z'))}\n${N.map((t, n) => maj(t) + ' : ' + M.al[k][n]).join('\n')}`, { h: 190, titre: 'Alertes par jour' });
   }
   function evolution(M, choix) {
-    const sel = n => `<select class="champ" data-t="${n}" aria-label="Conflit ${n + 1}">${n ? '<option value="">Aucun</option>' : ''}${G.CONFLITS.map(c => `<option value="${c.id}"${etat.trois[n] === c.id ? ' selected' : ''}>${esc(c.court)}</option>`).join('')}</select>`;
+    const sel = n => `<select class="champ" data-t="${n}" aria-label="Conflit ${n + 1}">${n ? '<option value="">Aucun</option>' : ''}${A.parRegion().map(([nom, l]) => `<optgroup label="${esc(nom)}">${l.map(c => `<option value="${c.id}"${etat.trois[n] === c.id ? ' selected' : ''}>${esc(c.court)}</option>`).join('')}</optgroup>`).join('')}</select>`;
     return `<section class="bloc"><header><h2>Articles par jour</h2><div class="droite">${choix('Portée', etat.portee, [['t', 'Tout'], ['aes', 'AES'], ['bf', 'Burkina Faso']])}</div></header><div class="graphe" id="g-vol"></div>${M.partiels.length ? `<p class="petit discret" style="margin-top:6px">Les colonnes estompées signalent les journées où la collecte n’a pas tourné assez souvent : le volume réel était plus élevé.</p>` : ''}</section>
       <div class="grille g2"><section class="bloc"><header><h2>Comparer trois conflits</h2></header><div class="filtres trois">${[0, 1, 2].map(n => `<label><i class="pave" style="background:var(--s${n + 1})"></i>${sel(n)}</label>`).join('')}</div><div class="graphe" id="g-cmp"></div></section>
       <section class="bloc"><header><h2>Alertes par jour</h2></header><div class="legende">${[['var(--a1)', 'À suivre'], ['var(--a2)', 'Élevée'], ['var(--a3)', 'Critique']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div><div class="graphe" id="g-al"></div><p class="petit discret">Un fait qui se prolonge compte chaque jour où une dépêche en parle.</p></section></div>`;

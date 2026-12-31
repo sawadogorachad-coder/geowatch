@@ -25,7 +25,14 @@
     c_sdn: ['#EAEBE7', '#DBDED7', '#A6B5B4', '#D29D73', '#5F3518', '#482A14', '#83461F'],
     c_yem: ['#E9EAEF', '#D9DBE4', '#A6AEC6', '#9DA6D0', '#2B3260', '#252B52', '#3D4685'],
     c_syr: ['#EAECE5', '#DADDD2', '#A6B4AF', '#B4B873', '#474A17', '#373A16', '#595C1C'],
-    c_tai: ['#E7ECEA', '#D5DEDA', '#9FB7B1', '#90C3AF', '#155244', '#124237', '#1B6652']
+    c_tai: ['#E7ECEA', '#D5DEDA', '#9FB7B1', '#90C3AF', '#155244', '#124237', '#1B6652'],
+    c_tch: ['#E6ECEE', '#D4DEE1', '#9CB5BE', '#74B4C8', '#14465A', '#113A4A', '#17566E'],
+    c_eth: ['#EDEAEB', '#DFDADC', '#AEB1B9', '#CF9AAE', '#5E2438', '#481C2C', '#843350'],
+    c_som: ['#E7EBF0', '#D6DDE5', '#A0B0C4', '#8FB4DC', '#1C3E66', '#183250', '#24548A'],
+    c_ssd: ['#EAECE4', '#DBDED1', '#A8B4AC', '#A9BE6B', '#3C4C14', '#303C12', '#48601A'],
+    c_moz: ['#ECEAE7', '#DDD9D4', '#A9B4B5', '#D98F76', '#632A16', '#4B2012', '#8E3A1E'],
+    c_pak: ['#E9ECE8', '#D9DFD8', '#A6B5B0', '#A3C09B', '#2C4A2A', '#243B22', '#3A6236'],
+    c_cub: ['#ECE9ED', '#DDD8E0', '#ABAFBE', '#C49AC6', '#4F2354', '#3C1C40', '#70337A']
   };
   D.matiere = id => { const [papier, terre, eau, dessus, taille, tranche, accent] = MATIERES[id] || MATIERES.neutre; return { papier, terre, eau, dessus, taille, tranche, accent, strate: dessus, cote: '#FAFBFA', fleuve: '#7FA3AE', fleuveHaut: '#215E76', ombre: '#7D8B86', voile: .34, rainure: '#FBF8EE', arete: tranche, lettre: '#1C2422', voisin: '#525F5B', surPlaque: tranche, hachure: '#8D9994', encre: '#1B211F', encre2: '#4A5552' }; };
   D.ecran = clair => clair
@@ -51,7 +58,7 @@
 
   /* Les lieux à nommer : les capitales, puis trois lieux au plus parmi ceux que le texte cite. v[3] : 0 ville citée, 1 capitale, 2 ville toujours nommée sans le signe d'une capitale
      (Jérusalem, au statut disputé ; Taipei), 3 détroit, 4 région. v[4] : le nom à écrire, s'il diffère du mot cherché. */
-  const toujours = v => v[3] === 1 || v[3] === 2;
+  const toujours = v => v[3] === 1 || v[3] === 2 || !!v[5];
   D.villes = (id, texte, n = 3) => {
     const C = D.cartes[id]; if (!C) return []; const t = String(texte || '').replace(/’/g, "'"), vus = [];
     const cite = C.villes.filter(v => !toujours(v)).map(v => [v, t.search(new RegExp(`(?<![\\p{L}-])${v[0].replace(/’/g, "'").replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}-])`, 'u'))]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1]).map(x => x[0]).filter(v => !vus.some(u => Math.hypot(u[1] - v[1], u[2] - v[2]) < .02) && vus.push(v)).slice(0, n);
@@ -114,7 +121,7 @@
     const cote = (r, x, y) => { let m = 9; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[j], b = r[i], u = b[0] - a[0], v = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v || 1))); m = Math.min(m, Math.hypot(x - a[0] - t * u, y - a[1] - t * v)); } return m; };
     const tenu = ([, x, y, type]) => { const l = hauts.filter(p => p.r.some(r => dansAnneau(r, x, y))); if (l.length || type > 2 || plats.some(p => p.r.some(r => dansAnneau(r, x, y)))) return l; const q = hauts.map(p => [Math.min(...p.r.map(r => cote(r, x, y))), p]).sort((a, b) => a[0] - b[0])[0]; return q && q[0] < .3 ? [q[1]] : []; };
     if (o.noms !== false) {
-      const villes = (o.villes || C.villes.filter(toujours)).map(v => { const chez = tenu(v), haut = chez.length > 0; const x = X(v[1]), y = Y(v[2]); return { nom: v[4] || v[0], chez, type: v[3], cap: v[3] === 1, haut, ou: [v[1], v[2]], x, y: y - (haut || derriere(x, y) ? H : 0) }; }).filter(v => v.x > 8 && v.y > 8 && v.x < w - 8 && v.y < h - 8);
+      const villes = (o.villes || C.villes.filter(toujours)).map(v => { const chez = tenu(v), haut = chez.length > 0; const x = X(v[1]), y = Y(v[2]); return { nom: v[4] || v[0], tot: v[5], chez, type: v[3], cap: v[3] === 1, haut, ou: [v[1], v[2]], x, y: y - (haut || derriere(x, y) ? H : 0) }; }).filter(v => v.x > 8 && v.y > 8 && v.x < w - 8 && v.y < h - 8);
       // Un lieu au sol que cache une plaque (Jérusalem, dans l'échancrure de la Cisjordanie) se lit à la hauteur de cette plaque, sinon il glisserait vers le sud.
       for (const v of villes) if (v.type !== 4) { points.push(v); boites.push(v.b = [v.x - 7, v.y - 7, v.x + 7, v.y + 7]); if (v.haut) reserves.push([v.x - 3, v.y - 3, v.x + 3, v.y + 3, 8]); }
       const aCote = (p, haut) => {   // un territoire trop petit pour porter son nom le reçoit à côté, relié par un trait
@@ -158,6 +165,7 @@
       /* Sur chaque plaque, la capitale et le nom du pays tiennent ensemble si la place le permet ; sinon on garde, des deux ordres possibles, celui qui demande les traits les plus courts. */
       const L4 = [boites, reserves, textes, traits];
       const petit = Math.max(.6, 10.5 / T.coeur);
+      villes.filter(v => v.tot).forEach(v => { if (situer(v)) v.mis = 1; });   // la région où se joue tout le conflit passe avant le nom du pays
       for (const p of hauts) {
         const m = L4.map(q => q.length), c = villes.filter(v => (v.type === 1 || v.type === 2) && !v.mis && v.chez.includes(p));
         const bien = c.length && [[1, .8], [.92, petit], [.8, petit]].some(([ville, nom]) => { if (c.every(v => situer(v, true, ville)) && nommer(p, true, 1, nom, true)) return true; L4.forEach((q, i) => { q.length = m[i]; }); return false; }); const chacun = () => c.every(v => situer(v)); let sinon = null; if (!bien && c.length) for (const f of [() => nommer(p, true) && chacun(), () => chacun() && nommer(p, true)]) { const ok = f(), long = traits.slice(m[3]).reduce((n, t) => n + Math.hypot(t[2] - t[0], t[3] - t[1]), 0); if (ok && (!sinon || long < sinon.long)) sinon = { long, l: L4.map((q, i) => q.slice(m[i])) }; L4.forEach((q, i) => { q.length = m[i]; }); }

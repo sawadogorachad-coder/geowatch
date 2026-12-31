@@ -53,6 +53,7 @@
   /* De petites silhouettes, à droite des noms de la colonne : on retrouve un conflit sans lire. */
   async function silhouetter(v) {
     if (!silhouettes) silhouettes = await fetch('cartes/silhouettes.json').then(r => r.ok ? r.json() : null).catch(() => null); if (!silhouettes) return;
+    for (const c of G.CONFLITS) if (c.foyer && !silhouettes[c.id]) silhouettes[c.id] = ((await D.charger(c.id)) || {}).sil || '';
     v.querySelectorAll('.choisir a').forEach(a => { const s = silhouettes[a.getAttribute('href').split('/').pop()]; if (s && !a.querySelector('svg')) a.insertAdjacentHTML('beforeend', `<svg class="sil" viewBox="0 0 34 22" aria-hidden="true"><path d="${esc(s)}"/></svg>`); });
   }
 
@@ -101,13 +102,14 @@
   };
   function conflit(c, voir) {
     const d = ((A.dossiers || {}).byConflict || {})[c.id], F = (window.GW_FICHES || {})[c.id] || {}, dit = !d && voir !== 'depeches', absent = vide(A.dossiers ? 'Cette analyse n’a pas encore été rédigée.' : 'L’analyse n’a pas pu être chargée. Vérifie la connexion, puis recharge la page.');
-    return { d, F, html: `<div class="analyse" data-voir="${voir}"><div class="filtres"><div class="choix" role="group" aria-label="Partie de l’analyse">${VOIR.map(([k, t, bref]) => `<button type="button" data-o="${k}" aria-pressed="${k === voir}" aria-label="${t}">${A.large() ? t : bref}</button>`).join('')}</div><a class="btn fort" href="#/livrables?type=note&conflit=${c.id}">${i('document')}<span class="long">Ouvrir la note</span></a></div>${dit ? absent : ECRANS[voir](c, d, F)}${voir && d ? `<p class="mention">${redige(d)}</p>` : ''}</div>` };
+    return { d, F, html: `<div class="analyse" data-voir="${voir}"><div class="filtres"><div class="choix" role="group" aria-label="Partie de l’analyse">${VOIR.map(([k, t, bref]) => `<button type="button" data-o="${k}" aria-pressed="${k === voir}" aria-label="${t}">${A.large() ? t : bref}</button>`).join('')}</div><a class="btn fort" href="#/livrables?type=note&conflit=${c.id}">${i('document')}<span class="long">Ouvrir la note</span></a></div>${c.foyer && !d && A.dossiers ? `<p class="mention neuf">Ce foyer est suivi depuis le ${A.jourLong(c.foyer + 'T12:00Z')}. Son analyse n’est pas encore rédigée, mais ses dépêches sont déjà réunies ici.</p>` : ''}${dit ? absent : ECRANS[voir](c, d, F)}${voir && d ? `<p class="mention">${redige(d)}</p>` : ''}</div>` };
   }
 
   A.pages.dossiers = { titre: 'Priorités et conflits', fin() { figures = []; A.finSuivi(); }, rendre(v, id, q) {
-    const c = G.CONFLIT[id], ici = c ? '#/dossiers/' + id : '#/dossiers', L = [['#/dossiers', 'Priorités de la semaine'], ['', 'Dix conflits suivis'], ...G.CONFLITS.map(k => ['#/dossiers/' + k.id, k.court])]; let voir = q.get('voir') || ''; if (!VOIR.some(x => x[0] === voir)) voir = '';
+    const c = G.CONFLIT[id], ici = c ? '#/dossiers/' + id : '#/dossiers', L = [['#/dossiers', 'Priorités de la semaine'], ...A.parRegion().flatMap(([nom, l]) => [['', nom], ...l.map(k => ['#/dossiers/' + k.id, k.court])])]; let voir = q.get('voir') || ''; if (!VOIR.some(x => x[0] === voir)) voir = '';
+    if (c && c.foyer && !voir && A.dossiers && !(A.dossiers.byConflict || {})[id]) voir = 'depeches';   // un foyer tout neuf s'ouvre sur ses dépêches tant que son analyse n'est pas écrite
     const r = c ? conflit(c, voir) : priorites();
-    v.innerHTML = A.entete('Priorités et conflits', '', A.choisir(L, ici) + `<select class="champ choisir-tel" aria-label="Que lire ?">${L.filter(x => x[0]).map(([h, t]) => `<option value="${h}"${h === ici ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`) + r.html;
+    v.innerHTML = A.entete('Priorités et conflits', '', A.choisir(L, ici) + `<select class="champ choisir-tel" aria-label="Que lire ?">${(o => o(L[0]) + A.parRegion().map(([nom, l]) => `<optgroup label="${esc(nom)}">${l.map(k => o(['#/dossiers/' + k.id, k.court])).join('')}</optgroup>`).join(''))(([h, t]) => `<option value="${h}"${h === ici ? ' selected' : ''}>${esc(t)}</option>`)}</select>`) + r.html;
     v.querySelector('.choisir-tel').onchange = ev => A.aller(ev.target.value);
     v.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { A.remplacer(`#/dossiers/${id}${b.dataset.o ? '?voir=' + b.dataset.o : ''}`); scrollTo(0, 0); });
     figures = [...v.querySelectorAll('.plaque')].map(z => [z, z => z.dataset.l && plaque(z, z.dataset.l.split(','), z.dataset.grande, z.dataset.noms)]).concat(c && (r.d || voir === 'depeches') ? [...v.querySelectorAll('[data-fig]')].map(z => [z, z => FIGURES[z.dataset.fig](z, c, r.d, r.F)]) : []);

@@ -3,7 +3,7 @@
    Ce fichier ne contient que ce qui ne change pas d'une semaine à l'autre : une clé de
    lecture et les grandes dates de chaque conflit. L'actualité se trouve dans les dossiers
    rédigés (data/generated/dossiers.json) et dans les dépêches.
-   Chronologies relues le 22/12/2026. Une date s'ajoute ici à la main, une fois vérifiée.
+   Chronologies relues le 22/12/2026, et le 31/12/2026 pour les sept conflits ajoutés ce jour-là. Une date s'ajoute ici à la main, une fois vérifiée.
    ========================================================================== */
 window.GW_FICHES = {
   c_aes: {
@@ -45,5 +45,33 @@ window.GW_FICHES = {
   c_kor: {
     cle: 'L’armistice de 1953 n’est jamais devenu une paix. Le rapprochement avec Moscou, scellé en 2024, a rompu l’isolement de Pyongyang.',
     dates: [['1953-07-27', 'Armistice de Panmunjom'], ['2006-10-09', 'Premier essai nucléaire nord-coréen'], ['2018-06-12', 'Sommet Trump-Kim à Singapour'], ['2024-06-19', 'Traité de partenariat entre la Russie et la Corée du Nord'], ['2024-12-03', 'Séoul : loi martiale, levée en quelques heures']]
+  },
+  c_tch: {
+    cle: 'Le lac Tchad est un refuge partagé par quatre États, alors que chaque armée agit d’abord sur son territoire. Les groupes armés terroristes durent donc surtout grâce aux failles de la coopération entre riverains, davantage que par leur seule force militaire.',
+    dates: [['2009-07-26', 'Le soulèvement de Boko Haram commence dans le nord du Nigeria'], ['2014-04-14', 'Boko Haram enlève plus de 200 lycéennes à Chibok, au Nigeria'], ['2015-03-07', 'Abubakar Shekau prête allégeance à l’État islamique, avant la scission d’août 2016 dont est issu l’EIAO actuel'], ['2021-05-19', 'Abubakar Shekau, chef de Boko Haram, meurt au cours des combats avec l’EIAO'], ['2024-10-27', 'Une quarantaine de soldats tchadiens sont tués sur l’île de Barkaram'], ['2025-03-29', 'Le Niger annonce son retrait de la Force multinationale mixte'], ['2026-12-24', 'L’attaque de Ligui coûte la vie à 56 soldats tchadiens, selon l’armée']]
+  },
+  c_eth: {
+    cle: 'L’Éthiopie est un grand État sans littoral, dont plusieurs régions contestent le pouvoir fédéral. Ses crises internes deviennent régionales parce que ses voisins et elle s’accusent mutuellement de soutenir leurs opposants armés.',
+    dates: [['2020-11-04', 'Abiy Ahmed envoie l’armée fédérale au Tigré après une attaque contre des camps militaires'], ['2022-11-02', 'Le gouvernement et le TPLF signent à Pretoria la cessation des hostilités'], ['2023-08-04', 'L’état d’urgence est déclaré après des combats entre l’armée et les Fano en Amhara'], ['2026-08-01', 'Les combats reprennent dans l’ouest du Tigré'], ['2026-09-23', 'Les forces conduites par le TPLF s’emparent de trois aérodromes, dont celui de Mekele'], ['2026-10-01', 'L’Érythrée rompt ses relations diplomatiques avec l’Éthiopie, qui venait d’expulser dix diplomates érythréens'], ['2026-10-03', 'Les forces fédérales et leurs alliés ont repris Mekele et son aéroport, selon l’ACLED'], ['2026-12-26', 'Le Conseil de sécurité et de défense soudanais déclare l’Éthiopie « État agresseur »']]
+  },
+  c_som: {
+    cle: 'Al-Shabaab dure moins par sa seule force que par la faiblesse de l’accord entre Mogadiscio et ses régions. Tant que cet accord manque, les gains militaires obtenus avec l’aide étrangère restent réversibles.',
+    dates: [['2007-02-20', 'Le Conseil de sécurité autorise la première mission de l’Union africaine en Somalie (AMISOM)'], ['2011-08-06', 'Al-Shabaab se retire de Mogadiscio'], ['2022-04-01', 'L’ATMIS remplace l’AMISOM pour préparer le transfert de la sécurité aux forces somaliennes'], ['2025-01-01', 'L’AUSSOM succède à l’ATMIS'], ['2025-12-26', 'Israël devient le premier État membre de l’ONU à reconnaître le Somaliland'], ['2026-12-06', 'Les combats reprennent à Baïdoa entre forces fédérales et partisans de Laftagareen'], ['2026-12-23', 'La résolution 2847 prolonge l’AUSSOM jusqu’au 31 décembre 2027']]
+  },
+  c_ssd: {
+    cle: 'La paix de 2018 reposait sur l’entente personnelle de deux chefs qui gardaient chacun leurs forces. Quand cette entente cesse, les conflits locaux et la rivalité nationale se rejoignent, et une élection ne suffit pas à les régler.',
+    dates: [['2011-07-09', 'Le Soudan du Sud devient indépendant du Soudan'], ['2013-12-16', 'Salva Kiir accuse Riek Machar d’une tentative de coup d’État, au début de la guerre civile'], ['2018-09-12', 'Salva Kiir et Riek Machar signent un nouvel accord de paix'], ['2025-03-26', 'Riek Machar est assigné à résidence à Djouba, après les combats de Nasir'], ['2025-09-22', 'Son procès s’ouvre à Djouba avec sept coaccusés'], ['2026-11-14', 'La Commission électorale reporte le scrutin du 22 décembre 2026 au 11 février 2027']]
+  },
+  c_moz: {
+    cle: 'Le conflit tient à l’écart entre un nord riche en gaz et une population peu protégée par l’État. Quand les forces se concentrent sur les villes et les sites gaziers, le groupe armé se déplace vers les zones moins défendues.',
+    dates: [['2017-10-05', 'Une trentaine d’hommes armés attaquent trois postes de police à Mocímboa da Praia, ce qui ouvre le conflit'], ['2020-08-11', 'Le groupe lié à l’État islamique s’empare de Mocímboa da Praia'], ['2021-03-24', 'L’attaque de la ville de Palma commence, près du site gazier d’Afungi'], ['2021-08-08', 'Les forces rwandaises et mozambicaines reprennent Mocímboa da Praia'], ['2024-07-04', 'La mission militaire de la SADC clôt officiellement sa présence à Pemba'], ['2026-01-29', 'TotalEnergies et le président Chapo annoncent la relance du projet gazier de 20 milliards de dollars'], ['2026-12-20', 'Une chapelle est attaquée à Manlia, au Niassa ; la police compte ensuite 34 morts et 16 disparus']]
+  },
+  c_pak: {
+    cle: 'Islamabad attendait du retour des talibans à Kaboul une frontière plus sûre, mais il a obtenu un voisin qui refuse d’agir contre le TTP. Tant que ce désaccord dure, chaque grand attentat au Pakistan peut provoquer une frappe en Afghanistan.',
+    dates: [['2022-11-28', 'Le TTP met fin au cessez-le-feu conclu avec le gouvernement pakistanais et ordonne des attaques dans tout le pays'], ['2025-10-09', 'Le Pakistan mène sa première frappe aérienne sur Kaboul'], ['2025-10-19', 'Un cessez-le-feu est conclu à Doha sous la médiation du Qatar et de la Turquie'], ['2026-02-26', 'Des attaques afghanes à la frontière sont suivies de frappes pakistanaises sur Kaboul et Kandahar'], ['2026-03-16', 'Une frappe pakistanaise touche un centre de soins pour toxicomanes à Kaboul, où l’ONU recense 143 morts'], ['2026-12-23', 'Le Pakistan frappe la province afghane de Paktika et Kaboul revendique une riposte au Waziristan du Nord']]
+  },
+  c_cub: {
+    cle: 'Depuis 1959, Washington n’accepte pas qu’un gouvernement hostile se maintienne à 90 milles de ses côtes, et La Havane fonde sa légitimité sur le refus de cette tutelle. Le pétrole est le principal moyen de pression, car l’île dépend de fournisseurs extérieurs que les États-Unis peuvent dissuader.',
+    dates: [['1961-01-03', 'Les États-Unis rompent leurs relations diplomatiques avec Cuba et ferment leur ambassade à La Havane'], ['1961-04-17', 'Des exilés cubains formés par la CIA débarquent dans la baie des Cochons, où ils sont battus en trois jours'], ['2015-07-20', 'Les deux pays rétablissent officiellement leurs relations diplomatiques et rouvrent leurs ambassades'], ['2026-01-03', 'Les forces américaines capturent Nicolás Maduro au Venezuela, principal fournisseur de pétrole de Cuba'], ['2026-01-29', 'Un décret américain menace de droits de douane les pays qui livrent du pétrole à Cuba ; cette menace est abandonnée le 20 février, après une décision de la Cour suprême des États-Unis'], ['2026-12-28', 'Les États-Unis bombardent un chantier naval de La Havane et Cuba rompt ses relations diplomatiques avec eux']]
   }
 };

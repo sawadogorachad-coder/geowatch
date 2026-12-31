@@ -7,7 +7,7 @@ Plateforme de veille géopolitique centrée sur le Burkina Faso et l’AES. Site
 | Page | Ce qu’on y trouve |
 |---|---|
 | Actualité | S’ouvre en premier. L’essentiel du Burkina Faso, de l’AES et du monde sur un seul écran, puis les alertes, les dépêches et une recherche |
-| Priorités et conflits | Les priorités de la semaine, puis dix analyses rédigées : situation, scénarios, dépêches |
+| Priorités et conflits | Les priorités de la semaine, puis une analyse par conflit suivi, rangées par région : situation, scénarios, dépêches. Les nouveaux foyers s’y ajoutent d’eux-mêmes |
 | Carte et chiffres | Où regardent les médias : carte, évolution, thèmes et origine des articles |
 | Documents | Brief du jour ou de la semaine, note sur un conflit, revue de presse (Word, impression, courriel) |
 

@@ -222,7 +222,7 @@ const lignes = l => '[\n' + l.map(x => JSON.stringify(x)).join(',\n') + '\n]';
 const parCle = o => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}';
 export function mettreEnForme(r, GW) {
   const parJour = {}; Object.entries(r.vus).forEach(([k, j]) => { (parJour[j] = parJour[j] || []).push(k); });
-  const liste = v => `{"genere":${JSON.stringify(v.genere)},"sources":${JSON.stringify(v.sources)},"items":${lignes(v.items)}}\n`;
+  const liste = v => `{"genere":${JSON.stringify(v.genere)},"sources":${JSON.stringify(v.sources)},"foyers":${JSON.stringify(v.foyers || [])},"mouvement":${JSON.stringify(v.mouvement || {})},"items":${lignes(v.items)}}\n`;
   return {
     'veille.json': liste(r.veille),
     'accueil.json': liste(GW.accueil(r.veille)),
@@ -247,6 +247,7 @@ async function principal() {
   const maintenant = Date.now(), r = GW.passage(etat, bruts, sante, sources, maintenant);
   const t = await traduire(r.veille.items, Object.fromEntries(sources.map(s => [s.id, s.langue])));
   if (t.faits || t.corriges) GW.reordonner(r, sources, maintenant);
+  if ((r.bilan.entres || []).length) console.log(`Nouveaux foyers suivis : ${r.bilan.entres.join(', ')}.`);
   console.log(`Articles nouveaux : ${r.bilan.nouveaux} (dont ${r.bilan.sansDate} sans date). Dépêches conservées : ${r.bilan.archives}. Titres traduits : ${t.faits} sur ${t.demandes}${t.souci ? ` (incident : ${t.souci})` : ''}.`);
   await fs.mkdir(SORTIE, { recursive: true });
   for (const [nom, contenu] of Object.entries(mettreEnForme(r, GW))) await fs.writeFile(path.join(SORTIE, nom), contenu, 'utf8');

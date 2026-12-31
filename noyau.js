@@ -265,45 +265,111 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   };
 
   /* ---------- CONFLITS SUIVIS ----------
-     « coeur » : le terme suffit à lui seul. « si » : combinaison de pays et de thème. */
+     « coeur » : le terme suffit à lui seul. « si » : combinaison de pays et de thème. « terre » : les pays où il se déroule. */
   const AES = ['BF', 'ML', 'NE'];
   const a = (p, ...codes) => codes.some(c => p.includes(c));
   // Au Sahel, le titre doit nommer un enjeu de sécurité ou de politique étrangère : une cérémonie locale n'en est pas un.
   const ENJEU_AES = mots("armee|armees|fama|fds|vdp|bir|forces armees|forces de defense|forces combattantes|force unifiee|terroris\\w*|jihad\\w*|djihad\\w*|attaque\\w*|embuscade\\w*|frappes?|drones?|otages?|enleve\\w*|enlevement\\w*|securitaire|insecurite|combats?|blocus|militaires?|soldats?|hommes armes|groupes? armes?|engin explosif|confederation|confederal\\w*|diploma\\w*|affaires etrangeres|cedeao|ecowas|souverainete|sanctions?|coup d'etat|putsch|desinformation|ingerence|expuls\\w*|frontiere\\w*|deplaces internes|army|military|troops|soldiers?|airstrikes?|strikes?|attack\\w*|kidnap\\w*|hostages?|insurg\\w*|gunmen|junta|coup|border|expel\\w*|refugees");
   const ENJEU_EXTERIEUR = mots("sommet|summit|cooperation|partenariat|accords?|agreement|ambassad\\w*|embassy|visite|visit|audience|securite|security|aide|aid|ports?|corridor|mines?|or|gold|uranium|refugies");
+  const NORD_NIGERIA = mots("borno|yobe|adamawa|zamfara|sokoto|kebbi|katsina|kaduna|nord du nigeria|nord-ouest du nigeria|nord-est du nigeria|northern nigeria|north-?east|north-?west|extreme-nord|far north");
+  const ENJEU_NIGERIA = mots("terroris\\w*|jihad\\w*|djihad\\w*|insurg\\w*|bandits?|banditry|gunmen|troops|soldiers?|militaires?|soldats?|armee|airstrikes?|kidnap\\w*|enleve\\w*|enlevement\\w*|hommes armes|ambush\\w*|embuscade\\w*|attaques?|attack\\w*|tuent|tues|kill\\w*");
   const CONFLITS = [
-    { id: 'c_aes', nom: 'Sahel : terrorisme dans l’espace AES', court: 'Sahel', lat: 14.5, lng: -1, depuis: 2012,
+    { id: 'c_aes', region: 'af', terre: ['BF', 'ML', 'NE'], nom: 'Sahel : terrorisme dans l’espace AES', court: 'Sahel', lat: 14.5, lng: -1, depuis: 2012,
       coeur: mots("sahel|sahelien\\w*|sahelian\\w*|jnim|gsim|eigs|isgs|aqmi|aqim|liptako\\w*|alliance des etats du sahel|alliance of sahel states|aes|africa corps|azawad\\w*|fama|vdp"),
       si: (p, th, T) => a(p, ...AES) && (present(T, ENJEU_AES) || (p.length > 1 && present(T, ENJEU_EXTERIEUR))) },
-    { id: 'c_iran_il', nom: 'Iran et Israël', court: 'Iran et Israël', lat: 32.4, lng: 53, depuis: 1979,
+    { id: 'c_iran_il', region: 'mo', terre: ['IR', 'IL'], nom: 'Iran et Israël', court: 'Iran et Israël', lat: 32.4, lng: 53, depuis: 1979,
       coeur: mots("ormuz|hormuz|natanz|fordo|fordow|pasdaran|irgc|gardiens de la revolution|revolutionary guards?"),
       si: (p, th) => a(p, 'IR') && 'SDNELMI'.includes(th) },
-    { id: 'c_ukr', nom: 'Ukraine et Russie', court: 'Ukraine et Russie', lat: 48.6, lng: 34.5, depuis: 2014,
+    { id: 'c_ukr', region: 'x', terre: ['UA'], nom: 'Ukraine et Russie', court: 'Ukraine et Russie', lat: 48.6, lng: 34.5, depuis: 2014,
       coeur: mots("donbas\\w*|donetsk|zaporij\\w*|zaporizh\\w*|crimee|zelensky\\w*|zelenskiy|guerre en ukraine|war in ukraine|ukraine war"),
       si: (p, th) => a(p, 'UA') || (a(p, 'RU') && 'SN'.includes(th) && !a(p, ...AES, 'CF', 'SD', 'LY', 'SY', 'IR', 'KP')) },
-    { id: 'c_gaza', nom: 'Israël et Hamas : Gaza et Liban', court: 'Gaza et Liban', lat: 31.6, lng: 34.6, depuis: 2023,
+    { id: 'c_gaza', region: 'mo', terre: ['PS', 'LB', 'IL'], nom: 'Israël et Hamas : Gaza et Liban', court: 'Gaza et Liban', lat: 31.6, lng: 34.6, depuis: 2023,
       coeur: mots("gaza|gazaoui\\w*|hamas|cisjordanie|west bank|rafah|hezbollah|khan younis|khan younes|unrwa"),
       si: (p, th) => a(p, 'PS') || (a(p, 'LB') && a(p, 'IL')) || (a(p, 'IL') && th === 'S' && !a(p, 'IR', 'SY', 'YE')) },
-    { id: 'c_sdn', nom: 'Soudan : guerre civile', court: 'Soudan', lat: 15.3, lng: 30.5, depuis: 2023,
+    { id: 'c_sdn', region: 'af', terre: ['SD'], nom: 'Soudan : guerre civile et Darfour', court: 'Soudan et Darfour', lat: 15.3, lng: 30.5, depuis: 2023,
       coeur: mots("darfour|darfur|el-?\\s?fasher|kordofan|burhan|hemedti|hemeti|khartoum|port-soudan|port sudan"),
       si: p => a(p, 'SD') },
-    { id: 'c_cod', nom: 'Est de la RDC (M23, Rwanda)', court: 'Est de la RDC', lat: -1.7, lng: 28.8, depuis: 2021,
+    { id: 'c_cod', region: 'af', terre: ['CD'], nom: 'Est de la RDC (M23, Rwanda)', court: 'Est de la RDC', lat: -1.7, lng: 28.8, depuis: 2021,
       coeur: mots("m23|afc/m23|kivu|nord-kivu|sud-kivu|north kivu|south kivu|goma|bukavu|uvira|walikale|masisi|ituri|fardc|wazalendo"),
       si: p => a(p, 'CD') && a(p, 'RW') },
-    { id: 'c_yem', nom: 'Yémen : Houthis et mer Rouge', court: 'Yémen et mer Rouge', lat: 15.4, lng: 44.2, depuis: 2014,
+    { id: 'c_yem', region: 'mo', terre: ['YE'], nom: 'Yémen : Houthis et mer Rouge', court: 'Yémen et mer Rouge', lat: 15.4, lng: 44.2, depuis: 2014,
       coeur: mots("houthi\\w*|mer rouge|red sea|bab el-?mandeb|bab al-?mandab|hodeida\\w*|hudaydah|ras isa"),
       si: p => a(p, 'YE') },
-    { id: 'c_syr', nom: 'Syrie : l’après-Assad', court: 'Syrie', lat: 35, lng: 38.5, depuis: 2011,
+    { id: 'c_syr', region: 'mo', terre: ['SY'], nom: 'Syrie : l’après-Assad', court: 'Syrie', lat: 35, lng: 38.5, depuis: 2011,
       coeur: mots("al-?charaa|al-?sharaa|idleb|idlib|rojava|forces democratiques syriennes|syrian democratic forces"),
       si: p => a(p, 'SY') },
-    { id: 'c_tai', nom: 'Taïwan et Chine', court: 'Taïwan', lat: 23.7, lng: 121, depuis: 1949,
+    { id: 'c_tai', region: 'x', terre: ['TW'], nom: 'Taïwan et Chine', court: 'Taïwan', lat: 23.7, lng: 121, depuis: 1949,
       coeur: mots("detroit de taiwan|taiwan strait|lai ching-te"),
       si: (p, th) => a(p, 'TW') && (a(p, 'CN') || 'SDNMTI'.includes(th)) },
-    { id: 'c_kor', nom: 'Péninsule coréenne : axe Russie et Corée du Nord', court: 'Corées', lat: 38.6, lng: 127.3, depuis: 1953,
+    { id: 'c_kor', region: 'x', terre: ['KP', 'KR'], nom: 'Péninsule coréenne : axe Russie et Corée du Nord', court: 'Corées', lat: 38.6, lng: 127.3, depuis: 1953,
       coeur: mots("coreedunord|pyongyang|kim jong"),
-      si: (p, th) => a(p, 'KP') || (a(p, 'KR') && 'SN'.includes(th)) }
+      si: (p, th) => a(p, 'KP') || (a(p, 'KR') && 'SN'.includes(th)) },
+    /* Ajoutés le 31/12/2026, à la demande de Rachad : la Corne de l'Afrique n'avait pas de place, et 97 faits graves sur Cuba en une semaine non plus. */
+    { id: 'c_tch', compte: '2027-01-01', region: 'af', terre: ['TD', 'NG', 'CM', 'NE'], nom: 'Bassin du lac Tchad : Boko Haram et État islamique', court: 'Lac Tchad', lat: 12.9, lng: 14.2, depuis: 2009,
+      coeur: mots("boko haram|iswap|eiao|lac tchad|lake chad|maiduguri|sambisa|mnjtf|force multinationale mixte|lakurawa|ansaru|kolofata"),
+      si: (p, th, T) => th === 'S' && a(p, 'NG', 'CM', 'TD', 'NE') && present(T, NORD_NIGERIA) && present(T, ENJEU_NIGERIA) },
+    { id: 'c_eth', compte: '2027-01-01', region: 'af', terre: ['ET', 'ER'], nom: 'Corne de l’Afrique : Éthiopie, Érythrée et Tigré', court: 'Éthiopie et Tigré', lat: 11.6, lng: 39.4, depuis: 2020,
+      coeur: mots("tigray\\w*|tigreen\\w*|tigrayen\\w*|tplf|abiy ahmed|mekele|mekelle|benishangul\\w*"),
+      si: (p, th) => a(p, 'ET', 'ER') && !a(p, ...AES) && 'SDNHP'.includes(th) },
+    { id: 'c_som', compte: '2027-01-01', region: 'af', terre: ['SO'], nom: 'Somalie : Al-Shabaab et Somaliland', court: 'Somalie', lat: 4.6, lng: 45.9, depuis: 2006,
+      coeur: mots("shebabs?|chebabs?|al-?\\s?shabaab|somaliland|puntland|jubaland|mogadiscio|mogadishu|aussom"),
+      si: (p, th) => a(p, 'SO') && 'SDNMHPE'.includes(th) },
+    { id: 'c_ssd', compte: '2027-01-01', region: 'af', terre: ['SS'], nom: 'Soudan du Sud : une paix menacée', court: 'Soudan du Sud', lat: 7.5, lng: 30.6, depuis: 2013,
+      coeur: mots("salva kiir|riek machar|jonglei|warrap|malakal|minuss|unmiss"),
+      si: (p, th) => a(p, 'SS') && 'SDPH'.includes(th) },
+    { id: 'c_moz', compte: '2027-01-01', region: 'af', terre: ['MZ'], nom: 'Mozambique : Cabo Delgado', court: 'Mozambique', lat: -12.6, lng: 39.6, depuis: 2017,
+      coeur: mots("cabo delgado|mocimboa\\w*|macomia"),
+      si: (p, th) => a(p, 'MZ') && 'SH'.includes(th) },
+    { id: 'c_pak', compte: '2027-01-01', region: 'x', terre: ['PK', 'AF'], nom: 'Pakistan et Afghanistan', court: 'Pakistan', lat: 33, lng: 69.6, depuis: 2007,
+      coeur: mots("ttp|tehreek-e-taliban|tehrik-i-taliban|khyber|balochistan|baloutchistan|waziristan|durand line|ligne durand|torkham"),
+      si: (p, th) => a(p, 'PK') && 'SN'.includes(th) || a(p, 'AF') && 'SDN'.includes(th) },
+    { id: 'c_cub', compte: '2027-01-01', region: 'x', terre: ['CU'], nom: 'Cuba et États-Unis', court: 'Cuba', lat: 21.8, lng: -78.8, depuis: 1959,
+      coeur: mots("la havane|guantanamo|diaz-canel"),
+      si: (p, th) => a(p, 'CU') && (a(p, 'US') || 'SDNEHPM'.includes(th)) }
   ];
+  const REGIONS = [['af', 'Afrique'], ['mo', 'Moyen-Orient'], ['x', 'Europe, Asie et Amériques']];
   const CONFLIT = {}; CONFLITS.forEach(c => CONFLIT[c.id] = c);
+
+  /* ---------- NOUVEAUX FOYERS ----------
+     Une guerre n'attend pas que quelqu'un l'ajoute à la liste ci-dessus : quand les violences d'un pays hors liste passent un seuil,
+     l'agent le suit de lui-même sous le numéro « n_ » + code du pays. Le site l'affiche aussitôt, avec ses dépêches et sa carte ;
+     la tâche des dossiers rédige ensuite son analyse. Sans nouveau passage du seuil, il quitte la liste après trente jours. */
+  const FOYER = /^n_([A-Z]{2})$/, SUIVI_FOYER = 30 * 864e5;
+  const ACCIDENT = mots("inondations?|floods?|flooding|avalanches?|glissements? de terrain|landslides?|mudslides?|seismes?|earthquakes?|cyclones?|ouragans?|hurricanes?|typhons?|typhoons?|tempetes?|storms?|intemperies|el nino|incendies?|wildfires?|naufrages?|chavir\\w*|capsiz\\w*|accidents?|crash\\w*|mines? (?:illegales?|de charbon|d'or)|coal mine|illegal mine|cholera|ebola|epidemie|supporters?|stade|stadium");
+  // Un titre qui dit l'attaque reste compté : « Gunmen storm a village » n'est pas une tempête, ni l'attaque d'une mine d'or un accident.
+  const ASSAUT = / (?:gunmen|hommes armes|(?:attaques?|attacks?|assauts?|raids?) (?:contre|sur|on|at)) /, EXPLOSION = / (?:explosions?|blasts?) /;
+  const fortuit = T => (present(T, ACCIDENT) && !ASSAUT.test(T)) || (EXPLOSION.test(T) && !/ bomb/.test(T) && ![ARMES, FORCES, SUBIE].some(m => present(T, m)));
+  function suivre(liste) {
+    for (const f of Array.isArray(liste) ? liste : []) {
+      const m = f && FOYER.exec(f.id), p = m && PAYS[m[1]]; if (!p || CONFLIT[f.id] || !/^\d{4}-\d{2}-\d{2}$/.test(f.d || '')) continue;
+      const c = { id: f.id, region: 'n', nom: p.nom, court: p.nom, lat: p.lat, lng: p.lng, depuis: +f.d.slice(0, 4), foyer: f.d, compte: jourDe(Date.parse(f.d) + 8 * 864e5), terre: [m[1]], coeur: /(?!)/g, si: (l, th) => l.includes(m[1]) && 'SDNHP'.includes(th) };
+      CONFLITS.push(c); CONFLIT[c.id] = c;
+    }
+  }
+  /* Seuil : au moins cinq faits de violence distincts en sept jours, rapportés par cinq médias, ou trois faits que quinze médias rapportent. Le pays est celui où le fait se passe :
+     le lieu écrit dans le titre passe d'abord ; sans lieu clair, un titre qui cite une puissance habituée à frapper loin de chez elle n'est pas compté. Un pays où se déroule déjà un conflit de la liste n'y entre pas deux fois. */
+  const FRAPPENT_LOIN = ['US', 'RU', 'IL', 'FR', 'GB', 'CN', 'TR'];
+  function foyers(items, avant, maintenant) {
+    const par = {}, garde = {};
+    items.forEach(it => {
+      if (it.c.some(c => !FOYER.test(c)) || !(it.g >= 3) || !['attaque', 'operation', 'prise'].includes(it.y) || maintenant - Date.parse(it.d) > 7 * 864e5) return;
+      const T = norm(it.t) + ' ' + norm(it.f || ''); if (fortuit(T)) return;
+      const p = cible(T, it.p) || (it.p.some(c => FRAPPENT_LOIN.includes(c)) ? '' : it.p[0]); if (!p || FRAPPENT_LOIN.includes(p) || CONFLITS.some(c => !c.foyer && c.terre.includes(p))) return;
+      const F = par[p] || (par[p] = { k: new Set(), s: new Set(), d: it.d }); F.k.add(it.k || it.id); F.s.add(it.s); if (it.d < F.d) F.d = it.d;
+    });
+    (Array.isArray(avant) ? avant : []).forEach(f => { if (f && FOYER.test(f.id) && maintenant - Date.parse(f.v) < SUIVI_FOYER) garde[f.id] = f; });
+    const jour = new Date(maintenant).toISOString().slice(0, 10);
+    Object.entries(par).forEach(([p, F]) => {
+      const id = 'n_' + p; if (!PAYS[p] || !(F.k.size >= 5 && F.s.size >= 5 || F.k.size >= 3 && F.s.size >= 15)) return;
+      garde[id] = { id, d: (garde[id] || {}).d || F.d.slice(0, 10), v: jour, faits: F.k.size, medias: F.s.size };
+    });
+    return Object.values(garde).filter(f => PAYS[f.id.slice(2)] && !CONFLITS.some(c => !c.foyer && c.terre.includes(f.id.slice(2)))).sort((x, y) => (x.d < y.d ? 1 : -1));
+  }
+  /* Ce qui bouge le plus en ce moment : la tâche des dossiers s'en sert pour rafraîchir d'abord ces analyses-là. */
+  function mouvement(items, maintenant) {
+    const o = {}; items.forEach(it => { if (it.g >= 3 && maintenant - Date.parse(it.d) < 3 * 864e5) it.c.forEach(c => (o[c] = o[c] || new Set()).add(it.k || it.id)); });
+    return Object.fromEntries(Object.entries(o).map(([c, s]) => [c, s.size]).sort((x, y) => y[1] - x[1]));
+  }
 
   /* ---------- ÉVÉNEMENTS (servent aux alertes) ---------- */
   const HORS_SUJET = mots("football\\w*|foot|secret story|reality (?:tv|show)|(?:emissions?|candidate?s?|finalistes?|vedettes?|stars?) (?:de |d'une )?tele-?\\s?realite|volley\\S*|handball\\w*|tournoi\\w*|tournament\\w*|championnat\\w*|frappe(?:nt)? fort|\\S+eme but|buts? contre|d1|d2|leopards|faso loto|loto|lonab|pmu'?b|tirage|faire-part|remerciements|necrologi\\w*|obituary|avis de recrutement|appel d'offres|avis d'appel|vente aux encheres|footballeur\\w*|coupe du monde|world cup|coupe d'afrique|afcon|can 20\\d\\d|fifa|caf|uefa|premier league|ligue 1|ligue 2|la liga|serie a|bundesliga|champions league|ligue des champions|europa league|matchs?|matches|buteur|striker|midfielder|goalkeeper|winger|hat-trick|entraineur|head coach|transfer window|mercato|olympi\\w*|athletisme|basket\\w*|nba|tennis|grand slam|cricket|t20|rugby|golf|cyclisme|cycling|tour du faso|boxing|boxe|formula 1|formula one|grand prix|marathon|super eagles|black stars|etalons|lions de la teranga|elephants de cote|manchester united|manchester city|chelsea|liverpool fc|tottenham|real madrid|fc barcelon\\w*|psg|juventus|ballon d'or|horoscope|la recette en|recettes? de cuisine|recettes? maison|recette pour|recipe\\w*|celebrity|celebrities|nollywood|hollywood|bollywood|box office|netflix|grammy\\w*|concert|album|singer|rapper|actress|actor|chanteur|chanteuse|miss univers\\w*|miss world|fashion|lottery|loterie|jeux video|wedding|mariage de");
@@ -793,7 +859,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   // Chaque changement est daté au premier passage qui l'applique. Les alertes sont recomptées sur toute l'archive : leur série change donc dès son premier jour entier.
   // Le premier passage compte aussi les articles des sept derniers jours : c'est donc là que les séries changent, et non le jour du passage.
   const PREMIER_JOUR = ms => jourDe(ms - DUREE_ARCHIVE + JOUR);
-  const RUPTURES = [{ t: 'Nouvelles règles d’alerte', d: PREMIER_JOUR }, { t: 'Sites officiels ajoutés', d: PREMIER_JOUR }, { t: 'Regroupement des reprises revu', d: PREMIER_JOUR }];
+  const RUPTURES = [{ t: 'Nouvelles règles d’alerte', d: PREMIER_JOUR }, { t: 'Sites officiels ajoutés', d: PREMIER_JOUR }, { t: 'Regroupement des reprises revu', d: PREMIER_JOUR }, { t: 'Sept conflits ajoutés', d: jourDe }];
   function ruptures(avant, maintenant) {
     const l = (avant || []).slice(); RUPTURES.forEach(r => { if (!l.some(x => x.t === r.t)) l.push({ d: r.d(maintenant), t: r.t }); });
     return l.sort((x, y) => (x.d < y.d ? -1 : 1));
@@ -802,9 +868,9 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     const S = {}; sources.forEach(s => S[s.id] = s);
     const jours = JSON.parse(JSON.stringify((etat.stats && etat.stats.jours) || {}));
     const suivi = JSON.parse(JSON.stringify((etat.stats && etat.stats.sources) || {}));
-    const vus = Object.assign({}, etat.vus || {});
+    const vus = Object.assign({}, etat.vus || {}), foyersAvant = (etat.veille && etat.veille.foyers) || []; suivre(foyersAvant);
     const archive = new Map(((etat.veille && etat.veille.items) || []).filter(it => S[it.s]).map(it => [it.id, Object.assign({}, it)]));
-    let nouveaux = 0, sansDate = 0, anciens = 0;
+    let nouveaux = 0, sansDate = 0, anciens = 0; const dejaSuivis = new Set(Object.values(jours).flatMap(J => Object.keys(J.c || {})));
 
     for (const b of bruts) {
       const src = S[b.sourceId]; if (!src || !b.title || !/^https?:\/\//i.test(b.link || '') || b.link.length > LIEN_MAX) continue;
@@ -844,6 +910,9 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
 
     // Archive : 7 jours pour ce qui touche l'AES, ses voisins ou un conflit suivi ; 48 h pour le reste.
     const deja = new Set();
+    // Un conflit qui entre dans la liste reçoit aussitôt les dépêches de la semaine qui le concernent, et elles sont comptées à leur jour.
+    const integrer = (l, connus) => { const neufs = CONFLITS.filter(c => !connus.has(c.id)).map(c => c.id); if (neufs.length) l.forEach(it => { if (!S[it.s]) return; const x = analyser(it.t, it.r || '', S[it.s]); if (x.hors) return; neufs.forEach(c => { if (!x.conflits.includes(c) || it.c.includes(c)) return; it.c = CONFLITS.map(q => q.id).filter(q => q === c || it.c.includes(q)); const J = jours[it.d.slice(0, 10)]; if (J) J.c[c] = (J.c[c] || 0) + 1; }); }); };
+    integrer([...archive.values()], dejaSuivis);
     let items = [...archive.values()].filter(it => {
       const double = it.s + norm(it.t); if (deja.has(double)) return false; deja.add(double);   // même titre, même source, autre lien
       const age = maintenant - Date.parse(it.d);
@@ -853,6 +922,8 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
       return age <= (coeur ? DUREE_ARCHIVE : voisin ? 2 * JOUR : 1 * JOUR);
     });
     items = finaliser(items, S, jours, maintenant);
+    const liste = foyers(items, foyersAvant, maintenant), entres = liste.filter(f => !CONFLIT[f.id]).map(f => f.id);
+    if (entres.length) { const connus = new Set(CONFLITS.map(c => c.id)); suivre(liste); integrer(items, connus); items = finaliser(items, S, jours, maintenant); }
 
     // Santé des sources : date du dernier article reçu, et dernière erreur.
     const iso = new Date(maintenant).toISOString();
@@ -870,10 +941,10 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
 
     const repond = Object.values(sante).filter(r => r.n > 0).length;
     return {
-      veille: { genere: iso, sources: { total: sources.length, repond }, items },
+      veille: { genere: iso, sources: { total: sources.length, repond }, foyers: liste, mouvement: mouvement(items, maintenant), items },
       stats: { genere: iso, ruptures: ruptures(etat.stats && etat.stats.ruptures, maintenant), jours: Object.fromEntries(Object.entries(jours).sort((x, y) => (x[0] < y[0] ? -1 : 1))), sources: suivi },
       vus,
-      bilan: { nouveaux, sansDate, anciens, archives: items.length }
+      bilan: { nouveaux, sansDate, anciens, archives: items.length, entres }
     };
   }
 
@@ -885,7 +956,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     const forts = L.filter(g => g.l.some(it => it.l) || age(g) <= 50 && g.l.some(estAES)), pris = new Set(forts);
     const repris = L.filter(g => !pris.has(g) && age(g) <= 48 && g.n >= 3).sort((x, y) => (age(y) <= 24) - (age(x) <= 24) || y.n - x.n || y.ms - x.ms).slice(0, 30), ids = new Set();
     forts.concat(repris).forEach(g => g.l.forEach(it => ids.add(it.id)));
-    return { genere: veille.genere, sources: veille.sources, items: veille.items.filter(it => ids.has(it.id)).map(it => { if (!it.r || estAES(it)) return it; const c = Object.assign({}, it); delete c.r; return c; }) };
+    return { genere: veille.genere, sources: veille.sources, foyers: veille.foyers, mouvement: veille.mouvement, items: veille.items.filter(it => ids.has(it.id)).map(it => { if (!it.r || estAES(it)) return it; const c = Object.assign({}, it); delete c.r; return c; }) };
   }
 
   /* ---------- SILENCE DES SOURCES ----------
@@ -905,7 +976,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
 
   racine.GW = {
     JOUR, HEURE, norm, mots, compte, present, PAYS, LISTE_PAYS, ZONES, ZONE, THEMES, THEME, COLONNES, MATRICE, pertinence,
-    DESKS, deskDeZone, BLOCS, CONFLITS, CONFLIT, AES, VOISINS, TYPES, TYPE, analyser, gravite, morts, effectifs, empreinte, grouper, memesFaits, proximite, niveau, ordonner,
+    DESKS, deskDeZone, BLOCS, CONFLITS, CONFLIT, REGIONS, suivre, foyers, mouvement, AES, VOISINS, TYPES, TYPE, analyser, gravite, morts, effectifs, empreinte, grouper, memesFaits, proximite, niveau, ordonner,
     cle, jourDe, lireDate, propre, sansTitre, passage, reordonner, accueil, silence, somme, periode,
     NIVEAUX: { 3: 'Critique', 2: 'Élevée', 1: 'À suivre' }
   };

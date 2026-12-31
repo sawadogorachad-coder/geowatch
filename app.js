@@ -49,21 +49,21 @@
   async function charger() {
     // Au réveil du PC, une demande peut rester sans réponse pour toujours : on l'abandonne au bout de deux minutes, et `verifier` recommence.
     const o = window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(120000) } : {}, [v, s, d] = await Promise.allSettled([json('veille.json', o), json('stats-history.json', o), json('dossiers.json', o)]);
-    A.echec = v.status !== 'fulfilled'; if (!A.echec) { poser(v.value); A.partiel = false; A.reussi = Date.now(); }
+    A.echec = v.status !== 'fulfilled'; if (!A.echec) { adopter(v.value); poser(v.value); A.partiel = false; A.reussi = Date.now(); }
     if (s.status === 'fulfilled') A.stats = s.value;
     if (d.status === 'fulfilled') A.dossiers = propre(d.value);
     A.controle = Date.now();
   }
-  function poser(v) { v.items.forEach(x => { x.ms = Date.parse(x.d); }); A.veille = v; A.groupes = grouper(v.items); }
+  function poser(v) { v.items.forEach(x => { x.ms = Date.parse(x.d); x.c = x.c.filter(k => GW.CONFLIT[k]); }); A.veille = v; A.groupes = grouper(v.items); }
   /* À l'ouverture, un extrait léger suffit à l'accueil et aux alertes ; la liste entière, six fois plus lourde, arrive ensuite.
      A.entiere se résout quand elle est là ; si elle ne vient pas, A.partiel reste vrai et les pages concernées le disent. */
   A.entiere = Promise.resolve();
   async function ouvrir() {
     const [a, s, d] = await Promise.allSettled([json('accueil.json'), json('stats-history.json'), json('dossiers.json')]);
-    if (s.status === 'fulfilled') A.stats = s.value; if (d.status === 'fulfilled') A.dossiers = propre(d.value); A.controle = A.reussi = Date.now();
-    if (a.status !== 'fulfilled') { try { poser(await json('veille.json')); } catch (e) { console.error(e); } return; }
+    if (a.status === 'fulfilled') adopter(a.value); if (s.status === 'fulfilled') A.stats = s.value; if (d.status === 'fulfilled') A.dossiers = propre(d.value); A.controle = A.reussi = Date.now();
+    if (a.status !== 'fulfilled') { try { const v = await json('veille.json'); adopter(v); poser(v); } catch (e) { console.error(e); } return; }
     poser(a.value); A.partiel = true;
-    A.entiere = json('veille.json').catch(() => new Promise(r => setTimeout(r, 4000)).then(() => json('veille.json'))).then(v => { if (A.partiel) { poser(v); A.partiel = A.panne = false; } }).catch(e => { console.error(e); A.panne = true; });
+    A.entiere = json('veille.json').catch(() => new Promise(r => setTimeout(r, 4000)).then(() => json('veille.json'))).then(v => { if (A.partiel) { adopter(v); poser(v); A.partiel = A.panne = false; } }).catch(e => { console.error(e); A.panne = true; });
   }
   const enAttente = () => A.panne ? 'La liste complète des dépêches n’a pas pu être chargée. Vérifie la connexion, puis recharge la page.' : 'Chargement de toutes les dépêches…';
   /* Une ligne par fait : la dépêche la plus sûre représente les autres. */
@@ -78,7 +78,10 @@
   /* Un fait relève d'un conflit quand une part de ses dépêches y est rattachée (un quart, un dixième pour le Sahel) : une condamnation venue d'Israël ne fait pas d'une attaque au Tchad une nouvelle de Gaza. Les alertes élevées et critiques passent devant. */
   const relie = (g, id) => g.tete.c.includes(id) || g.autres.filter(x => x.c.includes(id)).length * (id === 'c_aes' ? 10 : 4) >= g.autres.length + 1;
   A.duConflit = id => A.groupes.filter(g => g.c.includes(id) && relie(g, id)).sort((a, b) => (b.l > 1 && b.l) - (a.l > 1 && a.l) || b.ms - a.ms);
-  const TERRE = { c_aes: ['BF', 'ML', 'NE'], c_iran_il: ['IR', 'IL'], c_ukr: ['UA'], c_gaza: ['PS', 'LB', 'IL'], c_sdn: ['SD'], c_cod: ['CD'], c_yem: ['YE'], c_syr: ['SY'], c_tai: ['TW'], c_kor: ['KP', 'KR'] };
+  const TERRE = {}, terres = () => GW.CONFLITS.forEach(c => { TERRE[c.id] = c.terre; }); terres();
+  /* Les nouveaux foyers repérés par l'agent rejoignent la liste des conflits avant tout affichage. */
+  const adopter = v => { GW.suivre(v && v.foyers); terres(); };
+  A.parRegion = () => [['n', 'Nouveaux foyers'], ...GW.REGIONS].map(([r, nom]) => [nom, GW.CONFLITS.filter(c => c.region === r)]).filter(g => g[1].length);
   /* Le lieu écrit dans le titre passe d'abord (« en Irak », « au Mali », « Irak : ») ; à défaut, le pays du conflit, puis le conflit lui-même
      (« otages chinois détenus au Sahel » ne se passe pas en Chine), enfin le premier pays cité. */
   const situe = x => { const t = (x.f || x.t).replace(/’/g, "'"); let r = '', m = 1e9; for (const k of x.p) { const p = GW.PAYS[k]; if (!p) continue; const n = p.nom.replace(/’/g, "'").replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), a = t.search(new RegExp(`(^|[^\\p{L}])(en|au|aux) ${n}(?!\\p{L})|^(l'|la |le |les )?${n} ?:`, 'iu')); if (a >= 0 && a < m) { m = a; r = k; } } return r; };
@@ -136,7 +139,7 @@
   const SEULE = /^(?:(?:situation|point)\s+)?(?:au\s+)?\d{1,2}(?:er)?\s+\p{L}+\s+\d{4}\s*[.:,]?$/iu;   // un premier élément qui n'est qu'une date annonce les autres
   const enTexte = x => { if (!Array.isArray(x)) return mot(x); const l = x.map(mot).map(t => t.replace(/^\(\d{1,2}\)\s*/, '')).filter(Boolean), tete = l.length > 1 && SEULE.test(l[0]) ? l.shift().replace(/\s*[.:,]?$/, '. ') : ''; return tete + (l.length > 1 ? l.map((t, k) => `(${k + 1}) ${t}`).join(' ; ') : l.join('')); };
   function propre(D) {
-    if (!D || typeof D !== 'object') return null; const par = {}; for (const [k, d] of Object.entries(D.byConflict || {})) if (GW.CONFLIT[k] && d && typeof d === 'object') { const n = par[k] = { ...d }; for (const c of ['titre', 'enjeu', 'confiance', 'maj']) n[c] = [].concat(d[c]).map(mot).filter(Boolean).join(' '); for (const c of ['situation', 'causes', 'consequencesAES']) n[c] = enTexte(d[c]); for (const c of ['acteurs', 'scenarios', 'surveiller', 'sources']) n[c] = enListe(d[c]); }
+    if (!D || typeof D !== 'object') return null; const par = {}; for (const [k, d] of Object.entries(D.byConflict || {})) if ((GW.CONFLIT[k] || /^n_[A-Z]{2}$/.test(k)) && d && typeof d === 'object') { const n = par[k] = { ...d }; for (const c of ['titre', 'enjeu', 'confiance', 'maj']) n[c] = [].concat(d[c]).map(mot).filter(Boolean).join(' '); for (const c of ['situation', 'causes', 'consequencesAES']) n[c] = enTexte(d[c]); for (const c of ['acteurs', 'scenarios', 'surveiller', 'sources']) n[c] = enListe(d[c]); }
     return { ...D, syntheseExecutive: [].concat(D.syntheseExecutive).map(mot).filter(Boolean).join(' '), byConflict: par };
   }
   A.synthese = function () {
@@ -186,8 +189,8 @@
   function suite(p, t) { const r = p.slice(t.length); return t.endsWith('…') ? p : /^[.:]\s+\S/.test(r) ? maj(r.replace(/^[.:]\s+/, '')) : /^, où \S/.test(r) && !/ où /.test(r.slice(5)) ? maj(r.slice(5)) : r.length < 3 ? '' : p; }
   /* Les conflits dont parle une priorité : l'intitulé tranche ; s'il est général (« les médiations »), on lit la phrase morceau par morceau. */
   function sujets(p, t) {
-    const de = x => { const y = GW.analyser(x, '', {}), k = y.conflits[0] || Object.keys(TERRE).find(c => TERRE[c].includes(y.pays[0])); return k ? [k] : []; };
-    const l = de(t); return l.length ? l : [...new Set(p.split(/[;:()]|\.\s/).flatMap(de))].slice(0, 3);
+    const de = x => { const y = GW.analyser(x, '', {}); return [...y.conflits, ...y.pays.map(q => Object.keys(TERRE).find(c => TERRE[c].includes(q)))].filter(Boolean); };
+    const l = de(t); return l.length ? l.slice(0, 1) : [...new Set(p.split(/[;:(),]|\.\s/).flatMap(de))].slice(0, 4);
   }
   A.priorites = () => { const s = A.synthese(); return s && s.pri ? s.pri.map(p => { const t = chapeau(p); return { titre: t, texte: suite(p, t), conflits: sujets(p, t) }; }) : []; };
 
@@ -320,18 +323,20 @@
     const l = (mode === 'pays' ? Object.values(pays) : GW.CONFLITS.map(c => { const [x, y] = placer(c.lng, c.lat); return { id: c.id, nom: c.court, n: GW.somme(J, js, d => d.c[c.id]), x, y }; })).filter(p => p.n).sort((a, b) => b.n - a.n), max = Math.max(1, ...l.map(p => p.n)), pris = [];
     /* Un nom ne s'écrit que s'il ne recouvre ni un autre nom ni un cercle ; les nombres se lisent dans le classement. */
     const libre = (x, y, w, h) => { if (x < X || x + w > X + W || y < Y || y + h > Y + H || pris.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1])) return false; pris.push([x, y, w, h]); return true; };
-    const nom = (p, r) => { const w = p.nom.length * 7.1 * u * e16, h = 16 * u * e16, ecrire = (x, y, a) => `<text x="${a === 'start' ? x : a === 'end' ? x + w : x + w / 2}" y="${y + h * .78}" text-anchor="${a}" style="font-size:${13 * u * e16}px;stroke-width:${3 * u}px">${esc(p.nom)}</text>`; for (const [x, y, a] of r ? [[p.x + r + 5 * u, p.y - h / 2, 'start'], [p.x - r - 5 * u - w, p.y - h / 2, 'end'], [p.x - w / 2, p.y + r + 2 * u, 'middle'], [p.x - w / 2, p.y - r - h - 2 * u, 'middle']] : [[p.x - w / 2, p.y - h / 2, 'middle'], [p.x - w / 2, p.y - h * 1.5, 'middle'], [p.x - w / 2, p.y + h * .5, 'middle'], [p.x - w / 2, p.y + h * 1.4, 'middle']]) if (libre(x, y, w, h)) return ecrire(x, y, a);
+    /* Sans trait, un nom doit être nettement plus près de son cercle que des autres ; sinon il est écarté et relié. */
+    let ronds = []; const net = (p, x, y, w, h) => ronds.every(q => q[0] === p || Math.hypot(Math.max(x - q[0].x, 0, q[0].x - x - w), Math.max(y - q[0].y, 0, q[0].y - y - h)) > q[1] + 11 * u);
+    const nom = (p, r) => { const w = p.nom.length * 7.1 * u * e16, h = 16 * u * e16, ecrire = (x, y, a) => `<text x="${a === 'start' ? x : a === 'end' ? x + w : x + w / 2}" y="${y + h * .78}" text-anchor="${a}" style="font-size:${13 * u * e16}px;stroke-width:${3 * u}px">${esc(p.nom)}</text>`; for (const [x, y, a] of r ? [[p.x + r + 5 * u, p.y - h / 2, 'start'], [p.x - r - 5 * u - w, p.y - h / 2, 'end'], [p.x - w / 2, p.y + r + 2 * u, 'middle'], [p.x - w / 2, p.y - r - h - 2 * u, 'middle']] : [[p.x - w / 2, p.y - h / 2, 'middle'], [p.x - w / 2, p.y - h * 1.5, 'middle'], [p.x - w / 2, p.y + h * .5, 'middle'], [p.x - w / 2, p.y + h * 1.4, 'middle']]) if ((!r || net(p, x, y, w, h)) && libre(x, y, w, h)) return ecrire(x, y, a);
       if (r) for (const d of [18, 34, 52, 74]) for (const g of [0, 180, 35, 145, -35, -145, 65, 115, -65, -115]) { const k = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), bx = p.x + k * (r + d * u), by = p.y + s * (r + d * u), dr = k >= 0; if (libre(dr ? bx + 3 * u : bx - w - 3 * u, by - h / 2, w, h)) return `<line x1="${p.x + k * r}" y1="${p.y + s * r}" x2="${bx}" y2="${by}" stroke-width="${1.2 * u}"/>` + ecrire(dr ? bx + 3 * u : bx - w - 3 * u, by - h / 2, dr ? 'start' : 'end'); }
       return ''; };
     const vus = monde ? l.filter(dedans) : l, Z = C[5], zone = c => (GW.PAYS[c] || {}).zone, rangs = Z ? l.filter(p => mode === 'pays' ? Z.includes(zone(p.id)) : (TERRE[p.id] || []).some(c => Z.includes(zone(c)))) : l;
-    if (mode === 'conflits') { const e = Math.min(1, Math.max(.55, el.clientWidth / 900)), R = p => (5 + 21 * e * Math.sqrt(p.n / max)) * u; vus.forEach(p => pris.push([p.x - R(p), p.y - R(p), 2 * R(p), 2 * R(p)])); s += vus.map(p => `<circle class="p" data-id="${p.id}" cx="${p.x}" cy="${p.y}" r="${R(p)}" tabindex="0" role="button" data-b="${esc(p.nom + '\n' + pluriel(p.n, 'article', 'articles'))}" aria-label="${esc(p.nom)}, ${pluriel(p.n, 'article', 'articles')}" stroke-width="${2 * u}"/>`).join('') + vus.map(p => nom(p, R(p))).join(''); }
+    if (mode === 'conflits') { const e = Math.min(1, Math.max(.55, el.clientWidth / 900)), R = p => (5 + 21 * e * Math.sqrt(p.n / max)) * u; ronds = vus.map(p => [p, R(p)]); vus.forEach(p => pris.push([p.x - R(p), p.y - R(p), 2 * R(p), 2 * R(p)])); s += vus.map(p => `<circle class="p" data-id="${p.id}" cx="${p.x}" cy="${p.y}" r="${R(p)}" tabindex="0" role="button" data-b="${esc(p.nom + '\n' + pluriel(p.n, 'article', 'articles'))}" aria-label="${esc(p.nom)}, ${pluriel(p.n, 'article', 'articles')}" stroke-width="${2 * u}"/>`).join('') + vus.map(p => nom(p, R(p))).join(''); }
     else s += vus.slice(0, cadre === 'monde' ? 16 : 40).map(p => nom(p, 0)).join('');
     el.innerHTML = monde ? `<svg viewBox="${X} ${Y} ${W} ${H}" role="group" aria-label="Carte, ${C[0]}" style="--trait-carte:${.7 * u}px">${s}</svg>` : vide('Le fond de carte n’a pas pu être chargé. Le classement reste lisible.');
     /* Le classement dit aussi si l'attention monte ou retombe : part de chaque sujet, comparée à la semaine d'avant. */
     const evo = {}, M7 = A.mesurer(7), note = v.querySelector('#carte>.discret'); if (A.prudence(M7)) note.textContent += ' ' + A.prudence(M7); M7[mode].forEach(x => { evo[x.id] = x.evol; });
     const detail = (id, geste) => {
       const p = l.find(x => x.id === id); z.dataset.id = id || ''; $('#c-notice').hidden = !!p; el.querySelectorAll('.p').forEach(e => { const c = e.dataset.id === id; e.classList.toggle('choisi', c); if (c && e.matches('path')) e.parentNode.insertBefore(e, e.parentNode.querySelector('text')); else if (c) e.parentNode.insertBefore(e, e.parentNode.querySelector('line,text')); });   // au-dessus de ses voisins, pour que son contour d'or soit entier
-      if (!p) z.innerHTML = rangs.length ? `<h2>Les plus cités${Z ? `, ${C[0]}` : ''}</h2><table><tbody>${rangs.slice(0, 10).map(x => `<tr><td><button type="button" class="btn nu" data-d="${x.id}">${esc(x.nom)}</button></td><td class="n">${nb(x.n)}</td><td class="evol">${evo[x.id] === undefined || evo[x.id] === null ? '<span title="Trop peu d’articles pour comparer">trop peu</span>' : A.evolution(evo[x.id])}</td></tr>`).join('')}</tbody></table>` : vide('Aucun article compté dans cette région.');
+      if (!p) z.innerHTML = rangs.length ? `<h2>Les plus cités${Z ? `, ${C[0]}` : ''}</h2><table><tbody>${rangs.slice(0, 10).map(x => `<tr><td><button type="button" class="btn nu" data-d="${x.id}">${esc(x.nom)}</button></td><td class="n">${nb(x.n)}</td><td class="evol">${evo[x.id] === undefined || evo[x.id] === null ? (x.n >= 30 ? '<span title="Trop peu d’articles comptés la semaine précédente pour comparer">nouveau</span>' : '<span title="Trop peu d’articles pour comparer">trop peu</span>') : A.evolution(evo[x.id])}</td></tr>`).join('')}</tbody></table>` : vide('Aucun article compté dans cette région.');
       else {
         if (A.partiel && !A.panne) A.entiere.then(() => { if (z.isConnected && z.dataset.id === id) detail(id); });
         const g = A.groupes.filter(x => mode === 'pays' ? x.tete.p.includes(id) : x.c.includes(id)).sort((a, b) => b.l - a.l || b.n - a.n || b.ms - a.ms).slice(0, large() ? 3 : 5);
