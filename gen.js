@@ -13,7 +13,7 @@
   // Un document circule : ses dates sont écrites en entier, jamais « hier ».
   const date = x => x.i ? 'date non fournie' : `${A.jourCourt(x.ms)}, ${A.heure(x.ms)}`;
   /* Une feuille corrigée est gardée telle quelle tant que la page reste ouverte. */
-  const brouillons = {}, cleDoc = () => e.type + '|' + ({ note: e.conflit, revue: e.sujet + e.jours }[e.type] || ''); let courrier = false; A.brouillon = () => !!brouillons[cleDoc()];
+  const brouillons = {}, cleDoc = () => e.type + '|' + ({ note: e.conflit, revue: e.sujet + e.jours }[e.type] || ''); let courrier = false; A.brouillon = () => !!brouillons[cleDoc()]; A.corrections = () => Object.keys(brouillons).length > 0;
   addEventListener('beforeunload', ev => { if (Object.keys(brouillons).length && !courrier) { ev.preventDefault(); ev.returnValue = ''; } });
 
   const { scinder, phrases, couper, lieuTitre, situation, causes, effets, vigilance: guets } = A.lire;   // la lecture des textes est dans analyses.js

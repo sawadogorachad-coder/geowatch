@@ -45,10 +45,11 @@
 
   /* ---------- DONNÉES ---------- */
   const avance = window.GW_AVANCE || {};
-  async function json(nom) { const p = avance[nom]; delete avance[nom]; const r = p && await p || await fetch('data/generated/' + nom, { cache: 'no-cache' }); if (!r.ok) throw new Error(nom + ' : ' + r.status); return r.json(); }
+  async function json(nom, o) { const p = avance[nom]; delete avance[nom]; const r = p && await p || await fetch('data/generated/' + nom, { cache: 'no-cache', ...o }); if (!r.ok) throw new Error(nom + ' : ' + r.status); return r.json(); }
   async function charger() {
-    const [v, s, d] = await Promise.allSettled([json('veille.json'), json('stats-history.json'), json('dossiers.json')]);
-    if (v.status === 'fulfilled') { poser(v.value); A.partiel = false; }
+    // Au réveil du PC, une demande peut rester sans réponse pour toujours : on l'abandonne au bout de deux minutes, et `verifier` recommence.
+    const o = window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(120000) } : {}, [v, s, d] = await Promise.allSettled([json('veille.json', o), json('stats-history.json', o), json('dossiers.json', o)]);
+    A.echec = v.status !== 'fulfilled'; if (!A.echec) { poser(v.value); A.partiel = false; A.reussi = Date.now(); }
     if (s.status === 'fulfilled') A.stats = s.value;
     if (d.status === 'fulfilled') A.dossiers = propre(d.value);
     A.controle = Date.now();
@@ -59,7 +60,7 @@
   A.entiere = Promise.resolve();
   async function ouvrir() {
     const [a, s, d] = await Promise.allSettled([json('accueil.json'), json('stats-history.json'), json('dossiers.json')]);
-    if (s.status === 'fulfilled') A.stats = s.value; if (d.status === 'fulfilled') A.dossiers = propre(d.value); A.controle = Date.now();
+    if (s.status === 'fulfilled') A.stats = s.value; if (d.status === 'fulfilled') A.dossiers = propre(d.value); A.controle = A.reussi = Date.now();
     if (a.status !== 'fulfilled') { try { poser(await json('veille.json')); } catch (e) { console.error(e); } return; }
     poser(a.value); A.partiel = true;
     A.entiere = json('veille.json').catch(() => new Promise(r => setTimeout(r, 4000)).then(() => json('veille.json'))).then(v => { if (A.partiel) { poser(v); A.partiel = A.panne = false; } }).catch(e => { console.error(e); A.panne = true; });
@@ -109,9 +110,11 @@
   const liste = (l, o, rien) => l.length ? `<ul class="depeches">${l.map(g => ligne(g, o)).join('')}</ul>` : vide(rien || 'Aucune dépêche ne correspond.');
 
   /* ---------- EN-TÊTE DE PAGE, ET DATE DU RELEVÉ DANS LE BANDEAU ---------- */
+  /* Un vieux relevé a deux causes, à ne pas confondre : la collecte s'est arrêtée, ou bien cette page n'a pas pu se mettre à jour.
+     Le 31/12/2026, Rachad a lu « la collecte est en retard » alors qu'elle tournait toutes les deux heures. */
   function fraicheur() {
-    const g = A.veille ? Date.parse(A.veille.genere) : 0, vieux = g && Date.now() - g > 12 * HEURE, j = g && GW.jourDe(g);
-    document.querySelectorAll('.releve').forEach(z => { z.dataset.etat = vieux ? 'vieux' : 'frais'; z.textContent = g && (vieux || !z.dataset.retard) ? `Mis à jour ${j === GW.jourDe(Date.now()) ? 'à' : j === GW.jourDe(Date.now() - JOUR) ? 'hier à' : `le ${jourCourt(g)} à`} ${heure(g)}${vieux ? ' : la collecte est en retard' : ''}` : ''; });
+    const g = A.veille ? Date.parse(A.veille.genere) : 0, vieux = g && Date.now() - g > 12 * HEURE, j = g && GW.jourDe(g), pourquoi = A.echec ? 'pas de connexion' : A.encours || Date.now() - A.reussi > 40 * 60000 ? 'mise à jour en cours' : 'la collecte est en retard';
+    document.querySelectorAll('.releve').forEach(z => { z.dataset.etat = vieux ? 'vieux' : 'frais'; z.textContent = g && (vieux || !z.dataset.retard) ? `Mis à jour ${j === GW.jourDe(Date.now()) ? 'à' : j === GW.jourDe(Date.now() - JOUR) ? 'hier à' : `le ${jourCourt(g)} à`} ${heure(g)}${vieux ? ' : ' + pourquoi : ''}` : ''; });
   }
   /* Une seule règle pour tout le site : à gauche on choisit, à droite on lit. Le choix en cours est sur fond or. */
   A.VOLETS = {
@@ -406,8 +409,10 @@
   const etat = () => [A.veille && A.veille.genere, A.stats && A.stats.genere, A.dossiers && A.dossiers.generatedAt].join();
   async function verifier() {
     // Une liste restée incomplète se redemande plus vite qu'une veille qui n'a peut-être pas changé.
-    if (Date.now() - A.controle < (A.panne ? 4 : 30) * 60000) return; A.controle = Date.now(); const ancien = etat(), partiel = A.partiel;
-    try { await charger(); } catch (e) { return; } if (!A.partiel) A.panne = false; fraicheur(); if (etat() === ancien && partiel === A.partiel) return; if (O.pret()) chargerGlobe();
+    if (A.encours || Date.now() - A.controle < (A.echec ? .3 : A.panne ? 4 : 30) * 60000) return; A.controle = Date.now(); const ancien = etat(), partiel = A.partiel, dormi = Date.now() - A.reussi > 3 * HEURE;
+    A.encours = true; fraicheur(); try { await charger(); } catch (e) { return; } finally { A.encours = false; fraicheur(); } if (!A.partiel) A.panne = false;
+    /* Un onglet laissé ouvert pendant la nuit : la page se rouvre d'elle-même, avec les nouvelles et la dernière version du site. Une feuille corrigée n'est jamais perdue. */
+    if (dormi && !A.echec && etat() !== ancien && !(A.corrections && A.corrections())) return location.reload(); if (etat() === ancien && partiel === A.partiel) return; if (O.pret()) chargerGlobe();
     /* On ne remet jamais une page à zéro pendant qu'elle est lue ou corrigée : on le propose. */
     if (A.touche || scrollY > 60 || lireAdresse().p === 'livrables') proposer({ texte: 'De nouvelles dépêches sont arrivées. Les afficher', faire() {
       if (lireAdresse().p === 'livrables' && A.brouillon && A.brouillon()) return annoncer('Ta feuille garde tes corrections. Pour la refaire avec les nouvelles dépêches, choisis « Revenir au texte d’origine ».', 7000);
@@ -438,6 +443,8 @@
     history.scrollRestoration = 'manual';
     document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; if (a.getAttribute('href') === (location.hash || '#/')) { e.preventDefault(); afficher(); } else clic = true; });
     addEventListener('hashchange', e => { hauteurs[new URL(e.oldURL).hash] = { y: scrollY, n: etendue }; etendue = 20; reprise = !clic && !rendre && hauteurs[location.hash] || null; clic = false; afficher(); if (reprise) scrollTo(0, reprise.y); reprise = null; });
-    setInterval(verifier, 5 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verifier(); });
+    /* Après une veille du PC, la connexion revient souvent quelques secondes après l'écran : on regarde donc chaque minute, et dès que le réseau est là. */
+    const relancer = () => { if (!document.hidden) { fraicheur(); verifier(); } }; setInterval(() => { fraicheur(); verifier(); }, 60000);
+    document.addEventListener('visibilitychange', relancer); addEventListener('focus', relancer); addEventListener('pageshow', relancer); addEventListener('online', () => { if (A.echec) A.controle = 0; relancer(); });
   };
 })();
