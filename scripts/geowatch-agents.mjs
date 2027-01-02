@@ -184,7 +184,10 @@ async function traduire(items, langue) {
    Un titre resté sans traduction n'est ni jugé ni compté : le passage suivant le reprendra. */
 const ETRANGERS_MAX = Number(process.env.ETRANGERS_MAX || 1200), SEMAINE = 7 * 86400000;
 const ARABE = /[\u0600-\u06ff]/, CYRILLIQUE = /[\u0400-\u04ff]/, ECRITURE = { ar: ARABE, fa: ARABE, ur: ARABE, ps: ARABE, he: /[\u0590-\u05ff]/, ru: CYRILLIQUE, uk: CYRILLIQUE, zh: /[\u3400-\u9fff]/, ko: /[\uac00-\ud7af]/, hi: /[\u0900-\u097f]/, bn: /[\u0980-\u09ff]/, my: /[\u1000-\u109f]/, am: /[\u1200-\u137f]/, ti: /[\u1200-\u137f]/ };
-export async function traduireEtrangers(bruts, vus, sources, GW, maintenant) {
+// Le service rend parfois un titre arabe ou hébreu en anglais : cinq sur 321 le 02/01/2027. On compte donc les petits mots des deux langues.
+const MOTS_ANGLAIS = /(?<![\p{L}'’-])(?:the|of|and|is|are|was|were|has|have|with|from|by|to|in|for|at|after|against|his|their|that|will|says?|said|on|as|its?|this|be|been|not|who|over|amid|into|than|when|what|how|off|out|up|down|during|between|all|she|he|they|we|you|no|more|first|could|would|should|may|can)(?![\p{L}'’-])/giu, MOTS_FRANCAIS = /(?<![\p{L}'’-])(?:le|la|les|des|du|de|et|un|une|dans|sur|par|pour|au|aux|est|sont|en|à|ont|été|qui|que|ses|son|sa|après|contre)(?![\p{L}'’-])|(?<!\p{L})(?:[ldnsc]|qu)['’](?=\p{L})/giu;
+export const anglais = t => { const n = re => (String(t || '').match(re) || []).length; return n(MOTS_ANGLAIS) > n(MOTS_FRANCAIS); };
+export async function traduireEtrangers(bruts, vus, sources, GW, maintenant, gardes = []) {
   const S = Object.fromEntries(sources.filter(s => s.etranger).map(s => [s.id, s])), pris = new Set(), liste = [];
   for (const b of bruts) {
     const s = Object.hasOwn(S, b.sourceId) && S[b.sourceId]; if (!s || !b.title || !/^https?:\/\//i.test(b.link || '')) continue;
@@ -194,7 +197,10 @@ export async function traduireEtrangers(bruts, vus, sources, GW, maintenant) {
     liste.push({ b, t, d, g: ECRITURE[s.langue] && !ECRITURE[s.langue].test(t) ? 'en' : s.langue === 'zh' ? 'zh-CN' : s.langue });
   }
   const aFaire = liste.sort((x, y) => y.d - x.d).slice(0, ETRANGERS_MAX), t = await envoyerTitres(aFaire, x => x.g, x => x.t, (x, f) => !!(x.b.fr = f), 150000);
-  return { nouveaux: liste.length, demandes: aFaire.length, ...t };
+  // Ces titres repassent une fois, de l'anglais au français, avec ceux qu'un relevé précédent a laissés en anglais.
+  const restes = [...aFaire.filter(x => anglais(x.b.fr)).map(x => ({ t: x.b.fr, poser: f => { x.b.fr = f; } })), ...gardes.filter(x => Object.hasOwn(S, x.s) && anglais(x.f)).map(x => ({ t: x.f, poser: f => { x.f = GW.redresser(f, x.t, S[x.s]); } }))].slice(0, 120);
+  const r = restes.length ? await envoyerTitres(restes, () => 'en', x => x.t, (x, f) => !anglais(f) && (x.poser(f), true), 30000) : { faits: 0 };
+  return { nouveaux: liste.length, demandes: aFaire.length, ...t, souci: t.souci || r.souci, enAnglais: restes.length, repris: r.faits };
 }
 // Le traducteur rend parfois « strikes » par « grèves » : dans un fait de guerre, ce sont des frappes. Une grève de médecins reste une grève.
 const TUERIE = /\b(?:killed|kills?|dead|deaths?|wounded|injured|missiles?|drones?)\b/i, SALAIRE = /\b(?:pilots?|walkout|pay|wages?|miners?|medics?|staff|strikers?|(?:begin|on|join|end|call off) (?:a |the )?strike)\b/i;
@@ -267,8 +273,8 @@ async function principal() {
   console.log(`Sources : ${repond} sur ${sources.length} ont répondu, ${bruts.length} articles lus.`);
   Object.entries(sante).filter(([, s]) => !s.n).forEach(([id, s]) => console.log(`  muette : ${id} (${s.e || 'aucun article'})`));
   if (repond < 10) throw new Error('Presque aucune source n’a répondu : rien n’est écrit.');
-  const autres = await traduireEtrangers(bruts, etat.vus, sources, GW, Date.now());
-  console.log(`Titres en d’autres langues : ${autres.nouveaux} nouveaux, ${autres.faits} traduits sur ${autres.demandes} envoyés${autres.souci ? ` (incident : ${autres.souci})` : ''}.`);
+  const autres = await traduireEtrangers(bruts, etat.vus, sources, GW, Date.now(), (etat.veille && etat.veille.items) || []);
+  console.log(`Titres en d’autres langues : ${autres.nouveaux} nouveaux, ${autres.faits} traduits sur ${autres.demandes} envoyés${autres.enAnglais ? `, ${autres.repris} repris sur ${autres.enAnglais} rendus en anglais` : ''}${autres.souci ? ` (incident : ${autres.souci})` : ''}.`);
   const maintenant = Date.now(), r = GW.passage(etat, bruts, sante, sources, maintenant);
   const t = await traduire(r.veille.items, Object.fromEntries(sources.map(s => [s.id, s.langue])));
   if (t.faits || t.corriges) GW.reordonner(r, sources, maintenant);

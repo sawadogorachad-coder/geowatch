@@ -614,6 +614,9 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   const juge = (it, src) => src && src.etranger && it.f ? graviteTraduite(it.f, it.h, it.c, it.p) : gravite(it.t, it.h, it.c);
   /* Un média ukrainien ou iranien ne nomme pas toujours son pays : « l'armée russe a détruit un garage » se passe chez lui. */
   const CHEZ_LUI = { suspilne: ['UA', 'RU'], pravda_ua: ['UA', 'RU'], ukrinform: ['UA', 'RU'], interfax_ua: ['UA', 'RU'], irna: ['IR', 'US', 'IL'], isna: ['IR', 'US', 'IL'], tabnak: ['IR', 'US', 'IL'], iranintl: ['IR', 'US', 'IL'], iranwire: ['IR', 'US', 'IL'] };
+  /* « 39 terroristes parrainés par l'Inde tués », écrit un journal pakistanais : l'Inde est le parrain désigné, et non le lieu.
+     La règle ne vaut pas pour un pays qui combat loin de chez lui : un site russe écrit « des forces soutenues par Washington » à propos de la Syrie. « Pro-X » n'y figure pas : « des hommes pro-Maduro » agissent au Venezuela. */
+  const PARRAIN = / (?:parraine|soutenu|finance|arme|appuye|sponsorise|commandite|manipule)e?s? par (?:l'|(?:le|la|les|des) )?[a-z-]+| mandataires (?:de l'|de la |du |des |de )[a-z-]+/g;
   const AMERIQUE = mots("new york|manhattan|brooklyn|los angeles|texas|floride|californie|miami|mar-a-lago|chicago|us navy");
 
   /* ---------- ANALYSE D'UN ARTICLE ---------- */
@@ -635,6 +638,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     if (src.etranger) {
       if (present(T, AMERIQUE) && !poids.US) { poids.US = 3; zones[16] = (zones[16] || 0) + 3; }
       const q = CHEZ_LUI[src.id], cites = Object.keys(poids); if (q && !poids[q[0]] && cites.every(k => q.includes(k))) { poids[q[0]] = Math.max(.5, ...Object.values(poids)) + .5; const z = PAYS[q[0]].zone; zones[z] = (zones[z] || 0) + poids[q[0]]; }
+      if (src.local && PAYS[src.pays] && !FRAPPENT_LOIN.includes(src.pays) && cites.length && !poids[src.pays] && !present(T, AMERIQUE) && !RE_US.test(titre || '')) { const sans = T.replace(PARRAIN, ' '); if (sans !== T && !cites.some(k => compte(sans, PAYS[k].re))) { const z = PAYS[src.pays].zone; poids[src.pays] = Math.max(...Object.values(poids)) + .5; zones[z] = (zones[z] || 0) + poids[src.pays]; } }
     }
     // Le site officiel d'un État parle toujours de cet État, même quand son titre ne cite que le pays visité.
     if (src.type === 'Source officielle' && src.local && PAYS[src.pays]) { const max = Math.max(0, ...Object.values(poids)), z = PAYS[src.pays].zone, plus = max + .5 - (poids[src.pays] || 0); if (plus > 0) { poids[src.pays] = max + .5; zones[z] = (zones[z] || 0) + plus; } }
@@ -1100,6 +1104,8 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     const deja = new Set();
     // Un conflit qui entre dans la liste reçoit aussitôt les dépêches de la semaine qui le concernent, et elles sont comptées à leur jour.
     const integrer = (l, connus) => { const neufs = CONFLITS.filter(c => !connus.has(c.id)).map(c => c.id); if (neufs.length) l.forEach(it => { if (!S[it.s]) return; const e = S[it.s].etranger && it.f, x = analyser(e || it.t, e ? '' : it.r || '', S[it.s]); if (x.hors) return; neufs.forEach(c => { if (!x.conflits.includes(c) || it.c.includes(c)) return; it.c = CONFLITS.map(q => q.id).filter(q => q === c || it.c.includes(q)); const J = jours[it.d.slice(0, 10)]; if (J && !S[it.s].etranger) J.c[c] = (J.c[c] || 0) + 1; }); }); };
+    // Une dépêche étrangère gardée suit les règles du jour : sans cela, un titre retraduit ou un lieu corrigé attendrait sa sortie de l'archive. Ces médias ne comptent pas dans les courbes.
+    archive.forEach(it => { if (!S[it.s].etranger || !it.f) return; const x = analyser(it.f, '', S[it.s]); if (!x.hors && (x.pays.join() !== it.p.join() || x.conflits.join() !== it.c.join())) Object.assign(it, { p: x.pays, z: x.zone, h: x.theme, c: x.conflits }); });
     integrer([...archive.values()], dejaSuivis);
     let items = [...archive.values()].filter(it => {
       const double = it.s + ((S[it.s] || {}).etranger ? it.t : norm(it.t)); if (deja.has(double)) return false; deja.add(double);   // même titre, même source, autre lien

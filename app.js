@@ -484,7 +484,7 @@
     retenir({ oui: true, vus }); if (!m.vus) return notifier('Les alertes de GéoWatch sont activées', 'Un message comme celui-ci s’affichera quand un fait grave sera relevé.', { tag: 'gw-essai' });
     /* Pendant une crise, dix faits graves viennent du même pays : il ne reçoit qu'un message, qui porte le plus grave et dit combien d'autres suivent. */
     const lieux = new Map(); neufs.sort((a, b) => b.l - a.l || auSahel(b) - auSahel(a) || b.ms - a.ms).forEach(g => { const k = nomLieu(g.tete); if (!lieux.has(k)) lieux.set(k, []); lieux.get(k).push(g); }); const lots = [...lieux], n = lots.length > 4 ? 3 : 4, autres = lots.slice(n).reduce((s, [, l]) => s + l.length, 0);
-    lots.slice(0, n).forEach(([k, l]) => { const g = l[0], x = g.tete; notifier(`Alerte ${GW.NIVEAUX[g.l].toLowerCase()}\u00a0: ${k}`, `${titre(x)}\n${nomSource(x)}, ${x.i ? 'date non fournie' : quand(x.ms)}${g.n > 1 ? `. ${nb(g.n)} sources en parlent.` : ''}${l.length > 1 ? `\n${k}\u00a0: ${pluriel(l.length - 1, 'autre fait grave', 'autres faits graves')}.` : ''}`, { tag: 'gw-' + x.id, requireInteraction: g.l === 3 }, () => ouvrirFait(x.id)); });
+    lots.slice(0, n).forEach(([k, l]) => { const g = l[0], x = g.tete; notifier(`Alerte ${GW.NIVEAUX[g.l].toLowerCase()}\u00a0: ${k}`, `${titre(x)}\n${nomSource(x)}, ${x.i ? 'date non fournie' : quand(x.ms)}${g.n > 1 ? `. ${nb(g.n)} sources en parlent.` : ''}${l.length > 1 ? `\n${k}\u00a0: ${pluriel(l.length - 1, 'autre fait grave', 'autres faits graves')} dans GéoWatch.` : ''}`, { tag: 'gw-' + x.id, requireInteraction: g.l === 3 }, () => ouvrirArticle(x)); });
     if (autres) notifier(`${nb(autres)} autres alertes`, `${lots.slice(n).map(([k]) => k).slice(0, 5).join(', ')}${lots.length > n + 5 ? '…' : '.'} Clique ici pour les lire dans GéoWatch.`, { tag: 'gw-suite' }, () => ouvrirFait());
   }
   /* Deux onglets ouverts ne préviennent pas deux fois : le verrou les fait passer l'un après l'autre. Un second verrou, gardé tant que l'onglet vit, dissuade le navigateur de le mettre en pause. */
@@ -494,7 +494,10 @@
     k.request(SONNERIE, () => { passe = true; relever(); }).catch(e => { if (passe) console.error(e); else relever(); });
     eveil = eveil || k.request('gw_eveil', { mode: 'shared' }, () => new Promise(() => {})).catch(() => {});
   }
-  /* Un clic sur une notification montre le fait dans la page « Alertes », avec ses sources. */
+  /* Un clic sur une notification ouvre l'article d'origine dans un nouvel onglet, celui du média qu'elle nomme (demande de Rachad, 02/01/2027).
+     Si le navigateur bloque cet onglet, ou si l'adresse manque, le fait s'ouvre dans GéoWatch. `noopener` rendrait toujours « rien » : on coupe donc le lien entre les deux pages à la main. */
+  function ouvrirArticle(x) { const w = /^https?:\/\//i.test(x.u || '') && window.open(x.u, '_blank'); if (w) w.opener = null; else ouvrirFait(x.id); }
+  /* Montre un fait dans la page « Alertes », avec ses sources : depuis l'accueil, ou depuis la notification qui résume plusieurs pays. */
   function ouvrirFait(id, deplier) {
     montre = Date.now();
     /* La page du pays montre tous ses faits dépliés. Elle peut arriver après une transition, puis se refaire quand la liste entière est là : on cherche donc le fait jusqu'à le voir. */
@@ -509,7 +512,7 @@
   function bouton() {
     const b = $('#b-alertes'); if (!b) return; const e = actives() ? arret ? 'arret' : 'oui' : possible && Notification.permission === 'denied' ? 'bloque' : 'non', t = { oui: 'Alertes activées', arret: 'Les arrêter ?', bloque: 'Alertes bloquées', non: 'Recevoir les alertes' }[e];
     b.hidden = !possible; b.dataset.etat = e; b.setAttribute('aria-label', t);
-    b.title = t + (e === 'bloque' ? '. Clique pour savoir comment les autoriser.' : '\u00a0: une notification pour les alertes critiques du monde entier, et pour les alertes élevées qui touchent le Burkina Faso, le Mali ou le Niger. Un même pays ne donne qu’un message par relevé.'); b.lastElementChild.textContent = t;
+    b.title = t + (e === 'bloque' ? '. Clique pour savoir comment les autoriser.' : '\u00a0: une notification pour les alertes critiques du monde entier, et pour les alertes élevées qui touchent le Burkina Faso, le Mali ou le Niger. Un même pays ne donne qu’un message par relevé, et un clic sur ce message ouvre l’article.'); b.lastElementChild.textContent = t;
   }
   async function basculer() {
     const bloque = 'Ton navigateur bloque les notifications de GéoWatch. Pour les autoriser, clique sur l’icône placée à gauche de l’adresse du site.';
