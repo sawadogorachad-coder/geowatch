@@ -13,21 +13,21 @@
 <script>/* Les données de l'accueil partent en même temps que le programme, pour ne pas attendre l'un puis l'autre. */
 window.GW_AVANCE={};['accueil.json','stats-history.json','dossiers.json'].forEach(function(n){GW_AVANCE[n]=fetch('data/generated/'+n,{cache:'no-cache'}).catch(function(){return null})});</script>
 <!-- La règle de sécurité ci-dessus empêche le navigateur de repérer d’avance les programmes : sans ces lignes, il les charge l’un après l’autre et le site met plusieurs secondes de plus à s’ouvrir. Toute la liste du bas de page doit y figurer, avec le même « ?v= ». -->
-<link rel="preload" href="noyau.js?v=20270102b" as="script">
-<link rel="preload" href="sources.js?v=20270102b" as="script">
-<link rel="preload" href="fiches.js?v=20270102b" as="script">
-<link rel="preload" href="globe.js?v=20270102b" as="script">
-<link rel="preload" href="dessin.js?v=20270102b" as="script">
-<link rel="preload" href="noms.js?v=20270102b" as="script">
-<link rel="preload" href="app.js?v=20270102b" as="script">
-<link rel="preload" href="analyses.js?v=20270102b" as="script">
-<link rel="preload" href="stats.js?v=20270102b" as="script">
-<link rel="preload" href="gen.js?v=20270102b" as="script">
-<link rel="preload" href="methodo.js?v=20270102b" as="script">
-<link rel="preload" href="accueil.js?v=20270102b" as="script">
+<link rel="preload" href="noyau.js?v=20270102c" as="script">
+<link rel="preload" href="sources.js?v=20270102c" as="script">
+<link rel="preload" href="fiches.js?v=20270102c" as="script">
+<link rel="preload" href="globe.js?v=20270102c" as="script">
+<link rel="preload" href="dessin.js?v=20270102c" as="script">
+<link rel="preload" href="noms.js?v=20270102c" as="script">
+<link rel="preload" href="app.js?v=20270102c" as="script">
+<link rel="preload" href="analyses.js?v=20270102c" as="script">
+<link rel="preload" href="stats.js?v=20270102c" as="script">
+<link rel="preload" href="gen.js?v=20270102c" as="script">
+<link rel="preload" href="methodo.js?v=20270102c" as="script">
+<link rel="preload" href="accueil.js?v=20270102c" as="script">
 <link rel="preload" href="polices/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20270102b">
+<link rel="stylesheet" href="style.css?v=20270102c">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -53,18 +53,18 @@ window.GW_AVANCE={};['accueil.json','stats-history.json','dossiers.json'].forEac
 </header>
 <main id="vue" tabindex="-1"><p class="vide">Chargement de la veille…</p><noscript>GéoWatch a besoin de JavaScript pour s’afficher.</noscript></main>
 <div id="bulle" role="status"></div><div id="annonce" role="status"></div>
-<script src="noyau.js?v=20270102b"></script>
-<script src="sources.js?v=20270102b"></script>
-<script src="fiches.js?v=20270102b"></script>
-<script src="globe.js?v=20270102b"></script>
-<script src="dessin.js?v=20270102b"></script>
-<script src="noms.js?v=20270102b"></script>
-<script src="app.js?v=20270102b"></script>
-<script src="analyses.js?v=20270102b"></script>
-<script src="stats.js?v=20270102b"></script>
-<script src="gen.js?v=20270102b"></script>
-<script src="methodo.js?v=20270102b"></script>
-<script src="accueil.js?v=20270102b"></script>
+<script src="noyau.js?v=20270102c"></script>
+<script src="sources.js?v=20270102c"></script>
+<script src="fiches.js?v=20270102c"></script>
+<script src="globe.js?v=20270102c"></script>
+<script src="dessin.js?v=20270102c"></script>
+<script src="noms.js?v=20270102c"></script>
+<script src="app.js?v=20270102c"></script>
+<script src="analyses.js?v=20270102c"></script>
+<script src="stats.js?v=20270102c"></script>
+<script src="gen.js?v=20270102c"></script>
+<script src="methodo.js?v=20270102c"></script>
+<script src="accueil.js?v=20270102c"></script>
 <script>Promise.resolve().then(() => GWApp.demarrer()).catch(e => { console.error(e); document.getElementById('vue').innerHTML = '<p class="vide">GéoWatch n’a pas pu démarrer. Recharge la page ; si le message revient, mets ton navigateur à jour.</p>'; });</script>
 </body>
 </html>

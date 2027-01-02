@@ -224,11 +224,12 @@
      la veille ne vient que compléter, et rien n'est plus ancien : Rachad ouvrait le site sur des nouvelles d'avant-hier.
      Au-delà de trois alertes, seules les critiques entrent : les autres se lisent sous « Alertes », et la place revient à l'actualité importante. */
   /* Les faits qui comptent, où qu'ils se passent, rangés par heure. Un lieu en crise peut en prendre trois, les autres un seul : la guerre en Iran ne cache
-     pas l'attaque du même jour au Mozambique. Deux places restent à l'AES quand il s'y passe quelque chose. Deux titres qui disent la même chose n'en font qu'un. */
+     pas l'attaque du même jour au Mozambique. Deux places restent à l'AES quand il s'y passe quelque chose. À gravité égale, l'heure pèse plus que le nombre de médias :
+     le 02/01/2027, une attaque en Irak (42 morts, deux sources, une heure plus tôt) cédait sa place à une nouvelle de la veille que dix-neuf médias reprenaient. Deux titres qui disent la même chose n'en font qu'un. */
   function essentiel(n = 8) {
     const mnt = Date.parse(A.veille.genere), age = g => (mnt - g.tete.ms) / HEURE, foyer = {}, pris = [], par = {}, mots_ = g => GW.empreinte(titre(g.tete));
     A.groupes.forEach(g => { if (g.l && age(g) <= 24) { const k = nomLieu(g.tete); foyer[k] = (foyer[k] || 0) + 1; } });
-    const note = g => g.l * 3 + Math.min(g.n, 8) / 2 + (g.c.length ? 1 : 0) - age(g) / 8, possible = h => A.groupes.filter(g => age(g) <= h && (g.l || g.n >= 3 && g.tete.h || groupeAES(g))).map(vitrine).sort((a, b) => note(b) - note(a));
+    const note = g => g.l * 3 + Math.min(g.n, 6) / 3 + (g.c.length ? 1 : 0) - age(g) / 8, possible = h => A.groupes.filter(g => age(g) <= h && (g.l || g.n >= 3 && g.tete.h || groupeAES(g))).map(vitrine).sort((a, b) => note(b) - note(a));
     const semblable = (x, y) => { const c = x.filter(m => y.includes(m)).length; return c >= 3 && c / Math.min(x.length, y.length) >= .5; };
     const ajouter = (l, max) => { for (const g of l) { if (pris.length >= max) return; const k = nomLieu(g.tete), q = mots_(g); if (pris.some(p => p.tete.id === g.tete.id || semblable(mots_(p), q)) || (par[k] || 0) >= (foyer[k] >= 12 ? 3 : foyer[k] >= 6 ? 2 : 1)) continue; par[k] = (par[k] || 0) + 1; pris.push(g); } };
     const jour = possible(24); ajouter(jour.filter(g => groupeAES(g) && (g.l || g.n > 1)), 2); ajouter(jour, n); if (pris.length < n) ajouter(possible(48), n);
