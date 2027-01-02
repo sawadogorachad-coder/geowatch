@@ -35,12 +35,14 @@
     c_cub: ['#ECE9ED', '#DDD8E0', '#ABAFBE', '#C49AC6', '#4F2354', '#3C1C40', '#70337A']
   };
   D.matiere = id => { const [papier, terre, eau, dessus, taille, tranche, accent] = MATIERES[id] || MATIERES.neutre; return { papier, terre, eau, dessus, taille, tranche, accent, strate: dessus, cote: '#FAFBFA', fleuve: '#7FA3AE', fleuveHaut: '#215E76', ombre: '#7D8B86', voile: .34, rainure: '#FBF8EE', arete: tranche, lettre: '#1C2422', voisin: '#525F5B', surPlaque: tranche, hachure: '#8D9994', encre: '#1B211F', encre2: '#4A5552' }; };
-  D.ecran = clair => clair
-    ? { papier: '#fbfaf6', terre: '#e3e8e4', eau: '#a9c1c8', dessus: '#8fc4d2', taille: '#0f4a5e', tranche: '#0d3f50', accent: '#0b6a8a', strate: '#8fc4d2', cote: '#ffffff', fleuve: '#6fa3b3', fleuveHaut: '#0b5a75', ombre: '#7f969b', voile: .34, rainure: '#ffffff', arete: '#0d3f50', lettre: '#092631', voisin: '#4d666f', surPlaque: '#06303d', hachure: '#8fa3a8', encre: '#092631', encre2: '#3d5862' }
-    : { papier: '#061c25', terre: '#0e303d', eau: '#1b4757', dessus: '#8fd3e6', taille: '#0e4a5e', tranche: '#0f4254', accent: '#72c6e0', strate: '#4f9db3', cote: '#2a5767', fleuve: '#3f7f95', fleuveHaut: '#0a4f68', ombre: '#020f15', voile: .55, rainure: '#dff4fa', arete: '#04161d', lettre: '#f5f1e8', voisin: '#8fb0b9', surPlaque: '#04202b', hachure: '#3d6b7b', encre: '#f5f1e8', encre2: '#c9d8d8' };
+  const ECRANS = { brume: {"papier": "#d2dedd", "terre": "#b7c8ca", "eau": "#4f8f9f", "dessus": "#eab04a", "taille": "#5c3907", "tranche": "#8c5a0c", "accent": "#8c5a0c", "strate": "#eab04a", "cote": "#e6efee", "fleuve": "#2f7f96", "fleuveHaut": "#7a4f06", "ombre": "#16343d", "voile": 0.4, "rainure": "#fff3d2", "arete": "#8c5a0c", "lettre": "#08242d", "voisin": "#36535c", "surPlaque": "#241703", "hachure": "#5f8088", "encre": "#08242d", "encre2": "#24434c"}, sable: {"papier": "#e5dac3", "terre": "#d3c5a5", "eau": "#5c95a0", "dessus": "#dd8a52", "taille": "#57200a", "tranche": "#8b3d15", "accent": "#7a6200", "strate": "#dd8a52", "cote": "#f4ecd9", "fleuve": "#2f7c90", "fleuveHaut": "#7a2f0c", "ombre": "#3a2f1c", "voile": 0.4, "rainure": "#ffe8d4", "arete": "#8b3d15", "lettre": "#1b2422", "voisin": "#504f40", "surPlaque": "#260d03", "hachure": "#8b7f60", "encre": "#1b2422", "encre2": "#3d4239"} };   // les couleurs des cartes sur les fonds sable et brume
+  D.ecran = clair => clair && ECRANS[document.documentElement.dataset.fond] ? ECRANS[document.documentElement.dataset.fond] : clair
+    ? { papier: '#fbfaf6', terre: '#e6e9e4', eau: '#bcd2d6', dessus: '#e3c070', taille: '#6e4a0a', tranche: '#a87c22', accent: '#a87c22', strate: '#e9bf55', cote: '#ffffff', fleuve: '#7fb0bd', fleuveHaut: '#9a6f1c', ombre: '#5d7278', voile: .3, rainure: '#fffaf0', arete: '#a87c22', lettre: '#092631', voisin: '#5b727a', surPlaque: '#2a1c04', hachure: '#9fb0b4', encre: '#092631', encre2: '#3d5862' }
+    : { papier: '#061c25', terre: '#0f323f', eau: '#2a6274', dessus: '#e6c883', taille: '#5f3d08', tranche: '#7c5c2c', accent: '#efd070', strate: '#c99a3c', cote: '#24505f', fleuve: '#3a7488', fleuveHaut: '#a87f33', ombre: '#000a0f', voile: .6, rainure: '#fff4d2', arete: '#8a6224', lettre: '#f5f1e8', voisin: '#8fb0b9', surPlaque: '#2a1c04', hachure: '#3d6b7b', encre: '#f5f1e8', encre2: '#c9d8d8' };
 
   /* ---------- OUTILS ---------- */
   const toile = (w, h, k, lire) => { const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d', lire ? { willReadFrequently: true } : undefined); g.scale(k, k); return [c, g]; };
+  const meler = (a, b, t) => '#' + [1, 3, 5].map(n => Math.round(parseInt(a.slice(n, n + 2), 16) * (1 - t) + parseInt(b.slice(n, n + 2), 16) * t).toString(16).padStart(2, '0')).join('');
   const emprise = L => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const r of L) for (const q of r) { if (q[0] < a) a = q[0]; if (q[0] > c) c = q[0]; if (q[1] < b) b = q[1]; if (q[1] > d) d = q[1]; } return [a, b, c, d]; };
   const borne = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
   function flou(a, w, h, r) {   // trois passes de moyenne glissante : la gravure se bombe près des bords
@@ -70,7 +72,7 @@
   /* ---------- LA CARTE GRAVÉE ----------
      o : w, h (taille), P (couleurs), k (points par pixel), leve (pays levés), ht (épaisseur), marge, noms, villes, isole (la plaque seule), fondu (les bords s'effacent). */
   D.carte = function (id, o) {
-    const C = D.cartes[id]; if (!C) return null; const P = o.P, w = o.w, h = o.h, k = o.k || 2, H = (o.ht === undefined ? 20 : o.ht) * (o.isole ? 1 : RELIEF[id] || 1), ec = o.ecrase || 1;
+    const C = D.cartes[id]; if (!C) return null; const P = o.P, w = o.w, h = o.h, k = o.k || 2, H = (o.ht === undefined ? 20 : o.ht) * .5 * (o.isole ? 1 : RELIEF[id] || 1), ec = o.ecrase || 1;
     const leve = o.leve && o.leve.length ? o.leve : C.pays.filter(p => p.coeur).map(p => p.c), f = Math.cos((C.b[1] + C.b[3]) / 2 * Math.PI / 180), tout = C.b, cadre = C.pays.filter(p => (o.cadre || leve).includes(p.c));
     const cle = emprise((cadre.length ? cadre : C.pays.filter(p => p.coeur)).flatMap(p => p.r)), M = { h: 24, d: 24, b: 24, g: 24, ...o.marge }; if (!o.isole) M.g += (RECUL[id] || 0) * Math.min(1, w / 760);   // la Syrie se décale vers la droite : ses voisins à nommer sont à l'ouest
     const large = w / ((tout[2] - tout[0]) * f), plein = Math.max(large, h / ((tout[3] - tout[1]) * ec)), tient = Math.min((w - M.g - M.d) / ((cle[2] - cle[0]) * f), (h - M.h - M.b - H) / ((cle[3] - cle[1]) * ec));
@@ -94,7 +96,7 @@
 
     if (!o.isole) {
       const terre = chemin(C.pays, 0), rive = chemin(C.pays, 0, 2.2), [c2, g2] = toile(w, h, k); g2.lineJoin = 'round';
-      const L = o.eaux || [4, 9.5, 17, 27, 40]; for (let i = L.length - 1; i >= 0; i--) { g2.globalCompositeOperation = 'source-over'; g2.strokeStyle = P.eau; g2.globalAlpha = 1 - i / (L.length + 1); g2.lineWidth = 2 * L[i] + .8; g2.stroke(rive); g2.globalAlpha = 1; g2.globalCompositeOperation = 'destination-out'; g2.lineWidth = 2 * L[i] - .8; g2.stroke(rive); }
+      g2.lineCap = 'round'; g2.strokeStyle = P.eau; g2.globalAlpha = .075; for (let l = 118; l > 2; l -= l > 56 ? 11 : 4.5) { g2.lineWidth = l; g2.stroke(rive); }
       g.drawImage(c2, 0, 0, w, h); g.fillStyle = P.terre; g.fill(terre); g.strokeStyle = P.cote; g.lineWidth = .9; g.stroke(terre);
       if (C.fleuves.length) { g.strokeStyle = P.fleuve; g.lineWidth = o.fleuve || 1.6; for (const q of C.fleuves) { g.beginPath(); q[1].forEach((t, i) => i ? g.lineTo(X(t[0]), Y(t[1])) : g.moveTo(X(t[0]), Y(t[1]))); g.stroke(); } }
     }
@@ -177,29 +179,20 @@
     c.dispute = vus.length > 0;   // la légende ne parle de hachures que si l'image en montre
 
     /* L'ombre est un voile uni : les hachures ne disent qu'une chose, un territoire disputé. */
-    if (hauts.length && H > 0 && o.ombre !== 0) { const [c3, g3] = toile(w, h, k), som = chemin(hauts, 0, 1.5), L = H * 1.1, n = Math.max(6, Math.round(L / 1.4)); g3.fillStyle = P.ombre; for (let i = 1; i <= n; i++) { g3.save(); g3.translate(L * i / n, L * .42 * i / n); g3.fill(som); g3.restore(); } g.globalAlpha = P.voile; g.drawImage(c3, 0, 0, w, h); g.globalAlpha = 1; }
+    if (hauts.length && H > 0 && o.ombre !== 0) { g.save(); g.shadowColor = P.ombre + (P.voile > .5 ? 'd9' : '66'); g.shadowBlur = Math.max(10, H * 2.6) * k; g.shadowOffsetX = (6000 + H * .5) * k; g.shadowOffsetY = H * 1.1 * k; g.translate(-6000, 0); g.fillStyle = '#000'; g.fill(chemin(hauts, 0, 1.5)); g.restore(); }
     if (vus.length) { const q = chemin(vus, 0); g.fillStyle = trames(g, P.hachure, 2.6, k); g.fill(q); g.setLineDash([4, 3]); g.strokeStyle = P.voisin; g.lineWidth = 1; g.stroke(q); g.setLineDash([]); }
 
     if (hauts.length) {
       if (H > 0) {
-        g.fillStyle = P.tranche; g.fill(chemin(hauts, 0)); g.fill(flanc(hauts, H)); g.strokeStyle = P.strate; g.lineWidth = .7; for (let j = 0; j < H - 3; j += 5) { g.globalAlpha = j % 10 ? .4 : .75; g.stroke(chemin(hauts, j)); } g.globalAlpha = 1;
+        g.fillStyle = P.encre === '#1B211F' ? meler(P.tranche, P.dessus, .42) : P.tranche; g.fill(chemin(hauts, 0)); g.fill(flanc(hauts, H));
       }
-      const dessus = chemin(hauts, H); g.fillStyle = P.dessus; g.fill(dessus);
+      const dessus = chemin(hauts, H), zz = emprise(hauts.flatMap(q => traces(q, .8))), jour = g.createLinearGradient(zz[0], zz[1] - H, zz[0] + (zz[2] - zz[0]) * .35, zz[3]); jour.addColorStop(0, meler(P.dessus, '#ffffff', .14)); jour.addColorStop(.55, P.dessus); jour.addColorStop(1, meler(P.dessus, P.taille, .15)); g.fillStyle = jour; g.fill(dessus);
       const [m, gm] = toile(w, h, 1); gm.fillStyle = '#000'; gm.fill(dessus); const px = gm.getImageData(0, 0, m.width, m.height).data, W = m.width, Q = m.height, R = new Float32Array(W * Q); for (let i = 0; i < R.length; i++) R[i] = px[i * 4 + 3] / 255;
-      const r = Math.max(3, Math.round(Math.min(w, h) * .036)), F = flou(R, W, Q, r), A = r * .9, pas = o.pas || 5.6, lit = (t, x, y) => t[Math.max(0, Math.min(Q - 1, y | 0)) * W + Math.max(0, Math.min(W - 1, x | 0))];
-      g.save(); g.clip(dessus); g.fillStyle = P.taille;
-      for (let y0 = -A; y0 < h + A * 2; y0 += pas) {
-        let av = null, vu = false; for (let x = 0; x < w && !vu; x += 3) vu = lit(R, x, y0) > 0 || lit(R, x, y0 + A) > 0 || lit(R, x, y0 - A) > 0; if (!vu) continue; g.beginPath();
-        for (let x = 0; x <= w; x += 2) {
-          const y = y0 - A * (lit(F, x, y0) - .5), d = r * .8, p = lit(F, x + d, y + d) - lit(F, x - d, y - d); let e = pas * Math.max(.05, Math.min(.8, .17 - .85 * p));
-          for (const b of reserves) { const u = Math.max(b[0] - x, x - b[2], 0) / (b[4] || 34), v = Math.max(b[1] - y, y - b[3], 0) / (b[4] || 13), q = Math.hypot(u, v); if (q < 1) e *= q * q * (3 - 2 * q); }
-          if (av && (e > 0 || av[2] > 0)) { g.moveTo(av[0], av[1] - av[2] / 2); g.lineTo(x, y - e / 2); g.lineTo(x, y + e / 2); g.lineTo(av[0], av[1] + av[2] / 2); g.closePath(); } av = [x, y, e];
-        }
-        g.fill();
-      }
-      g.restore();
+      const r1 = Math.max(1, Math.round(Math.min(w, h) * .006)), r2 = Math.max(3, Math.round(Math.min(w, h) * .04)), F1 = flou(R, W, Q, r1), F2 = flou(R, W, Q, r2), im = gm.createImageData(W, Q), rgb = n => parseInt(P.taille.slice(n, n + 2), 16), T0 = [rgb(1), rgb(3), rgb(5)];
+      for (let y = 1; y < Q - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!R[i]) continue; const v = (F1[i + W + 1] - F1[i - W - 1]) * r1 * .5 + (F2[i + W + 1] - F2[i - W - 1]) * r2 * .17, a = Math.min(.5, Math.abs(v)), q = i * 4; im.data[q] = v > 0 ? 255 : T0[0]; im.data[q + 1] = v > 0 ? 250 : T0[1]; im.data[q + 2] = v > 0 ? 235 : T0[2]; im.data[q + 3] = a * 255; }
+      gm.putImageData(im, 0, 0); g.save(); g.clip(dessus); g.drawImage(m, 0, 0, w, h); g.restore();
       if (C.fleuves.length && !o.isole) { g.save(); g.clip(dessus); for (const [col, l] of [[P.dessus, (o.fleuve || 1.6) + 3], [P.fleuveHaut, (o.fleuve || 1.6) + .4]]) { g.strokeStyle = col; g.lineWidth = l; for (const q of C.fleuves) { g.beginPath(); q[1].forEach((t, i) => i ? g.lineTo(X(t[0]), Y(t[1]) - H) : g.moveTo(X(t[0]), Y(t[1]) - H)); g.stroke(); } } g.restore(); }
-      const fin = o.isole && Math.min(w, h) < 120 ? .55 : 1; g.strokeStyle = P.rainure; g.lineWidth = 1.7 * fin; g.save(); g.clip(dessus); g.stroke(dessus); g.restore(); g.strokeStyle = P.arete; g.lineWidth = .7 * fin; g.stroke(dessus);
+      const fin = o.isole && Math.min(w, h) < 120 ? .55 : 1; g.strokeStyle = P.rainure; g.lineWidth = 1.5 * fin; g.globalAlpha = .8; g.save(); g.clip(dessus); g.stroke(dessus); g.restore(); g.globalAlpha = 1;
     }
     /* Les bords s'effacent : l'image se fond dans la page sans dessiner de rectangle. */
     if (o.fondu) { g.globalCompositeOperation = 'destination-in'; const z = o.fondu; for (const [a, b, c1, d, t] of [[0, 0, w, 0, w], [0, 0, 0, h, h]]) { const q = g.createLinearGradient(a, b, c1, d), n = c1 ? [z[3], z[1]] : [z[0], z[2]], r = c1 ? [0, 0] : vide; for (let i = 0; i <= 8; i++) { const u = i / 8, e = u * u * (3 - 2 * u); if (n[0]) q.addColorStop(Math.min(.5, (r[0] + n[0] * u) / t), `rgba(0,0,0,${e})`); if (n[1]) q.addColorStop(Math.max(.5, 1 - (r[1] + n[1] * u) / t), `rgba(0,0,0,${e})`); } if (!n[0]) q.addColorStop(0, '#000'); if (!n[1]) q.addColorStop(1, '#000'); g.fillStyle = q; g.fillRect(0, 0, w, h); } g.globalCompositeOperation = 'source-over'; }
@@ -221,17 +214,16 @@
   const EPAIS = [20, 11, 5];
   /* Les scénarios : des chemins qui partent d'aujourd'hui. Plus le trait est épais, plus le scénario est probable. lignes : [{ y, k }] ; k va de 0 (le plus probable) à 2. */
   D.chemins = function (w, h, lignes, o) {
-    const [c, g] = toile(w, h, o.k || 2), n = lignes.length; let y0 = lignes[0].y - EPAIS[lignes[0].k] / 2; const dep = lignes.map(l => { const y = y0 + EPAIS[l.k] / 2; y0 += EPAIS[l.k] + 3; return y; });
-    for (let i = n - 1; i >= 0; i--) { const l = lignes[i], e = EPAIS[l.k], x = o.coude + (n - 1 - i) * 21, b = 17, col = o.cols[l.k]; trait(g, i && l.y - dep[i] > b * 2 ? [[0, dep[i]], [x - b, dep[i]], [x, dep[i] + b], [x, l.y - b], [x + b, l.y], [w - o.droite, l.y]] : [[0, dep[i]], [x - b, dep[i]], [x + b, l.y], [w - o.droite, l.y]], e, col, 2); }
-    return c;
+    const [c, g] = toile(w, h, o.k || 2), x = 9, R = 16, y0 = lignes[0].y, X = w - 16, col = o.cols[0]; g.strokeStyle = g.fillStyle = col; g.lineCap = 'round';
+    lignes.forEach((l, i) => { const e = [3, 2, 1.3][l.k], a = [7, 6, 6][l.k]; g.globalAlpha = [1, .85, .7][l.k]; g.lineWidth = e; g.beginPath(); g.moveTo(x, y0); if (i) { g.lineTo(x, l.y - R); g.quadraticCurveTo(x, l.y, x + R, l.y); } g.lineTo(X - a - 4, l.y); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1.8; g.beginPath(); g.arc(X, l.y, a, 0, 7); g.stroke(); if (l.k < 2) { g.beginPath(); g.arc(X, l.y, l.k ? 2.6 : a, 0, 7); g.fill(); } });
+    g.beginPath(); g.arc(x, y0, 4.5, 0, 7); g.fill(); return c;
   };
   /* Les causes : autant de traits, partis de chaque ligne, qui se rejoignent et débouchent sur la clé de lecture. ys : départs ; yc : arrivée. */
   D.faisceau = function (w, h, ys, yc, o) {
     if (!ys.length) return null;
-    const [c, g] = toile(w, h, o.k || 2), n = ys.length, e = 4, pas = 8, b = 10, fin = w - 20;
-    const Z = ys.map((_, i) => yc + (i - (n - 1) / 2) * pas);   // ceux qui descendent sont les premiers ; le plus éloigné tourne le plus près de la flèche, si bien qu'aucun trait n'en croise un autre
-    ys.forEach((y, i) => { const z = Z[i], v = z > y ? 1 : -1, x = fin - 16 - (v > 0 ? i : n - 1 - i) * pas, s = Math.abs(z - y), col = o.cols[i % o.cols.length]; trait(g, s < 2 ? [[0, y], [fin, z]] : s > 2 * b ? [[0, y], [x - b, y], [x, y + b * v], [x, z - b * v], [x + b, z], [fin, z]] : [[0, y], [x - s / 2, y], [x + s / 2, z], [fin, z]], e, col); });
-    const a = n * pas / 2 + 8; g.fillStyle = o.cols[0]; g.beginPath(); g.moveTo(fin - 1, yc - a); g.lineTo(w, yc); g.lineTo(fin - 1, yc + a); g.closePath(); g.fill(); return c;
+    const [c, g] = toile(w, h, o.k || 2), X = w - 15, col = o.cols[0]; g.strokeStyle = g.fillStyle = col; g.lineCap = 'round';
+    for (const y of ys) { const q = g.createLinearGradient(0, 0, X, 0); q.addColorStop(0, col + '55'); q.addColorStop(1, col); g.strokeStyle = q; g.lineWidth = 1.7; g.beginPath(); g.moveTo(6, y); g.bezierCurveTo(X * .55, y, X * .45, yc, X, yc); g.stroke(); g.beginPath(); g.arc(4, y, 2.8, 0, 7); g.fill(); }
+    g.beginPath(); g.arc(X, yc, 5.5, 0, 7); g.fill(); g.globalAlpha = .35; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.arc(X, yc, 11, 0, 7); g.stroke(); g.globalAlpha = 1; return c;
   };
   /* Le calendrier des points à surveiller : une bande gravée par point, sur les mois qu'il cite. l : [{ y, de, a }], en millisecondes. */
   D.calendrier = function (w, h, l, P, k) {
@@ -239,21 +231,18 @@
     const [c, g] = toile(w, h, k || 2), j0 = new Date(Math.min(...l.map(q => q.de))), j1 = new Date(Math.max(...l.map(q => q.a))), mois = []; for (let y = j0.getUTCFullYear(), m = j0.getUTCMonth(); ; m++) { const t = Date.UTC(y, m, 1); mois.push(t); if (!(t < +j1) || mois.length > 600) break; }
     const t0 = mois[0], t1 = mois[mois.length - 1], X = t => 1 + (t - t0) / (t1 - t0) * (w - 2); g.font = '600 15px Rajdhani, Bahnschrift, sans-serif'; g.textBaseline = 'top'; const large = (w - 2) / (mois.length - 1), saut = large > 44 ? 1 : Math.ceil(86 / large), place = large * saut;   // une échéance lointaine serre les mois : on n'en nomme alors qu'un sur quelques-uns
     mois.forEach((t, i) => { if (large < 9 && i % saut) return; g.strokeStyle = P.eau; g.lineWidth = 1; g.beginPath(); g.moveTo(X(t), i % saut ? 22 : 0); g.lineTo(X(t), h); g.stroke(); if (i < mois.length - 1) { if (i % saut) return; const d = new Date(t), n = d.toLocaleDateString('fr-FR', { month: saut < 2 && place > 74 ? 'long' : 'short', timeZone: 'UTC' }) + (saut > 1 || place > 104 && (!i || !d.getUTCMonth()) ? ' ' + d.getUTCFullYear() : ''); g.fillStyle = P.encre; if (t < t1 && X(t) + 7 + g.measureText(n).width < w) g.fillText(n, X(t) + 7, 0); } });
-    g.fillStyle = P.accent; for (const q of l) for (let i = 0; i < 5; i++) g.fillRect(X(q.de), q.y - 10 + i * 4.6, Math.max(8, X(q.a) - X(q.de)), 1 + i * .55); return c;
+    g.fillStyle = P.accent; for (const q of l) { g.beginPath(); g.roundRect(X(q.de), q.y - 6, Math.max(10, X(q.a) - X(q.de)), 10, 5); g.fill(); } return c;
   };
   /* Des barres qui partent du même bord. l : [{ y, v }]. */
-  D.barres = function (w, h, l, P, k) { const [c, g] = toile(w, h, k || 2), m = Math.max(1, ...l.map(q => q.v)); for (const q of l) { const L = Math.max(3, q.v / m * w); g.fillStyle = P.accent; for (let i = 0; i < 5; i++) g.fillRect(0, q.y - 9 + i * 4, L, 1 + i * .5); } return c; };
+  D.barres = function (w, h, l, P, k) { const [c, g] = toile(w, h, k || 2), m = Math.max(1, ...l.map(q => q.v)); for (const q of l) { const L = Math.max(3, q.v / m * w); g.fillStyle = P.accent; g.beginPath(); g.roundRect(0, q.y - 5, L, 10, 5); g.fill(); } return c; };
   /* Les dates, à leur place sur une règle à l'échelle du temps. ys : hauteur de chaque ligne de texte. */
   D.regle = function (w, h, dates, ys, P, k) {
     if (!dates.length) return null;
-    const [c, g] = toile(w, h, k || 2), t = dates.map(d => +new Date(d + 'T12:00Z')), a0 = new Date(t[0]).getUTCFullYear(), a1 = new Date(t[t.length - 1]).getUTCFullYear() + 1, an = y => Date.UTC(y, 0, 1), Y = v => 8 + (v - an(a0)) / (an(a1) - an(a0)) * (h - 16), X = 44, pas = [1, 2, 5, 10, 20].find(q => q * (h - 16) / (a1 - a0) >= 34) || 25;
-    g.strokeStyle = P.encre; g.fillStyle = P.encre2; g.font = '600 13px Rajdhani, Bahnschrift, sans-serif'; g.textBaseline = 'middle'; g.lineWidth = 1;
-    for (let y = a0; y <= a1; y++) { const q = Y(an(y)), gr = y === a0 || y % pas === 0 && q - Y(an(a0)) >= 17; if (a1 - a0 > 24 && !gr && (y % 5 || pas > 5)) continue; g.beginPath(); g.moveTo(X - (gr ? 11 : 6), q); g.lineTo(X, q); g.stroke(); if (gr) g.fillText(y, 2, q + .5); }
-    g.lineWidth = 2; g.beginPath(); g.moveTo(X, 8); g.lineTo(X, h - 8); g.stroke(); g.lineWidth = 1.1;
-    t.forEach((v, i) => { const q = Y(v); g.strokeStyle = P.accent; g.beginPath(); g.moveTo(X, q); g.lineTo(X + 12, q); g.lineTo(w - 22, ys[i]); g.lineTo(w - 6, ys[i]); g.stroke(); g.fillStyle = P.dessus; g.strokeStyle = P.tranche; g.beginPath(); g.arc(X, q, 3.4, 0, 7); g.fill(); g.stroke(); }); return c;
+    const [c, g] = toile(w, h, k || 2), X = w - 20; g.strokeStyle = P.eau; g.lineWidth = 2; g.beginPath(); g.moveTo(X, ys[0]); g.lineTo(X, ys[ys.length - 1]); g.stroke(); g.textBaseline = 'middle'; g.textAlign = 'right'; g.font = '600 19px Rajdhani, Bahnschrift, sans-serif'; let an = '';
+    dates.forEach((d, i) => { g.fillStyle = P.papier; g.beginPath(); g.arc(X, ys[i], 8, 0, 7); g.fill(); g.fillStyle = P.accent; g.beginPath(); g.arc(X, ys[i], d.slice(0, 4) === an ? 3.6 : 5.4, 0, 7); g.fill(); if (d.slice(0, 4) !== an) { an = d.slice(0, 4); g.fillStyle = P.encre; g.fillText(an, X - 16, ys[i] + 1); } }); return c;
   };
   /* Le niveau de confiance : trois feuilles superposées, pleines autant que l'analyse est sûre. */
   D.degre = mot => ({ __proto__: null, faible: 1, moyen: 2, moyenne: 2, 'élevé': 3, 'élevée': 3 }[String(mot || '').trim().toLowerCase()] || 0);
-  D.confiance = function (mot, P, k) { const n = D.degre(mot); if (!n) return null; const [c, g] = toile(40, 26, k || 3); for (let i = 0; i < 3; i++) { const y = 22 - i * 6.5; g.beginPath(); g.moveTo(1, y); g.lineTo(13, y - 5); g.lineTo(39, y - 5); g.lineTo(27, y); g.closePath(); if (i < n) { g.fillStyle = P.dessus; g.fill(); } g.strokeStyle = i < n ? P.tranche : P.eau; g.lineWidth = 1; g.stroke(); } return c; };
+  D.confiance = function (mot, P, k) { const n = D.degre(mot); if (!n) return null; const [c, g] = toile(40, 26, k || 3); for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(6 + i * 13, 13, 4.6, 0, 7); g.lineWidth = 1.6; g.fillStyle = g.strokeStyle = i < n ? P.accent : P.eau; if (i < n) g.fill(); g.stroke(); } return c; };
   D.aplat = col => { const [c, g] = toile(4, 4, 1); g.fillStyle = col; g.fillRect(0, 0, 4, 4); return c; };
 })();

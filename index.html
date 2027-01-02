@@ -4,28 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Seuls les fichiers du site ont le droit de s’exécuter. Les trois « sha256 » sont les empreintes des trois programmes écrits dans cette page : modifier l’un d’eux oblige à recalculer la sienne (voir CLAUDE.md). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/rZHN50olwcalHDY6rOxgihUmSwD3Z7kP0EBeuwPBNU=' 'sha256-g2CZtqMzgDf5KRNFA3Aa4TL2oMqtyTpuZdMe2sf6GNU=' 'sha256-RhNOMcpXw1tQ1EsfMXH+KiSmCPvGY+QN4wN91gJGqzM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MG7sSmT5MaR0jiwkoQ+tXl43m9bXa+tFYLufxY4VsVE=' 'sha256-g2CZtqMzgDf5KRNFA3Aa4TL2oMqtyTpuZdMe2sf6GNU=' 'sha256-RhNOMcpXw1tQ1EsfMXH+KiSmCPvGY+QN4wN91gJGqzM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GéoWatch, veille géopolitique</title>
 <meta name="description" content="Veille géopolitique du Sahel et du monde, lue depuis le Burkina Faso.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23061c25'/%3E%3Cpath d='M22.500 11.500A8 8 0 1 0 24 17h-7' fill='none' stroke='%23f5f1e8' stroke-width='3'/%3E%3Cpath d='M0 30.500h32' stroke='%23c9a227' stroke-width='3'/%3E%3C/svg%3E">
-<script>var t='sombre';try{if(localStorage.getItem('gw_theme')==='clair')t='clair'}catch(e){}document.documentElement.dataset.theme=t</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 -3 38 38'%3E%3Crect x='-3' y='-3' width='38' height='38' rx='8' fill='%23061c25'/%3E%3Cpath d='M25.200 7.600A12.400 12.400 0 1 0 28.400 16' fill='none' stroke='%23f5f1e8' stroke-width='3.400'/%3E%3Cpath d='M28.400 16H16' stroke='%23efd070' stroke-width='3.400'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23efd070'/%3E%3C/svg%3E">
+<script>(d=>{let f='sable';try{f=localStorage.getItem('gw_couleur')||f}catch(e){}if(!['sable','brume','nuit'].includes(f))f='sable';d.fond=f;d.theme=f==='nuit'?'sombre':'clair'})(document.documentElement.dataset)</script>
 <script>/* Les données de l'accueil partent en même temps que le programme, pour ne pas attendre l'un puis l'autre. */
 window.GW_AVANCE={};['accueil.json','stats-history.json','dossiers.json'].forEach(function(n){GW_AVANCE[n]=fetch('data/generated/'+n,{cache:'no-cache'}).catch(function(){return null})});</script>
 <!-- La règle de sécurité ci-dessus empêche le navigateur de repérer d’avance les programmes : sans ces lignes, il les charge l’un après l’autre et le site met plusieurs secondes de plus à s’ouvrir. Toute la liste du bas de page doit y figurer, avec le même « ?v= ». -->
-<link rel="preload" href="noyau.js?v=20270102a" as="script">
-<link rel="preload" href="sources.js?v=20270102a" as="script">
-<link rel="preload" href="fiches.js?v=20270102a" as="script">
-<link rel="preload" href="globe.js?v=20270102a" as="script">
-<link rel="preload" href="dessin.js?v=20270102a" as="script">
-<link rel="preload" href="app.js?v=20270102a" as="script">
-<link rel="preload" href="analyses.js?v=20270102a" as="script">
-<link rel="preload" href="stats.js?v=20270102a" as="script">
-<link rel="preload" href="gen.js?v=20270102a" as="script">
-<link rel="preload" href="methodo.js?v=20270102a" as="script">
+<link rel="preload" href="noyau.js?v=20270102b" as="script">
+<link rel="preload" href="sources.js?v=20270102b" as="script">
+<link rel="preload" href="fiches.js?v=20270102b" as="script">
+<link rel="preload" href="globe.js?v=20270102b" as="script">
+<link rel="preload" href="dessin.js?v=20270102b" as="script">
+<link rel="preload" href="noms.js?v=20270102b" as="script">
+<link rel="preload" href="app.js?v=20270102b" as="script">
+<link rel="preload" href="analyses.js?v=20270102b" as="script">
+<link rel="preload" href="stats.js?v=20270102b" as="script">
+<link rel="preload" href="gen.js?v=20270102b" as="script">
+<link rel="preload" href="methodo.js?v=20270102b" as="script">
+<link rel="preload" href="accueil.js?v=20270102b" as="script">
 <link rel="preload" href="polices/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20270102a">
+<link rel="stylesheet" href="style.css?v=20270102b">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -39,29 +41,30 @@ window.GW_AVANCE={};['accueil.json','stats-history.json','dossiers.json'].forEac
 </svg>
 <canvas id="globe" aria-hidden="true"></canvas>
 <header id="bandeau">
-  <a class="marque" href="#/">GéoWatch</a>
+  <a class="marque" href="#/"><svg class="signe" viewBox="0 0 32 32" aria-hidden="true"><path class="g" d="M25.2 7.6A12.4 12.4 0 1 0 28.4 16"/><path class="t" d="M28.400 16H16"/><circle cx="16" cy="16" r="3.700"/></svg>GéoWatch</a>
   <nav id="menu" aria-label="Navigation principale"><div class="rail">
     <a href="#/" data-p=" alertes depeches">Actualité</a>
-    <a href="#/dossiers" data-p="dossiers">Priorités<span class="grand"> et conflits</span></a>
-    <a href="#/carte" data-p="carte statistiques">Carte<span class="grand"> et chiffres</span></a>
+    <a href="#/dossiers" data-p="dossiers carte statistiques">Conflits</a>
     <a href="#/livrables" data-p="livrables">Documents</a>
   </div><i class="point"></i></nav>
   <a class="annexe" href="#/sources" data-p="sources methode">Sources<span class="grand"> et méthode</span></a>
   <button type="button" id="b-alertes" hidden><svg class="i" aria-hidden="true"><use href="#i-cloche"/></svg><span class="grand">Recevoir les alertes</span></button>
-  <button type="button" id="b-theme">Fond clair</button>
+  <div id="b-theme" class="fonds" role="group" aria-label="Couleur du fond"><span>Fond</span><button type="button" data-fond="sable" title="Fond sable" aria-label="Fond sable" style="--pastille:#e5dac3"></button><button type="button" data-fond="brume" title="Fond brume" aria-label="Fond brume" style="--pastille:#d2dedd"></button><button type="button" data-fond="nuit" title="Fond nuit" aria-label="Fond nuit" style="--pastille:#061c25"></button></div>
 </header>
 <main id="vue" tabindex="-1"><p class="vide">Chargement de la veille…</p><noscript>GéoWatch a besoin de JavaScript pour s’afficher.</noscript></main>
 <div id="bulle" role="status"></div><div id="annonce" role="status"></div>
-<script src="noyau.js?v=20270102a"></script>
-<script src="sources.js?v=20270102a"></script>
-<script src="fiches.js?v=20270102a"></script>
-<script src="globe.js?v=20270102a"></script>
-<script src="dessin.js?v=20270102a"></script>
-<script src="app.js?v=20270102a"></script>
-<script src="analyses.js?v=20270102a"></script>
-<script src="stats.js?v=20270102a"></script>
-<script src="gen.js?v=20270102a"></script>
-<script src="methodo.js?v=20270102a"></script>
+<script src="noyau.js?v=20270102b"></script>
+<script src="sources.js?v=20270102b"></script>
+<script src="fiches.js?v=20270102b"></script>
+<script src="globe.js?v=20270102b"></script>
+<script src="dessin.js?v=20270102b"></script>
+<script src="noms.js?v=20270102b"></script>
+<script src="app.js?v=20270102b"></script>
+<script src="analyses.js?v=20270102b"></script>
+<script src="stats.js?v=20270102b"></script>
+<script src="gen.js?v=20270102b"></script>
+<script src="methodo.js?v=20270102b"></script>
+<script src="accueil.js?v=20270102b"></script>
 <script>Promise.resolve().then(() => GWApp.demarrer()).catch(e => { console.error(e); document.getElementById('vue').innerHTML = '<p class="vide">GéoWatch n’a pas pu démarrer. Recharge la page ; si le message revient, mets ton navigateur à jour.</p>'; });</script>
 </body>
 </html>

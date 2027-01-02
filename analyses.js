@@ -41,7 +41,7 @@
   function dessiner() { for (const [z, f] of figures) if (z.isConnected && z.clientWidth && getComputedStyle(z).display !== 'none') try { f(z); } catch (x) { console.error(x); } }
   let taille = new WeakMap(); const guet = new ResizeObserver(l => { for (const x of l) { const t = Math.round(x.contentRect.width) + '/' + Math.round(x.contentRect.height), a = taille.get(x.target); taille.set(x.target, t); if (a && a !== t) refaire(); } });
   const refaire = () => { clearTimeout(tour); tour = setTimeout(dessiner, 160); }; let large = innerWidth; addEventListener('resize', () => { if (innerWidth === large && !A.large()) return; large = innerWidth; refaire(); });   // sur téléphone, la barre d'adresse qui se replie ne change rien aux cartes
-   new MutationObserver(dessiner).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+   new MutationObserver(dessiner).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-fond'] });
   const milieu = (el, z) => { const a = el.getBoundingClientRect(), b = z.getBoundingClientRect(); return (a.top + a.bottom) / 2 - b.top; }, haut = (el, z) => el.getBoundingClientRect().top - z.getBoundingClientRect().top;
   const nomsCarte = (id, leve) => D.cartes[id] ? 'Carte : ' + D.cartes[id].pays.filter(q => leve ? leve.includes(q.c) : q.coeur).map(q => q.n).join(', ') : '';
   /* La plaque d'un ou de plusieurs conflits, seule sur le fond. */
@@ -115,7 +115,7 @@
     figures = [...v.querySelectorAll('.plaque')].map(z => [z, z => z.dataset.l && plaque(z, z.dataset.l.split(','), z.dataset.grande, z.dataset.noms)]).concat(c && (r.d || voir === 'depeches') ? [...v.querySelectorAll('[data-fig]')].map(z => [z, z => FIGURES[z.dataset.fig](z, c, r.d, r.F)]) : []);
     guet.disconnect(); taille = new WeakMap(); figures.forEach(([z]) => guet.observe(z.parentNode)); v.querySelectorAll('.sc,.cause,.date').forEach(z => guet.observe(z));   // un texte qui change de hauteur, quand sa police arrive, déplace les traits qui le visent
     const utiles = c ? [voir === '' && c.id, voir === 'acteurs' && c.id, voir === 'scenarios' && 'c_aes'].filter(Boolean) : [...new Set(r.cartes)], miennes = figures; silhouetter(v);
-    typo(v); Promise.all([D.polices(), ...utiles.map(D.charger)]).then(() => { if (figures === miennes) dessiner(); });
+    typo(v); Promise.all([D.polices(1), ...utiles.map(D.charger)]).then(() => { if (figures === miennes) dessiner(); });
     const p = !c && A.large() && v.querySelector('.priorites li[data-v]'); if (p) A.suivre(p);
   } };
 })();

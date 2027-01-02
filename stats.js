@@ -56,12 +56,12 @@
   const barre = (x, y, l, h, r) => h <= 0 ? '' : r && h > r ? `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + l - r}Q${x + l},${y} ${x + l},${y + r}V${y + h}Z` : `M${x},${y}H${x + l}V${y + h}H${x}Z`;
   /* Colonnes par jour. couches : [{f(k), coul}], de bas en haut. */
   function colonnes(el, js, couches, bulle, o = {}) {
-    const W = Math.max(280, el.clientWidth), H = o.h || 210, x0 = 44, x1 = W - 4, bas = H - 26, tot = js.map((j, k) => couches.reduce((s, c) => s + c.f(k), 0)), haut = joli(Math.max(1, ...tot)), y = v => bas - v / haut * (bas - 12), pas = (x1 - x0) / js.length, l = Math.min(24, Math.max(3, pas - 4));
+    const W = Math.max(280, el.clientWidth), H = o.h || 210, court = js.length <= 10, x0 = court ? 2 : 44, x1 = W - 4, bas = H - 26, tot = js.map((j, k) => couches.reduce((s, c) => s + c.f(k), 0)), haut = court ? Math.max(1, ...tot) : joli(Math.max(1, ...tot)), y = v => bas - v / haut * (bas - (court ? 28 : 12)), pas = (x1 - x0) / js.length, l = court ? Math.min(74, pas * .66) : Math.min(24, Math.max(3, pas - 4));
     const saut = Math.ceil(js.length / Math.max(2, Math.floor((x1 - x0) / 62)));
-    let s = axe(Math.max(1, ...tot), H, x0, x1, y);
+    let s = court ? `<line x1="${x0}" x2="${x1}" y1="${bas + .5}" y2="${bas + .5}" stroke="var(--trait2)"/>` : axe(Math.max(1, ...tot), H, x0, x1, y);
     js.forEach((j, k) => {
-      const x = x0 + pas * k + (pas - l) / 2; let cum = 0, m = ''; 
-      couches.forEach((c, n) => { const v = c.f(k); if (!v) return; const yb = y(cum), yh = y(cum + v), jeu = n && yb - yh > 3 ? 2 : 0; m += `<path class="m" d="${barre(x, yh, l, yb - yh - jeu, 0)}" fill="${c.coul}"${o.partiel && o.partiel(j) ? ' fill-opacity=".45"' : ''}/>`; cum += v; });
+      const x = x0 + pas * k + (pas - l) / 2, der = couches.length > 1 && couches[couches.length - 1].f(k), leve = der ? Math.max(0, 5 - (y(tot[k] - der) - y(tot[k]))) : 0; let cum = 0, m = court ? `<text class="val" x="${x + l / 2}" y="${y(tot[k]) - leve - 8}" text-anchor="middle">${nb(tot[k])}</text>` : ''; 
+      couches.forEach((c, n) => { const v = c.f(k); if (!v) return; const yb = y(cum), yh = y(cum + v) - (n && n === couches.length - 1 ? leve : 0), jeu = n && yb - yh > 3 ? 2 : 0; m += `<path class="m" d="${barre(x, yh, l, yb - yh - jeu, couches.slice(n + 1).some(q => q.f(k)) ? 0 : Math.min(6, l / 3))}" fill="${c.coul}"${o.partiel && o.partiel(j) ? ' fill-opacity=".45"' : ''}/>`; cum += v; });
       s += `<g class="z" data-b="${esc(bulle(j, k))}"><rect x="${x0 + pas * k}" y="8" width="${pas}" height="${bas - 8}" fill="transparent"/>${m}</g>`;
       if ((js.length - 1 - k) % saut === 0) s += `<text x="${x0 + pas * k + pas / 2}" y="${H - 7}" text-anchor="middle">${lit(j)}</text>`;
     });
@@ -116,14 +116,14 @@
   function themes(M) {
     const ta = M.blocs.reduce((s, b) => s + b.aes, 0) || 1, tt = M.blocs.reduce((s, b) => s + b.tout, 0) || 1, mb = Math.max(...M.blocs.map(b => Math.max(b.aes / ta, b.tout / tt)));
     return `<div class="grille g2"><section class="bloc"><header><h2>De quoi parle-t-on ?</h2><span class="petit">Articles, et évolution de la part</span></header>${barres(M.themes, { evol: 1 })}</section>
-      <section class="bloc"><header><h2>Qui en parle ?</h2><span class="petit">Le nombre écrit est la part des articles sur l’AES</span></header><div class="legende"><span><i style="background:var(--s1)"></i>Articles sur l’AES</span><span><i style="background:var(--neutre)"></i>Tous les articles</span></div><div class="barres">${M.blocs.slice().sort((a, b) => b.aes - a.aes).map(b => `<div>${esc(b.nom)}</div><div class="double" data-b="${esc(`${b.nom}\nSur l’AES : ${nb(b.aes)} articles, ${pc(b.aes / ta)}\nEn tout : ${nb(b.tout)} articles, ${pc(b.tout / tt)}`)}"><i style="width:${(b.aes / ta / mb * 100).toFixed(1)}%;background:var(--s1)"></i><i style="width:${(b.tout / tt / mb * 100).toFixed(1)}%;background:var(--neutre)"></i></div><div class="n">${pc(b.aes / ta)}</div>`).join('')}</div></section></div>
+      <section class="bloc"><header><h2>Qui en parle ?</h2></header><p class="petit">Le nombre écrit est la part des articles sur l’AES.</p><div class="legende"><span><i style="background:var(--s1)"></i>Articles sur l’AES</span><span><i style="background:var(--neutre)"></i>Tous les articles</span></div><div class="barres">${M.blocs.slice().sort((a, b) => b.aes - a.aes).map(b => `<div>${esc(b.nom)}</div><div class="double" data-b="${esc(`${b.nom}\nSur l’AES : ${nb(b.aes)} articles, ${pc(b.aes / ta)}\nEn tout : ${nb(b.tout)} articles, ${pc(b.tout / tt)}`)}"><i style="width:${(b.aes / ta / mb * 100).toFixed(1)}%;background:var(--s1)"></i><i style="width:${(b.tout / tt / mb * 100).toFixed(1)}%;background:var(--neutre)"></i></div><div class="n">${pc(b.aes / ta)}</div>`).join('')}</div></section></div>
       <section class="bloc"><header><h2>Quel thème dans quelle zone ?</h2><span class="petit">Nombre d’articles</span></header>${chaleur(M)}</section>`;
   }
   /* Dix-huit zones donneraient un tableau illisible : on les réunit en six régions, et le détail reste dans le fichier Excel. */
   function chaleur(M) {
     const R = G.DESKS.map(d => ({ nom: d.nom, l: G.THEMES.map((t, k) => M.zt.filter(z => d.zones.includes(z.z.id)).reduce((s, z) => s + z.l[k], 0)) })), T = G.THEMES.map((t, k) => ({ t, l: R.map(r => r.l[k]) })).sort((a, b) => b.l.reduce((s, n) => s + n, 0) - a.l.reduce((s, n) => s + n, 0));
     const tout = R.flatMap(r => r.l).filter(Boolean).sort((a, b) => a - b), seuils = [.5, .8, .95].map(q => tout[Math.floor(q * (tout.length - 1))] || 1), rang = n => !n ? 0 : 1 + seuils.filter(s => n > s).length;
-    return `<div class="defile"><table class="chaleur"><thead><tr><th></th>${R.map(r => `<th scope="col">${esc(r.nom)}</th>`).join('')}</tr></thead><tbody>${T.map(({ t, l }) => `<tr><th scope="row">${esc(t.label)}</th>${l.map((n, k) => { const r = rang(n); return `<td style="background:var(--q${r});color:var(--e${r})" data-b="${esc(`${R[k].nom}\n${t.label} : ${pluriel(n, 'article', 'articles')}`)}">${n ? nb(n) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `<div class="defile"><table class="chaleur"><thead><tr><th></th>${R.map(r => `<th scope="col">${esc(r.nom)}</th>`).join('')}</tr></thead><tbody>${T.map(({ t, l }) => `<tr><th scope="row">${esc(t.label)}</th>${l.map((n, k) => { const r = rang(n); return `<td style="background:var(--q${r});color:var(--e${r})" data-b="${esc(`${R[k].nom}\n${t.label} : ${pluriel(n, 'article', 'articles')}`)}">${nb(n)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
 
   /* ---------- EXPORT ---------- */

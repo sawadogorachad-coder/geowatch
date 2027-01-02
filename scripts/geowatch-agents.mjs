@@ -54,7 +54,7 @@ function decoder(s) {
     .replace(/&([a-z]+);/gi, (tout, n) => { const c = ENTITES[n] ?? ENTITES[n.toLowerCase()]; return c === undefined ? tout : n[0] !== n[0].toLowerCase() ? c.toUpperCase() : c; });
 }
 /* Lecture des balises : chaque fonction avance sans jamais revenir en arrière. Un flux piégé, fait de milliers de balises jamais refermées,
-   prendrait sinon des heures à lire et bloquerait les 154 autres. */
+   prendrait sinon des heures à lire et bloquerait toutes les autres. */
 const BALISE = /<\/?[a-z!](?:[^<>]*|[^>]{0,500})>/gi;
 function decouper(xml, nom) {
   const blocs = [], debut = new RegExp('<' + nom + '\\b', 'gi'), fin = new RegExp('</' + nom + '>', 'gi');
@@ -147,37 +147,60 @@ async function collecter(sources, GW) {
    Service gratuit et sans garantie : en cas d'échec, le titre original reste affiché. */
 // Un média anglophone publie parfois en français : ce titre-là n'est pas à traduire.
 const dejaFrancais = t => (t.replace(/c[ôo]te d['’]ivoire/ig, '').match(/\b(?:le|la|les|des|du|une|dans|sur|et|au|aux|est|en|de|pour|par)\b|\b[ldn]['’]/ig) || []).length > 1 && !/\b(?:the|of|and|to|in|for|with|is|are|over|from|by|as|at|after|into|says?)\b/i.test(t);
-async function traduire(items, langue) {
-  const rang = x => (x.l || 0) * 10 + (x.p.some(p => ['BF', 'ML', 'NE'].includes(p)) ? 8 : 0) + (x.c.length ? 3 : 0);
-  const aFaire = items.filter(x => !x.f && langue[x.s] && langue[x.s] !== 'fr' && !(langue[x.s] === 'en' && dejaFrancais(x.t))).sort((a, b) => rang(b) - rang(a) || (a.d < b.d ? 1 : -1)).slice(0, TRADUIRE_MAX);
+/* Envoie une liste de titres, langue par langue. Le service limite chaque adresse : au premier refus (429), on n'insiste plus de tout le passage. */
+let refuse = false;
+async function envoyerTitres(liste, langueDe, titreDe, recevoir, duree) {
   // Un envoi par langue : si on la laisse deviner, le service juge tout l'envoi d'après ses premières lignes.
   const lots = [], cours = {};
-  for (const x of aFaire) {
-    const g = langue[x.s]; let c = cours[g];
-    if (!c || c.taille + x.t.length > 2500 || c.length >= 30) { c = cours[g] = []; c.langue = g; c.taille = 0; lots.push(c); }
-    c.push(x); c.taille += x.t.length + 1;
+  for (const x of liste) {
+    const g = langueDe(x), t = titreDe(x); let c = cours[g];
+    if (!c || c.taille + t.length > 2500 || c.length >= 30) { c = cours[g] = []; c.langue = g; c.taille = 0; lots.push(c); }
+    c.push(x); c.taille += t.length + 1;
   }
-  let faits = 0, pannes = 0, souci = ''; const fin = Date.now() + 90000;
+  let faits = 0, pannes = 0, souci = ''; const fin = Date.now() + duree;
   for (const l of lots) {
     // Une panne passagère ne condamne pas la suite ; trois d'affilée, si.
-    if (Date.now() > fin || pannes > 2) break;
+    if (refuse || pannes > 2) break; if (Date.now() > fin) { souci = souci || 'temps écoulé'; break; }
     try {
-      const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + l.langue + '&tl=fr&dt=t', { method: 'POST', signal: AbortSignal.timeout(12000), headers: { 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'q=' + encodeURIComponent(l.map(x => x.t).join('\n').toWellFormed()) });
-      if (!res.ok) { await res.body?.cancel(); throw new Error('HTTP ' + res.status); }
+      const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + l.langue + '&tl=fr&dt=t', { method: 'POST', signal: AbortSignal.timeout(12000), headers: { 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'q=' + encodeURIComponent(l.map(titreDe).join('\n').toWellFormed()) });
+      if (!res.ok) { await res.body?.cancel(); refuse = res.status === 429; throw new Error('HTTP ' + res.status); }
       const lignes = (await res.json())[0].map(s => s[0]).join('').split('\n');
       // Un titre mal découpé ne doit pas faire perdre les autres : on recommence par moitiés.
       if (lignes.length !== l.length) { if (l.length > 1) { const m = Math.ceil(l.length / 2); lots.push(...[l.slice(0, m), l.slice(m)].map(z => Object.assign(z, { langue: l.langue }))); } continue; }
-      l.forEach((x, i) => { const f = lignes[i].trim().slice(0, 400); if (f && f !== x.t) { x.f = f; faits++; } });
+      l.forEach((x, i) => { const f = lignes[i].trim().slice(0, 400); if (f && recevoir(x, f)) faits++; });
       pannes = 0;
-    } catch (e) { if (++pannes === 1 && !l.repris) { l.repris = true; lots.push(l); } souci = e.message; }
+    } catch (e) { if (++pannes === 1 && !l.repris && !refuse) { l.repris = true; lots.push(l); } souci = e.message; }
   }
-  const corriges = items.filter(frappes).length;
-  return { demandes: aFaire.length, faits, corriges, souci };
+  return { faits, souci };
+}
+async function traduire(items, langue) {
+  const rang = x => (x.l || 0) * 10 + (x.p.some(p => ['BF', 'ML', 'NE'].includes(p)) ? 8 : 0) + (x.c.length ? 3 : 0);
+  const aFaire = items.filter(x => !x.f && langue[x.s] && langue[x.s] !== 'fr' && !(langue[x.s] === 'en' && dejaFrancais(x.t))).sort((a, b) => rang(b) - rang(a) || (a.d < b.d ? 1 : -1)).slice(0, TRADUIRE_MAX);
+  const t = await envoyerTitres(aFaire, x => langue[x.s], x => x.t, (x, f) => f !== x.t && !!(x.f = f), 90000);
+  return { demandes: aFaire.length, faits: t.faits, corriges: items.filter(frappes).length, souci: t.souci };
+}
+/* ---------- Médias qui ne publient ni en français ni en anglais ----------
+   Leur titre est traduit AVANT le tri, car les règles ne lisent que ces deux langues. On n'envoie que les articles jamais lus, les plus récents d'abord.
+   Un titre resté sans traduction n'est ni jugé ni compté : le passage suivant le reprendra. */
+const ETRANGERS_MAX = Number(process.env.ETRANGERS_MAX || 1200), SEMAINE = 7 * 86400000;
+const ARABE = /[\u0600-\u06ff]/, CYRILLIQUE = /[\u0400-\u04ff]/, ECRITURE = { ar: ARABE, fa: ARABE, ur: ARABE, ps: ARABE, he: /[\u0590-\u05ff]/, ru: CYRILLIQUE, uk: CYRILLIQUE, zh: /[\u3400-\u9fff]/, ko: /[\uac00-\ud7af]/, hi: /[\u0900-\u097f]/, bn: /[\u0980-\u09ff]/, my: /[\u1000-\u109f]/, am: /[\u1200-\u137f]/, ti: /[\u1200-\u137f]/ };
+export async function traduireEtrangers(bruts, vus, sources, GW, maintenant) {
+  const S = Object.fromEntries(sources.filter(s => s.etranger).map(s => [s.id, s])), pris = new Set(), liste = [];
+  for (const b of bruts) {
+    const s = Object.hasOwn(S, b.sourceId) && S[b.sourceId]; if (!s || !b.title || !/^https?:\/\//i.test(b.link || '')) continue;
+    const id = GW.numero(b.link, s), d = GW.lireDate(b.pubDate); if (vus[id] || pris.has(id) || !Number.isFinite(d) || d > maintenant + 86400000 || maintenant - d > SEMAINE) continue;
+    const t = GW.propre(b.title, 260); if (!t) continue; pris.add(id);
+    // Un site arabe ou russe publie parfois un titre en anglais : l'alphabet le montre.
+    liste.push({ b, t, d, g: ECRITURE[s.langue] && !ECRITURE[s.langue].test(t) ? 'en' : s.langue === 'zh' ? 'zh-CN' : s.langue });
+  }
+  const aFaire = liste.sort((x, y) => y.d - x.d).slice(0, ETRANGERS_MAX), t = await envoyerTitres(aFaire, x => x.g, x => x.t, (x, f) => !!(x.b.fr = f), 150000);
+  return { nouveaux: liste.length, demandes: aFaire.length, ...t };
 }
 // Le traducteur rend parfois « strikes » par « grèves » : dans un fait de guerre, ce sont des frappes. Une grève de médecins reste une grève.
+const TUERIE = /\b(?:killed|kills?|dead|deaths?|wounded|injured|missiles?|drones?)\b/i, SALAIRE = /\b(?:pilots?|walkout|pay|wages?|miners?|medics?|staff|strikers?|(?:begin|on|join|end|call off) (?:a |the )?strike)\b/i;
 export function frappes(x) {
   if (!x.f || !/\bstrikes?\b/i.test(x.t) || /\b(?:workers?|unions?|doctors?|nurses?|teachers?|drivers?|hunger|general|nationwide)\b/i.test(x.t)) return false;
-  if (!['attaque', 'operation'].includes(x.y) && !/\b(?:ukrain\w*|russia\w*|israel\w*|u\.?s\.?|american|saudi|iran\w*|drone|air|missile)(?:['’]s)?(?: latest| fresh| new)? strikes?\b/i.test(x.t)) return false;
+  if (!['attaque', 'operation'].includes(x.y) && !(TUERIE.test(x.t) && !SALAIRE.test(x.t)) && !/\b(?:ukrain\w*|russia\w*|israel\w*|u\.?s\.?|american|saudi|iran\w*|drone|air|missile)(?:['’]s)?(?: latest| fresh| new)? strikes?\b/i.test(x.t)) return false;
   const f = x.f.replace(/(?<![\p{L}])([Gg])r[èe]ve(s?)(?![\p{L}])/gu, (_, g, s) => (g === 'G' ? 'Frappe' : 'frappe') + s);
   if (f === x.f) return false; x.f = f; return true;
 }
@@ -244,6 +267,8 @@ async function principal() {
   console.log(`Sources : ${repond} sur ${sources.length} ont répondu, ${bruts.length} articles lus.`);
   Object.entries(sante).filter(([, s]) => !s.n).forEach(([id, s]) => console.log(`  muette : ${id} (${s.e || 'aucun article'})`));
   if (repond < 10) throw new Error('Presque aucune source n’a répondu : rien n’est écrit.');
+  const autres = await traduireEtrangers(bruts, etat.vus, sources, GW, Date.now());
+  console.log(`Titres en d’autres langues : ${autres.nouveaux} nouveaux, ${autres.faits} traduits sur ${autres.demandes} envoyés${autres.souci ? ` (incident : ${autres.souci})` : ''}.`);
   const maintenant = Date.now(), r = GW.passage(etat, bruts, sante, sources, maintenant);
   const t = await traduire(r.veille.items, Object.fromEntries(sources.map(s => [s.id, s.langue])));
   if (t.faits || t.corriges) GW.reordonner(r, sources, maintenant);

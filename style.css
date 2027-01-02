@@ -220,3 +220,107 @@ li.vise::before{transition:opacity .2s} .depeches>.vise::before{content:"";posit
 /* À l'impression, un document garde le papier de l'écran jusqu'aux quatre bords (demande de Rachad, 27/12/2026) ; les autres pages du site s'impriment sur fond blanc. */
 @media print{body{background:#fff} body:has(.feuille){background:#e9ecea} .feuille{background:var(--papier)} #globe,#bandeau,#menu,.filtres,.choisir,.choisir-tel,.chercher,.reglages,.btn,.plus,.sans-impression,#vue:has(.feuille) .entete{display:none!important} #vue{padding:0;display:block} #vue>.entete{position:static} #vue:has(.feuille){margin:0;max-width:none} .feuille{zoom:1!important} .page{page:feuille;break-after:page;break-inside:avoid;margin:0!important;height:1122px;min-height:0;-webkit-print-color-adjust:exact;print-color-adjust:exact} .page:not(.longue){overflow-clip-margin:2px} .page:not(.longue) .bande{box-shadow:0 2px 0 var(--nuit)} .page.longue{height:auto;min-height:1122px;overflow:visible;break-inside:auto} .page:last-child{break-after:auto} .analyse .effets{margin-inline:0;padding:18px 24px} .analyse .essence{display:block;height:auto;min-height:0;margin:0} .analyse .carte-essence{height:470px;margin:0 0 20px} .analyse .carte-essence canvas{width:auto!important;height:auto!important;max-width:100%;max-height:450px;margin:0 auto} .analyse .legende-carte{right:0;bottom:0} .analyse .effets{break-inside:avoid} .analyse .chemins>[data-fig]{display:none} .analyse .sc{grid-template-columns:minmax(0,1fr)} .analyse .sc>div{grid-column:1} .analyse .sc>:first-child{padding:4px 0 2px} #vue:has(.analyse) .entete .choisir{display:block!important} #vue:has(.analyse) .entete .choisir>:not([aria-current]){display:none!important} #vue:has(.analyse) .entete .choisir a{display:block;padding:0;border:0;background:none;box-shadow:none!important;color:var(--encre)!important;font:600 21px Rajdhani,sans-serif} #vue:has(.analyse) .entete .choisir a svg{display:none}}
 @page feuille{size:A4;margin:0}
+
+/* ===== Les écrans ouverts sur un globe ou une carte : l'accueil en exposé, la carte en menu, un seul mouvement ===== */
+/* --- L'accueil : une nouvelle à la fois --- */
+#vue[data-page="actualite"]:has(.recit){grid-template-columns:minmax(210px,21fr) minmax(0,36fr) minmax(0,43fr);height:100svh;min-height:520px;padding-bottom:26px;align-content:stretch;grid-template-rows:minmax(0,1fr)}
+#vue>.sommaire.entete{display:flex;flex-direction:column;align-self:stretch;position:static;max-height:none;overflow:visible;grid-row:1}
+.sommaire h2{font-size:.84rem;font-weight:500;color:var(--encre3);margin:0 0 6px} .sommaire h2:not(:first-child){margin-top:14px} .sommaire .releve{display:block;font-size:.8rem} .recit .preuve .sources{font-weight:600}
+.sommaire button{display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;padding:6px 0 7px 16px;position:relative;color:var(--encre2);font-size:.84rem;line-height:1.36}
+.sommaire button::before{content:"";position:absolute;left:0;top:9px;bottom:10px;width:3px;background:var(--piste);transition:background .25s,top .25s,bottom .25s}
+.sommaire button b{display:block;font:600 .92rem/1.35 Montserrat,"Segoe UI",sans-serif;color:var(--encre)} .sommaire button span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.sommaire button:hover b{color:var(--lien)} .sommaire button:hover::before{background:var(--lien)}
+.sommaire button[aria-current] b{color:var(--or-t);font-size:1.06rem} .sommaire button[aria-current]::before{background:var(--or);top:4px;bottom:4px} .sommaire button[aria-current] span{display:none}
+.sommaire .acces{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;font-weight:600}
+@media (max-height:560px){.sommaire button span{-webkit-line-clamp:1}}
+#vue>.recit{grid-column:2;align-self:center;padding-bottom:5vh;animation:none}
+.recit .ou{display:flex;align-items:baseline;gap:14px;width:max-content;max-width:100%;color:var(--encre2);font-size:.95rem} .recit .ou b{font:600 1.12rem/1.3 Montserrat,"Segoe UI",sans-serif;color:var(--or-t)}
+.recit h1{font-family:Rajdhani,"Segoe UI",sans-serif;font-weight:600;letter-spacing:-.005em;line-height:1.07;margin:14px 0 0;text-wrap:balance} .recit h1[data-t="1"]{font-size:clamp(2.2rem,3.5vw,4rem)} .recit h1[data-t="2"]{font-size:clamp(1.95rem,2.9vw,3.3rem)} .recit h1[data-t="3"]{font-size:clamp(1.65rem,2.3vw,2.7rem)}
+.recit .chapo{margin-top:16px;color:var(--encre2);font-size:1.02rem;line-height:1.55;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.recit .preuve{margin-top:16px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.92rem;color:var(--encre2)}
+.recit .agir{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px} .recit .agir .btn{font-family:Montserrat,"Segoe UI",sans-serif;padding:11px 18px;font-size:.92rem}
+.recit .dit>*{animation:arrive .55s var(--courbe) both;animation-delay:calc(var(--k,0)*55ms)} .recit .dit>:nth-child(2){--k:1}.recit .dit>:nth-child(3){--k:2}.recit .dit>:nth-child(4){--k:3}.recit .dit>:nth-child(5){--k:4}
+@keyframes arrive{from{opacity:0;transform:translateX(calc(34px*var(--sens,1)))}}
+.defiler{position:fixed;right:var(--marge);bottom:24px;z-index:2;display:flex;align-items:center;gap:6px} .defiler span{font:600 .9rem Montserrat,"Segoe UI",sans-serif;min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.defiler button{width:46px;height:42px;border:0;background:var(--bouton);color:var(--encre);cursor:pointer;display:grid;place-items:center;transition:background .15s} .defiler button:hover{background:var(--bouton2)} .defiler button:last-child{background:var(--agir);color:var(--agir-t)} .defiler button:last-child:hover{background:var(--agir-s)} .defiler svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2}
+
+/* --- Les conflits : la carte est le menu --- */
+#vue[data-page="dossiers"]:has(.atlas){height:100svh;min-height:500px;padding-bottom:0;grid-template-rows:minmax(0,1fr)}
+#vue>.entete.choix-carte{display:flex;flex-direction:column;align-self:stretch;max-height:none;position:relative;top:0;grid-row:1;z-index:2;pointer-events:none;overflow:visible;padding-bottom:26px} .choix-carte>*{pointer-events:auto}
+.choix-carte .apercu{margin-top:18px} .choix-carte .apercu p{margin-top:0;font-size:.95rem} .choix-carte .apercu h2{font:600 1.7rem/1.1 Rajdhani,"Segoe UI",sans-serif;color:var(--or-t)} .choix-carte .apercu .titre-analyse{margin-top:10px;color:var(--encre);font-size:1rem;line-height:1.45} .choix-carte .apercu .compte{margin-top:10px;font-size:.88rem}
+.choix-carte .apercu>*{animation:entre .3s var(--courbe) both} .choix-carte .acces{margin-top:auto;display:grid;gap:5px} #vue .choix-carte .acces a{grid-column:1/-1!important;justify-content:flex-start;padding:10px 14px;font-size:.9rem}
+#vue>.atlas{grid-column:1/-1;grid-row:1;margin:-24px calc(-1*var(--marge)) 0;position:relative;overflow:hidden;min-height:0;animation-duration:.5s}
+.atlas svg{display:block;width:100%;height:100%;transition:transform .62s cubic-bezier(.5,0,.2,1),opacity .5s .16s} .atlas .fond{fill:var(--q0);stroke:var(--fond);stroke-width:.7} .atlas .fond.suivi{fill:var(--terre);cursor:pointer;transition:fill .2s} .atlas .fond.vu{fill:var(--vise)}
+.atlas .lieu{cursor:pointer;outline:none} .atlas .lieu text{font:600 13px Montserrat,"Segoe UI",sans-serif;fill:var(--encre);stroke:var(--fond);stroke-width:3.5px;paint-order:stroke;stroke-linejoin:round} .atlas .lieu line{stroke:var(--encre2);stroke-width:1.1} .atlas .lieu .prise{fill:transparent} .atlas .lieu circle{fill:var(--or);stroke:var(--fond);stroke-width:2;transition:r .2s}
+.atlas .lieu.vu text{fill:var(--or-t)} .atlas .lieu.vu line{stroke:var(--or-t)} .atlas .lieu:focus-visible .prise{stroke:var(--or);stroke-width:2}
+.atlas svg.plonge{transform:scale(3.4);opacity:0} .atlas svg.plonge .lieu{opacity:0;transition:opacity .15s}
+
+/* --- Un conflit : les parties à gauche, la lecture à droite, plus aucune barre --- */
+#vue .entete.parties .choisir{display:block;margin-top:0} .parties .retour{display:inline-flex;align-items:center;gap:8px;font:600 .88rem Montserrat,"Segoe UI",sans-serif;margin-bottom:14px} .parties .retour svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
+.parties h1{font-weight:300} #vue .parties .filtres{display:grid;gap:5px;margin:18px 0 0;padding:0;position:static;background:none} #vue .parties .filtres .choix{display:grid;gap:5px} #vue .parties .filtres .choix button{text-align:left;padding:10px 14px;font-size:.92rem;width:100%} #vue .parties .filtres .btn{margin:14px 0 0;justify-content:center;padding:11px 14px;font-family:Montserrat,"Segoe UI",sans-serif}
+@media (min-width:761px){.analyse .essence{height:calc(100svh - var(--haut) - 34px)!important;margin-bottom:-40px!important}}
+.carte-essence.leve{animation:leve .85s .12s cubic-bezier(.2,.8,.2,1) both} @keyframes leve{from{opacity:0;transform:translateY(46px) scale(.8)}45%{opacity:1}}
+
+/* --- D'une page à l'autre, l'écran se fond au lieu de sauter --- */
+#bandeau{view-transition-name:bandeau} #globe{view-transition-name:globe}
+::view-transition-old(root){animation-duration:.13s} ::view-transition-new(root){animation-duration:.3s;animation-delay:.1s} ::view-transition-group(bandeau),::view-transition-old(bandeau),::view-transition-new(bandeau),::view-transition-group(globe){animation:none} ::view-transition-old(bandeau),::view-transition-old(globe){display:none} ::view-transition-new(globe){animation:none}
+@media (prefers-reduced-motion:reduce){.recit .dit>*,.carte-essence.leve,.choix-carte .apercu>*{animation:none} .atlas svg{transition:none}}
+#vue .choix-carte .acces{margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:5px} #vue .choix-carte .acces a{font-size:.9rem!important;padding:10px 14px!important;justify-content:flex-start}
+#vue .recit .chapo{margin-top:16px!important} .recit .agir .btn{padding:11px 14px;font-size:.88rem}
+
+/* --- Les alertes : un fil, une ligne par fait, l'heure puis le pays --- */
+.sommaire button b time{font-weight:500;color:var(--encre3);margin-right:9px;font-variant-numeric:tabular-nums} .sommaire button[aria-current] b time{color:inherit}
+.sommaire .acces .btn{width:100%;text-align:center;justify-content:center;padding:11px 6px;font-size:.84rem;text-decoration:none}
+.fil{list-style:none;padding:0;--t:66px;--p:150px} .fil>li{position:relative;display:grid;grid-template-columns:var(--t) 26px var(--p) minmax(0,1fr);padding:11px 0 12px;align-items:baseline}
+.fil>li::before{content:"";position:absolute;left:calc(var(--t) + 5px);top:0;bottom:0;width:2px;background:var(--piste)} .fil>li:first-child::before{top:20px} .fil>li:last-child::before{bottom:auto;height:20px} .fil>li:only-child::before{display:none}
+.fil .fait::after{content:"";position:absolute;left:var(--t);top:15px;width:12px;height:12px;border-radius:50%;background:var(--fond);box-shadow:inset 0 0 0 2.5px var(--a1)} .fil .n2::after{background:var(--a2);box-shadow:0 0 0 2px var(--fond)} .fil .n3::after{background:var(--a3);box-shadow:0 0 0 2px var(--fond);width:16px;height:16px;left:calc(var(--t) - 2px);top:13px} .fil .n0::after{box-shadow:inset 0 0 0 2.5px var(--neutre)}
+.fil time{grid-column:1;font:500 .9rem/1.45 Montserrat,"Segoe UI",sans-serif;color:var(--encre2);font-variant-numeric:tabular-nums} .fil .pays{grid-column:3;font:700 .95rem/1.4 Montserrat,"Segoe UI",sans-serif;color:var(--encre);padding-right:14px;overflow-wrap:anywhere} .fil a.pays{color:var(--lien)}
+.fil .titre{grid-column:4;font-size:1rem} .fil .n3 .titre{font-weight:700} .fil .meta,.fil .reprises{grid-column:4} .fil .replis>*{grid-column:4;justify-self:start} .fil>.replis{padding-top:0}
+.tete-fil{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 30px;margin-bottom:8px} .tete-fil h1{font-size:clamp(1.7rem,2.5vw,2.6rem)}
+.jour.colle{position:sticky;top:var(--haut);z-index:3;background:var(--fond);padding:12px 0 10px;margin:18px 0 4px;border:0}
+.ou a>span{display:block;min-width:0;flex:1} .ou a i{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-weight:400;font-size:.8rem;color:var(--encre3);margin-top:1px} .ou small{font-variant-numeric:tabular-nums}
+@media (max-width:1100px){.fil{--p:118px;--t:60px}}
+@media (max-width:760px){.fil>li{grid-template-columns:auto minmax(0,1fr);column-gap:12px;padding-left:24px} .fil>li::before{left:5px} .fil .fait::after{left:0} .fil .n3::after{left:-2px} .fil time{grid-column:1} .fil .pays{grid-column:2} .fil .titre,.fil .meta,.fil .reprises,.fil .replis>*{grid-column:1/-1} .ou a i{display:none} .jour.colle{top:var(--haut)}}
+@media (min-width:761px){#vue .entete .choisir.ou{grid-template-columns:minmax(0,1fr);gap:0!important;margin-top:12px} #vue .entete .choisir.ou a{padding:5px 0 5px 17px!important} .ou h2{margin:8px 0 2px} .entete .choisir.ou a::before{top:5px;bottom:5px} .ou~.chercher{margin-top:10px}}
+.defiler{background:var(--fond)} .fil>.visite{padding:4px 0 12px} .fil .visite p{grid-column:3/-1;font-size:.86rem;font-weight:600;color:var(--or-t);border-top:2px solid var(--or);padding-top:7px}
+@media (max-width:760px){.fil .visite p{grid-column:1/-1}}
+#fil .jour.colle{margin:14px 0 2px;padding:12px 0 10px} .ou a[href="#/depeches"]{margin-top:8px} .fil.seul{--p:0px}
+@media (max-width:760px){#vue .choisir.ou{display:none} .ou+.choisir-tel{margin-top:30px} #vue[data-page="actualite"]>.entete{margin-bottom:12px} #fil>.jour:first-child{border:0;padding-top:0;margin-top:0}}
+
+/* ===== Le signe, les traits, les commandes ===== */
+:root{--trait2:#1f414e;--piste:#1e4150} :root[data-theme="clair"]{--trait2:#d3dbd9;--piste:#cdd8d9}
+.marque{gap:11px} .signe{width:30px;height:30px;fill:none;flex:none} .signe .g{stroke:currentColor;stroke-width:3.2} .signe .t{stroke:var(--or);stroke-width:3.2} .signe circle{fill:var(--or)}
+.btn:not(.nu),.choix button,.choisir a,details>summary,#bandeau .annexe,#bandeau>button,.champ{box-shadow:none!important}
+#bandeau .annexe,#bandeau>button{background:none;padding:0 10px;font-weight:500;color:var(--encre2)} #bandeau .annexe:hover,#bandeau>button:hover{background:none;color:var(--encre)} #bandeau .annexe[aria-current]{background:none;color:var(--or-t)}
+.btn:not(.nu){border-radius:3px} .champ{border-radius:3px} .champ:not(.choisir-tel){background:var(--panneau)}
+@media (min-width:761px){
+  .entete .choisir a,#vue .parties .filtres .choix button,#vue .choix-carte .acces a{background:none!important;position:relative;padding:8px 0 8px 17px!important;color:var(--encre);font-weight:500;justify-content:space-between}
+  .entete .choisir a::before,#vue .parties .filtres .choix button::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:var(--piste);transition:background .2s,top .2s,bottom .2s}
+  .entete .choisir a:hover,#vue .parties .filtres .choix button:hover{color:var(--lien)} .entete .choisir a:hover::before,#vue .parties .filtres .choix button:hover::before{background:var(--lien)}
+  .entete .choisir a[aria-current],#vue .parties .filtres .choix button[aria-pressed="true"]{color:var(--or-t);font-weight:700} .entete .choisir a[aria-current]::before,#vue .parties .filtres .choix button[aria-pressed="true"]::before{background:var(--or);top:3px;bottom:3px}
+  .entete .choisir,#vue .parties .filtres .choix,#vue .choix-carte .acces{gap:3px!important}
+}
+#vue>:not(.entete) .choix,#vue>.filtres .choix{gap:22px} #vue>:not(.entete) .choix button,#vue>.filtres .choix button{background:none;padding:6px 0;color:var(--encre2);border-bottom:2px solid transparent} #vue>:not(.entete) .choix button:hover,#vue>.filtres .choix button:hover{color:var(--encre)} #vue>:not(.entete) .choix button[aria-pressed="true"],#vue>.filtres .choix button[aria-pressed="true"]{color:var(--or-t);border-color:var(--or)}
+.analyse .effets{background:none!important;padding-left:0!important;padding-right:0!important;border-top:1px solid var(--trait2)} @media (min-width:761px){.analyse .sc>:first-child{padding:25px 0 0 36px!important}} @media (max-width:760px){.analyse .sc>:first-child{padding:0!important}} .analyse .sc>:first-child .precis{font-size:.84rem}
+svg text.val{font:600 14px Montserrat,"Segoe UI",sans-serif;fill:var(--encre)}
+/* --- Trois fonds au choix : deux clairs teintés, un sombre --- */
+#bandeau>.fonds{align-self:center;display:flex;align-items:center;gap:2px;margin-left:4px} #bandeau .fonds span{font:500 .84rem/1 Montserrat,"Segoe UI",sans-serif;color:var(--encre2);margin-right:5px} #bandeau .fonds button{width:28px;height:34px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.fonds button::before{content:"";width:17px;height:17px;border-radius:50%;background:var(--pastille);box-shadow:0 0 0 1px var(--bord);transition:box-shadow .2s} .fonds button:hover::before{box-shadow:0 0 0 2px var(--lien)} .fonds button[aria-pressed="true"]::before{box-shadow:inset 0 0 0 1px var(--bord),0 0 0 2px var(--fond),0 0 0 4px var(--or)}
+.atlas .fond{fill:var(--atlas,var(--q0))} .atlas .fond.suivi{fill:var(--suivi,var(--terre))} .atlas .fond.suivi[data-teinte="1"]{fill:var(--suivi2,#2b5d6d)} .atlas .fond.suivi[data-teinte="2"]{fill:var(--suivi3,#5591a2)} .atlas .fond.suivi.vu{fill:var(--vise)} :root[data-theme="clair"] .atlas .fond.vu{fill:var(--vise)}
+:root[data-theme="clair"] .atlas .lieu circle{fill:var(--vise);stroke:var(--encre)}
+@media (max-width:760px){#bandeau .fonds span{display:none} #bandeau .fonds{margin-left:-4px;gap:0} #bandeau .fonds button{width:28px;height:44px} #bandeau .annexe{padding:0 4px}}
+::selection{background:var(--fort);color:var(--fort-t)}
+@media screen{.page{box-shadow:0 0 0 1px var(--trait2)}}
+.mesures b{font-weight:500;letter-spacing:-.015em;word-spacing:.08em} h1{font-weight:400}
+:root[data-theme="clair"] #carte circle{fill:var(--vise);fill-opacity:.85}
+.atlas .lieu line.dessous{stroke:var(--fond);stroke-width:4;stroke-linecap:round} .atlas .lieu.vu line.dessous{stroke:var(--fond)}
+@media (min-width:761px){html:has(.recit),html:has(.atlas){scrollbar-gutter:auto} html:has(.recit) #bandeau,html:has(.atlas) #bandeau{padding-right:calc(var(--marge) + 15px)}}
+@media print{.retour,.defiler,.sommaire .acces,.fonds{display:none!important}}
+
+.choisir a small{opacity:1}
+/* À l’impression, les noms des tableaux sont des boutons : ils doivent rester lisibles. */
+@media print{td .btn.nu{display:inline!important;padding:0;background:none;color:inherit}}
+
+/* Les deux fonds clairs teintés : couleurs calculées et vérifiées par outils/fonds.py */
+:root[data-theme="clair"][data-fond="brume"]{--fond:#d2dedd;--panneau:#c2d1d1;--bouton:#b5c7c8;--bouton2:#a3b8ba;--trait:#c0cfce;--trait2:#9fb4b6;--piste:#9db2b5;--bord:#5b7a82;--encre:#08242d;--encre2:#24434c;--encre3:#36535c;--or:#876a00;--or-t:#574800;--lien:#00506a;--glace:#00506a;--a1:#4f6a72;--a2:#c04a06;--a3:#8a0a3a;--a1t:#24434c;--a2t:#852d00;--a3t:#7d0a3c;--s1:#1a6f89;--s2:#9a6200;--s3:#9c3722;--neutre:#5f7a82;--grille:#bccac9;--q0:#b3c5c6;--q1:#86b0ba;--q2:#478b9e;--q3:#1b6178;--q4:#052b38;--e0:#08242d;--e1:#08242d;--e2:#04161d;--e3:#ffffff;--e4:#ffffff;--mer:#d2dedd;--vise:#f0ac24;--terre:#8fabb0;--cercle:#876a00;--cercle-t:#5c4800;--halo:#3c8799;--mer1:#2f8399;--mer2:#1c6177;--mer3:#0e4253;--reseau:rgba(255,255,255,.13);--fort:#f0ac24;--fort-t:#0b1726;--fort-b:#6f4300;--agir:#00506a;--agir-t:#ffffff;--agir-s:#003f54;--bulle:#08242d;--bulle-t:#f5f1e8;--suivi:#2a7288;--suivi2:#4f93a5;--suivi3:#134f63;--atlas:#a3b9bc;--g-cerne:#fffaf0;--g-terre:#dfe3d3;--g-encre:#fffaf0;--g-or-t:#ffd270;--g-a1:#4f6a72;--g-a2:#c04a06;--g-a3:#8a0a3a;color-scheme:light}
+:root[data-theme="clair"][data-fond="sable"]{--fond:#e5dac3;--panneau:#d8cbb0;--bouton:#cdbf9f;--bouton2:#bfaf8c;--trait:#d5c8ac;--trait2:#b5a582;--piste:#b3a27d;--bord:#7d6e4d;--encre:#1b2422;--encre2:#3d4239;--encre3:#504f40;--or:#7a6200;--or-t:#584600;--lien:#054f63;--glace:#054f63;--a1:#68695a;--a2:#bd4a00;--a3:#8a0a3a;--a1t:#3d4239;--a2t:#812f00;--a3t:#7d0a3c;--s1:#1a6b80;--s2:#8f5c00;--s3:#9a3a20;--neutre:#7d6e4d;--grille:#d3c6aa;--q0:#cdbf9f;--q1:#a3b3a6;--q2:#5f95a0;--q3:#1f6478;--q4:#062c38;--e0:#1b2422;--e1:#1b2422;--e2:#04161d;--e3:#ffffff;--e4:#ffffff;--mer:#e5dac3;--vise:#f29654;--terre:#b7a985;--cercle:#b4501a;--cercle-t:#7d2f06;--halo:#a08a5c;--mer1:#2f7e90;--mer2:#1c5f71;--mer3:#0e4150;--reseau:rgba(255,255,255,.13);--fort:#f29654;--fort-t:#1b0f06;--fort-b:#7d2f06;--agir:#054f63;--agir-t:#ffffff;--agir-s:#033e4f;--bulle:#1b2422;--bulle-t:#f7f0e0;--suivi:#2b7183;--suivi2:#5596a3;--suivi3:#134d5d;--atlas:#c2b48f;--g-cerne:#fffaf0;--g-terre:#efe5cc;--g-encre:#fffaf0;--g-or-t:#ffc08a;--g-a1:#68695a;--g-a2:#bd4a00;--g-a3:#8a0a3a;color-scheme:light}
