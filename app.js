@@ -405,6 +405,69 @@
   document.addEventListener('pointermove', e => { const z = e.target.closest && e.target.closest('[data-b]'); if (z) bulle(z.dataset.b, e.clientX, e.clientY); else if (e.target.id !== 'globe') masquerBulle(); });
   document.addEventListener('focusin', e => { const z = e.target.closest('[data-b]'); if (z) { const r = z.getBoundingClientRect(); bulle(z.dataset.b, r.left + r.width / 2, r.top); } else masquerBulle(); });
 
+  /* ---------- NOTIFICATIONS ----------
+     Retirées à la refonte du 22/12/2026, remises le 02/01/2027 à la demande de Rachad. Le navigateur prévient d'un fait critique où qu'il survienne, et d'un fait élevé
+     qui touche le Burkina Faso, le Mali ou le Niger, une seule fois par fait. C'est l'onglet ouvert qui surveille les relevés : aucun serveur n'intervient. */
+  const SONNERIE = 'gw_alertes', possible = 'Notification' in window && window.isSecureContext && !/Android/i.test(navigator.userAgent);   // sur Android, une page ne peut pas notifier d'elle-même
+  /* Si le navigateur refuse d'écrire, ce que l'onglet sait déjà l'emporte : sans cela, la même alerte reviendrait à chaque relevé. Les alertes ne s'activent alors que sur un clic, car un arrêt serait oublié. */
+  let souvenir = { t: 0 };
+  const garde = possible && memo.ecrire(SONNERIE, memo.lire(SONNERIE, null) || souvenir);
+  const reglage = () => { const m = memo.lire(SONNERIE, null); return m && typeof m === 'object' && m.t >= souvenir.t ? m : souvenir; }, retenir = m => { souvenir = { ...m, t: Date.now() }; memo.ecrire(SONNERIE, souvenir); };
+  const actives = () => possible && Notification.permission === 'granted' && (reglage().oui ?? garde), auSahel = g => membres(g).some(x => x.p.some(p => GW.AES.includes(p))), sonne = g => g.l === 3 || g.l === 2 && auSahel(g);
+  let dessin = '';
+  function embleme() {
+    if (dessin) return dessin; const c = document.createElement('canvas'), x = c.getContext('2d'), trait = (d, t) => { x.strokeStyle = t; x.stroke(new Path2D(d)); }; c.width = c.height = 192; x.scale(6, 6); x.lineWidth = 3;
+    x.fillStyle = '#061c25'; x.fillRect(0, 0, 32, 32); trait('M22.500 11.500A8 8 0 1 0 24 17h-7', '#f5f1e8'); trait('M0 30.500h32', '#c9a227'); return dessin = c.toDataURL('image/png');
+  }
+  /* Une notification encore affichée perd son clic si la page se recharge : `verifier` les compte donc avant de recharger. */
+  const affichees = new Map(); let montre = 0; const aGarder = () => !garde || [...affichees.values()].some(t => Date.now() - t < JOUR) || Date.now() - montre < 60000;
+  function notifier(t, corps, o, faire) { try { const n = new Notification(t, { body: corps, icon: embleme(), lang: 'fr', ...o }), fin = () => affichees.delete(n); if (faire) affichees.set(n, Date.now()); n.onclose = fin; n.onclick = () => { fin(); n.close(); window.focus(); if (faire) faire(); }; } catch (e) { console.error(e); } }
+  /* La première fois, les faits déjà en ligne sont tenus pour connus. Ensuite, un fait est nouveau si aucune de ses dépêches n'a déjà été vue, et s'il a fait parler de lui depuis moins d'un jour.
+     Un fait connu par une seule dépêche sans date attend : il sera signalé quand une dépêche datée le rapportera. */
+  function relever() {
+    const m = reglage(), mnt = Date.now(), vus = Object.create(null), neufs = []; if (!actives() || !A.veille) return;
+    Object.entries(m.vus || {}).forEach(([k, t]) => { if (mnt - t < 10 * JOUR) vus[k] = t; });
+    A.groupes.filter(sonne).forEach(g => { const l = membres(g), connu = l.some(x => vus[x.id]); if (!connu && m.vus && l.every(x => x.i)) return; if (!connu && l.some(x => !x.i && mnt - x.ms < JOUR)) neufs.push(g); l.forEach(x => { vus[x.id] = vus[x.id] || mnt; }); });
+    retenir({ oui: true, vus }); if (!m.vus) return notifier('Les alertes de GéoWatch sont activées', 'Un message comme celui-ci s’affichera quand un fait grave sera relevé.', { tag: 'gw-essai' });
+    neufs.sort((a, b) => b.l - a.l || auSahel(b) - auSahel(a) || b.ms - a.ms); const n = neufs.length > 4 ? 3 : 4;
+    neufs.slice(0, n).forEach(g => { const x = g.tete; notifier(`Alerte ${GW.NIVEAUX[g.l].toLowerCase()}\u00a0: ${x.p.slice(0, 3).map(nomPays).join(', ') || nomLieu(x)}`, `${titre(x)}\n${nomSource(x)}, ${x.i ? 'date non fournie' : quand(x.ms)}${g.n > 1 ? `. ${nb(g.n)} sources en parlent.` : ''}`, { tag: 'gw-' + x.id, requireInteraction: g.l === 3 }, () => ouvrirFait(x.id)); });
+    if (neufs.length > n) notifier(`${neufs.length - n} autres alertes`, 'Clique ici pour les lire dans GéoWatch.', { tag: 'gw-suite' }, () => ouvrirFait());
+  }
+  /* Deux onglets ouverts ne préviennent pas deux fois : le verrou les fait passer l'un après l'autre. Un second verrou, gardé tant que l'onglet vit, dissuade le navigateur de le mettre en pause. */
+  let eveil = null;
+  function signaler() {
+    bouton(); if (!actives()) return; const k = navigator.locks; let passe = false; if (!k) return relever();
+    k.request(SONNERIE, () => { passe = true; relever(); }).catch(e => { if (passe) console.error(e); else relever(); });
+    eveil = eveil || k.request('gw_eveil', { mode: 'shared' }, () => new Promise(() => {})).catch(() => {});
+  }
+  /* Un clic sur une notification montre le fait dans la page « Alertes », avec ses sources. */
+  function ouvrirFait(id) {
+    montre = Date.now();
+    const montrer = () => { const g = id && A.groupes.find(g => membres(g).some(x => x.id === id)), t = g && [...document.querySelectorAll('#fil li[data-v]>.titre')].find(t => t.getAttribute('href') === g.tete.u); if (t) { suivre(t.parentNode); t.scrollIntoView({ block: 'center' }); } };
+    if (location.hash === '#/alertes') { afficher(); montrer(); } else { clic = true; addEventListener('hashchange', montrer, { once: true }); location.hash = '#/alertes'; }
+  }
+  let arret = 0, depuis = 0;   // l'arrêt demande deux clics, et un double-clic n'en vaut qu'un
+  function bouton() {
+    const b = $('#b-alertes'); if (!b) return; const e = actives() ? arret ? 'arret' : 'oui' : possible && Notification.permission === 'denied' ? 'bloque' : 'non', t = { oui: 'Alertes activées', arret: 'Les arrêter ?', bloque: 'Alertes bloquées', non: 'Recevoir les alertes' }[e];
+    b.hidden = !possible; b.dataset.etat = e; b.setAttribute('aria-label', t);
+    b.title = t + (e === 'bloque' ? '. Clique pour savoir comment les autoriser.' : '\u00a0: une notification pour chaque alerte critique dans le monde, et pour chaque alerte élevée qui touche le Burkina Faso, le Mali ou le Niger.'); b.lastElementChild.textContent = t;
+  }
+  async function basculer() {
+    const bloque = 'Ton navigateur bloque les notifications de GéoWatch. Pour les autoriser, clique sur l’icône placée à gauche de l’adresse du site.';
+    if (actives()) {
+      if (!arret) { depuis = Date.now(); arret = setTimeout(() => { arret = 0; bouton(); }, 6000); bouton(); return annoncer('Tu reçois les alertes. Pour les arrêter, clique encore une fois sur ce bouton.', 6000); }
+      if (Date.now() - depuis < 800) return; clearTimeout(arret); arret = 0; retenir({ oui: false }); bouton(); return annoncer('Tu ne recevras plus de notifications. Les alertes restent à lire dans la page « Alertes ».', 6000);
+    }
+    if (Notification.permission === 'denied') return annoncer(bloque, 9000);
+    retenir({ oui: true }); const p = await Notification.requestPermission(); signaler();
+    annoncer(p === 'granted' ? 'Les alertes sont activées. Garde cet onglet ouvert, même derrière tes autres fenêtres.' : p === 'denied' ? bloque : 'Les alertes ne sont pas activées. Clique de nouveau sur le bouton, puis choisis « Autoriser ».', 9000);
+  }
+  function surveiller() {
+    const b = $('#b-alertes'); bouton(); if (!possible || !b) return; b.onclick = basculer; addEventListener('storage', e => { if (e.key === SONNERIE) bouton(); });
+    if (navigator.permissions) navigator.permissions.query({ name: 'notifications' }).then(p => { p.onchange = signaler; }).catch(() => {});
+    A.entiere.then(signaler);
+  }
+
   /* ---------- DÉMARRAGE ET MISE À JOUR ---------- */
   function visite() {
     const g = A.veille ? Date.parse(A.veille.genere) : 0, m = memo.lire('gw_visite', null), t = Date.now(); if (!g) return;
@@ -414,16 +477,16 @@
   const etat = () => [A.veille && A.veille.genere, A.stats && A.stats.genere, A.dossiers && A.dossiers.generatedAt].join();
   async function verifier() {
     // Une liste restée incomplète se redemande plus vite qu'une veille qui n'a peut-être pas changé.
-    if (A.encours || Date.now() - A.controle < (A.echec ? .3 : A.panne ? 4 : 30) * 60000) return; A.controle = Date.now(); const ancien = etat(), partiel = A.partiel, dormi = Date.now() - A.reussi > 3 * HEURE;
+    if (A.encours || Date.now() - A.controle < (A.echec ? .3 : A.panne ? 4 : actives() ? 10 : 30) * 60000) return; A.controle = Date.now(); const ancien = etat(), partiel = A.partiel, dormi = Date.now() - A.reussi > 3 * HEURE;
     A.encours = true; fraicheur(); try { await charger(); } catch (e) { return; } finally { A.encours = false; fraicheur(); } if (!A.partiel) A.panne = false;
     /* Un onglet laissé ouvert pendant la nuit : la page se rouvre d'elle-même, avec les nouvelles et la dernière version du site. Une feuille corrigée n'est jamais perdue. */
-    if (dormi && !A.echec && etat() !== ancien && !(A.corrections && A.corrections())) return location.reload(); if (etat() === ancien && partiel === A.partiel) return; if (O.pret()) chargerGlobe();
+    const rouvrir = dormi && !A.echec && etat() !== ancien && !(A.corrections && A.corrections()); if (rouvrir && !aGarder()) return location.reload(); if (etat() === ancien && partiel === A.partiel) return; const neuve = rouvrir && Date.now() - montre > 60000; signaler(); if (O.pret()) chargerGlobe();
     /* On ne remet jamais une page à zéro pendant qu'elle est lue ou corrigée : on le propose. */
-    if (A.touche || scrollY > 60 || lireAdresse().p === 'livrables') proposer({ texte: 'De nouvelles dépêches sont arrivées. Les afficher', faire() {
+    if (!neuve && (A.touche || scrollY > 60 || lireAdresse().p === 'livrables')) proposer({ texte: 'De nouvelles dépêches sont arrivées. Les afficher', faire() {
       if (lireAdresse().p === 'livrables' && A.brouillon && A.brouillon()) return annoncer('Ta feuille garde tes corrections. Pour la refaire avec les nouvelles dépêches, choisis « Revenir au texte d’origine ».', 7000);
       afficher(true); scrollTo(0, 0);
     } });
-    else { afficher(true); annoncer('Veille mise à jour.'); }
+    else { afficher(true); if (neuve) scrollTo(0, 0); annoncer('Veille mise à jour.'); }
   }
   function theme(t) { document.documentElement.dataset.theme = t; $('#b-theme').textContent = t === 'sombre' ? 'Fond clair' : 'Fond sombre'; O.theme(); }
   A.demarrer = async function () {
@@ -432,7 +495,7 @@
     let ecran = null;   // sur papier, toujours le fond clair
     addEventListener('beforeprint', () => { ecran = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'clair'; });
     addEventListener('afterprint', () => { if (ecran) document.documentElement.dataset.theme = ecran; ecran = null; });
-    const fond = chargerMonde(); await ouvrir(); visite(); fraicheur(); afficher(true);
+    const fond = chargerMonde(); await ouvrir(); visite(); fraicheur(); afficher(true); surveiller();
     if (A.partiel) A.entiere.then(() => { fraicheur(); const { p, arg } = lireAdresse(), z = $('#d-depeches'); if (p === 'depeches' && A.redessiner) A.redessiner(); else if (p === 'livrables') A.remplacer(location.hash); else if (p === 'alertes') direSilence(); else if (z && p === 'dossiers') { z.innerHTML = recentes(arg); typo(z); } });
     /* Le globe s'ajoute dès que son fond est prêt ; sans lui, le site reste entier. */
     fond.then(m => { if (!m) return; const t = $('#globe'); O.installer(t, m); chargerGlobe(); O.surPointe = (b, x, y) => b ? bulle(b, x, y) : masquerBulle(); poserGlobe(true); O.poser({}, false); const { p, arg } = lireAdresse(), d = vise; vise = null; if (d && d.isConnected) suivre(d); else if (p === 'dossiers' && GW.CONFLIT[arg]) A.viser(arg); else O.repos(-1.5, 12.3); }).catch(e => console.error(e));

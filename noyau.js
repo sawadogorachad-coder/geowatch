@@ -414,6 +414,8 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
   const JUGE = mots("condamne\\w*|proces|juges?|jugement|sentenced|trial|convicted|jailed|tribunal|court|en fuite");
   // Un procès, une condamnation ou une audience : le coup de force jugé est ancien.
   const PROCES = mots("a la barre|proces|tribunal|tpi|audience|verdict|requisitoire|plaidoirie\\w*|comparai\\w*|principaux accuses|accuses? (?:refutent|nient|plaident|devant(?! la presse))|box des accuses|condamnee?s? a (?:\\S+ ){0,3}?(?:ans?|mois|vie|mort|perpetuite|prison)|sentenced|convicted|jailed|trial|defendants?|procureur requiert|(?:ans|mois) de prison");
+  // « Affaire du coup d'État de Ouali […] vingt ans après » : un rappel historique. Cette règle ne vaut que pour un coup de force, car un otage est parfois « libéré sept ans après » son enlèvement.
+  const LOINTAIN = mots("(?:six|sept|huit|neuf|douze|quinze|vingt|trente|quarante|cinquante|soixante) ans? apres");
   const RE_MORTS = [
     new RegExp("(?<![a-z0-9-])" + N + "\\s+(?:\\w+\\s+){0,3}?(?:morts?|tues?|tuees?|dead|killed|die|died|victimes)(?![a-z0-9])"),
     new RegExp("(?<![a-z0-9-])" + N + "\\s+(?:" + VICTIMES + "|" + COMBATTANTS + "|membres|members)\\s+(?:[\\w'-]+\\s+){0,5}?(?:morts?|tues?|tuees?|dead|killed|neutralis\\w*|elimines?|eliminated|abattus?|mis hors de combat)(?![a-z0-9])"),
@@ -470,7 +472,7 @@ GY|Guyana|18|4.8|-58.9|guyana\\w*`;
     if ((combat || type === 'prise') && theme !== 'S' && !m) g = Math.min(g, 2);
     if (m >= 50) g += 3; else if (m >= 10) g += 2; else if (m >= 3) g += 1;
     if (present(T, INCERTAIN)) g -= 2;
-    if (type === 'coup' && present(T, PROCES)) return rien; else if (type === 'coup' && present(T, JUGE)) g -= 2;                        // procès d'un ancien coup de force
+    if (type === 'coup' && (present(T, PROCES) || present(T, LOINTAIN))) return rien; else if (type === 'coup' && present(T, JUGE)) g -= 2;                        // procès d'un ancien coup de force
     if (/\?/.test(titre)) g -= 1;
     return g > 1 ? { g, type } : rien;
   }
